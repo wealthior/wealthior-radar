@@ -122,6 +122,7 @@ The results table is the accessible form of the data: every project is a row wit
 
 ## Security and privacy
 
+- A content security policy in the built page allows scripts and styles from the site itself only, images from the site and GitHub's avatar host, and requests to the site and `api.github.com`.
 - The site sets no cookies and loads no third-party scripts. Avatars are images from `avatars.githubusercontent.com`, requested without a referrer.
 - Browser requests to GitHub are sent without credentials and refuse redirects.
 - Repository names from any source must match a strict pattern before they are used in a URL. Descriptions are rendered as text.

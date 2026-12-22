@@ -27,10 +27,42 @@ function xClient(): Plugin {
   };
 }
 
+/**
+ * GitHub Pages cannot send response headers, so the policy travels in the
+ * page. Only in the build: the dev server relies on inline scripts.
+ *
+ * The app loads its own files, avatars from GitHub, and calls the GitHub
+ * API. Inline style attributes position chart elements.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://avatars.githubusercontent.com",
+  "connect-src 'self' https://api.github.com",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'radar-content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 export default defineConfig({
   // Relative paths, so the build works under any GitHub Pages project path.
   base: './',
-  plugins: [xClient()],
+  plugins: [xClient(), contentSecurityPolicy()],
   build: {
     license: { fileName: 'third-party-notices.txt' },
   },
