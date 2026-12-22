@@ -53,8 +53,6 @@ The [collector](scripts/feed.py) uses the GitHub CLI, Python and curl. With `gh`
 
 The [workflow](.github/workflows/radar.yml) runs on public non-fork repositories. To deploy your own instance, create a new public repository from the source, select GitHub Actions as the Pages source, set the repository variable `RADAR_PAGES` to `true` and allow the workflow to write its validated public feed to `main`. Update the preview image URL and project links for your deployment. Pushes build the committed data. Scheduled and manual runs also collect a new snapshot. GitHub can delay scheduled runs. Check the Actions log if the displayed observation is overdue.
 
-The original [Classic study](docs/CLASSIC.md) remains available separately under `public/classic`. Its historical rankings use different methods.
-
 ## License
 
 Original code by [Wealthior Labs](https://labs.wealthior-group.ch) is available under the [MIT License](LICENSE). Fonts include their own [OFL notices](public/fonts). The build emits `third-party-notices.txt` for dependencies. Repository descriptions, trademarks and third-party content remain subject to their respective owners' rights and source terms.

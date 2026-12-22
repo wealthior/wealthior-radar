@@ -12,7 +12,6 @@ import {
   ArrowRight,
   ArrowDown,
   ArrowUp,
-  History as Clock,
   Share2,
   ChevronLeft,
   ChevronRight,
@@ -100,13 +99,6 @@ const format = (n: number | null, d: boolean) =>
         signDisplay: 'exceptZero',
       }) + '%'
     : '·';
-const initials = () => {
-  try {
-    return JSON.parse(localStorage.getItem('wr1:watch') || '[]');
-  } catch {
-    return [];
-  }
-};
 function App({ feed }: { feed: Feed }) {
   const [de, language] = useState(read('de', false)),
     [light, theme] = useState(read('light', false));
@@ -329,14 +321,6 @@ function App({ feed }: { feed: Feed }) {
     };
     window.addEventListener('keydown', keys);
     const restore = (items: Project[]) => {
-      if (!items.length && !read('migrated', false)) {
-        const ids = initials();
-        items = feed.rows
-          .filter((p) => Array.isArray(ids) && ids.includes(p.name))
-          .map((p) => ({ ...p, history: [p.history.at(-1)!] }));
-        save('migrated', true);
-        if (items.length) localDB('set', items).catch(() => save('list', items));
-      }
       setWatch(items);
       loaded(true);
     };
@@ -971,11 +955,6 @@ function App({ feed }: { feed: Feed }) {
           <button onClick={() => dialog('methods')}>
             {t('Sources & privacy', 'Quellen und Datenschutz')}
           </button>
-          <a href="./classic/index.html#replay">
-            <Clock />
-            {t('Historical replay', 'Zeitreise')} 2025
-          </a>
-          <a href="./classic/index.html">{t('Classic radar', 'Klassischer Radar')}</a>
         </footer>
       </main>
 
@@ -1199,7 +1178,6 @@ async function boot() {
         <button className="primary" onClick={() => location.reload()}>
           Reload
         </button>
-        <a href="./classic/index.html">Open the archived dataset</a>
       </div>,
     );
   }

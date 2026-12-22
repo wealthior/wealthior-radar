@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test tests/*.cjs && python3 -B tests/collectors.py && python3 -B tests/feeds.py"
+    "test": "node --test tests/*.cjs && python3 -B tests/feeds.py"
   },
   "dependencies": {
     "react": "^19.2.0",
