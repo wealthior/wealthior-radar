@@ -7,10 +7,10 @@ name: Publish
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 0,6,12,18 * * *'
+    - cron: "23 0,6,12,18 * * *"
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
+    paths-ignore: ["**.md", "docs/**"]
 
 permissions: {}
 
@@ -23,7 +23,7 @@ env:
 
 jobs:
   build:
-    if: '!github.event.repository.private && !github.event.repository.fork'
+    if: "!github.event.repository.private && !github.event.repository.fork"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

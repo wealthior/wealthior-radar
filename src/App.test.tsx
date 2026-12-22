@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+import './test/browser';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { App } from './App';
+import { decodeFeed } from './domain/feed';
+import { feedJson, NOW, project } from './test/factories';
+
+const feed = decodeFeed(
+  feedJson([
+    project({ id: 1, name: 'acme/rocket', stars: [1000, 1500], topics: ['llm'], language: 'Rust' }),
+    project({ id: 2, name: 'acme/snail', stars: [40000, 40010], topics: ['react'] }),
+    project({ id: 3, name: 'tiny/gem', stars: [50, 100], topics: ['llm'] }),
+    project({
+      id: 4,
+      name: 'new/arrival',
+      stars: [300],
+      stories: [{ id: '77', points: 120, comments: 9, time: NOW }],
+    }),
+  ]),
+);
+
+const leaders = () =>
+  within(
+    screen
+      .getByRole('heading', { name: /top movers|aufsteiger/i })
+      .closest('section') as HTMLElement,
+  )
+    .getAllByRole('button')
+    .map((button) => button.querySelector('strong')?.textContent)
+    .filter(Boolean);
+
+describe('App', () => {
+  it('ranks tracked projects by net stars and counts what cannot be compared yet', () => {
+    render(<App feed={feed} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
+      'textContent',
+      'Trending repositories',
+    );
+    expect(leaders()).toEqual(['rocket', 'gem', 'snail']);
+    expect(screen.getByText('3 measured · 1 pending')).toBeTruthy();
+  });
+
+  it('shows small projects by relative growth under Hidden gems', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.click(screen.getByRole('button', { name: 'Hidden gems' }));
+    expect(leaders()).toEqual(['gem']);
+    expect(location.hash).toBe('#view=gems');
+  });
+
+  it('filters by topic and reflects it in the address', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.click(screen.getByRole('button', { name: 'React' }));
+    expect(leaders()).toEqual(['snail']);
+    expect(location.hash).toBe('#topic=react');
+  });
+
+  it('opens the view a link points to', () => {
+    history.replaceState(null, '', '/#view=community');
+    render(<App feed={feed} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty('textContent', 'Hacker News');
+    expect(screen.getByRole('table').querySelectorAll('tbody tr')).toHaveLength(1);
+  });
+
+  it('opens a project from the table and shows its numbers', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.click(within(screen.getByRole('table')).getByRole('button', { name: /^rocket/ }));
+    const dialog = screen.getByRole('dialog', { name: 'acme/rocket' });
+    expect(within(dialog).getByText('+500')).toBeTruthy();
+    expect(location.hash).toBe('#project=acme%2Frocket');
+  });
+
+  it('ignores a link to a project that is no longer tracked', () => {
+    history.replaceState(null, '', '/#project=gone/away');
+    render(<App feed={feed} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('switches to German and remembers it', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App feed={feed} />);
+    await user.click(screen.getByRole('button', { name: 'Auf Deutsch wechseln' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
+      'textContent',
+      'Projekte im Trend',
+    );
+    expect(document.documentElement.lang).toBe('de');
+    unmount();
+    render(<App feed={feed} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
+      'textContent',
+      'Projekte im Trend',
+    );
+  });
+
+  it('finds tracked projects from the search dialog', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(screen.getByRole('textbox', { name: 'Keyword' }), 'rust{Enter}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(leaders()).toEqual(['rocket']);
+    expect(location.hash).toBe('#q=rust');
+  });
+});

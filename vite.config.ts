@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 const X_CLIENT = new URL('./x-client/radar_x.py', import.meta.url);
 
 /**
  * Serves the X client twice from one source: as a download (`radar_x.py`)
- * and as plain text (`radar_x.txt`) so people can read it in the browser
+ * and as plain text (`radar_x.txt`), so people can read it in the browser
  * before they run it.
  */
-function xClient() {
+function xClient(): Plugin {
   const targets = ['radar_x.py', 'radar_x.txt'];
   return {
     name: 'radar-x-client',
@@ -25,13 +27,16 @@ function xClient() {
   };
 }
 
-export default {
+export default defineConfig({
+  // Relative paths, so the build works under any GitHub Pages project path.
   base: './',
   plugins: [xClient()],
   build: {
-    outDir: 'dist',
-    emptyOutDir: true,
     license: { fileName: 'third-party-notices.txt' },
-    assetsInlineLimit: 4096,
   },
-};
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.{ts,tsx}'],
+    restoreMocks: true,
+  },
+});
