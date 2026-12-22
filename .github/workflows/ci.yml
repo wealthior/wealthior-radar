@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  collector:
+    name: Collector
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Lint
+        run: |
+          pipx install ruff==0.16.9
+          ruff check collector x-client
+          ruff format --check collector x-client
+      - name: Unit tests
+        run: npm run test:collector
+      - name: Dry run against the live services
+        # Unit tests replace the network. This runs the real queries once, so a
+        # change to a GraphQL query cannot pass review and then fail at night.
+        run: python3 -m radar --feed public/feed.json --dry-run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: collector
