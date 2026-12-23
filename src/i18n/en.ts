@@ -2,6 +2,8 @@ export const en = {
   nav: {
     discover: 'Discover',
     gems: 'Hidden gems',
+    gemsShort: 'Gems',
+    new: 'New',
     community: 'Community',
     watchlist: 'Watchlist',
     search: 'Search',
@@ -19,6 +21,11 @@ export const en = {
       title: 'Hidden gems',
       hint: 'Growing projects with 20 to 999 stars, ranked by percentage gain.',
       leaders: 'Top movers',
+    },
+    new: {
+      title: 'New on the radar',
+      hint: 'Projects that entered the sample in the last 72 hours, ranked by stars gained since then.',
+      leaders: 'Fastest starts',
     },
     community: {
       title: 'Hacker News',
@@ -88,15 +95,20 @@ export const en = {
     expand: 'Expand',
     collapse: 'Collapse',
     chartLabel: 'Radar by topic and selected metric',
+    centre: 'No change',
   },
   leaders: {
     compareTopTwo: 'Compare top two',
     viewDetails: 'View details',
   },
   insight: {
-    summary: (stars: string, forks: string, hours: number) =>
-      ` · ${stars} net stars and ${forks} net forks in ${hours} hours.`,
-    share: 'Share',
+    title: {
+      day: 'Top mover of the last 24 hours',
+      days: (count: number) => `Top mover of the last ${count} days`,
+      all: 'Top mover since tracking began',
+    },
+    forks: (forks: string) => `${forks} net forks`,
+    share: 'Share this reading',
   },
   table: {
     title: 'All results',
@@ -234,6 +246,7 @@ export const en = {
   },
   footer: {
     sources: 'Sources & privacy',
+    data: 'Open data (JSON)',
   },
   boot: {
     loading: 'Loading Wealthior Radar…',
@@ -241,6 +254,8 @@ export const en = {
     reload: 'Reload',
   },
   close: 'Close',
+  back: 'Back',
+  until: 'to',
 };
 
 export type Messages = typeof en;

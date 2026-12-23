@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { measured } from '../test/factories';
+import { measured, NOW } from '../test/factories';
+import { DAY } from './metrics';
 import { belongsToView, closestInStars, compareBy, matchesFilters, rank } from './ranking';
 
 const names = (projects: { name: string }[]) => projects.map((item) => item.name.split('-')[1]);
@@ -47,6 +48,14 @@ describe('belongsToView', () => {
     expect(belongsToView(measured({ stars: [900, 1000] }), 'gems')).toBe(false);
     expect(belongsToView(measured({ stars: [30, 30] }), 'gems')).toBe(false);
     expect(belongsToView(measured({ stars: [30] }), 'gems')).toBe(false);
+  });
+
+  it('counts a project as new for three days after it entered the sample', () => {
+    expect(belongsToView(measured({ stars: [10, 20, 30] }), 'new')).toBe(true);
+    expect(belongsToView(measured({ stars: [10, 20, 30, 40] }), 'new')).toBe(false);
+    // The sample remembers the arrival even when early observations were dropped.
+    const kept = measured({ stars: [30, 40], firstSeenAt: NOW - 10 * DAY });
+    expect(belongsToView(kept, 'new')).toBe(false);
   });
 
   it('shows only discussed projects under Community', () => {

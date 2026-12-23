@@ -1,9 +1,8 @@
-import { ArrowUpRight } from 'lucide-react';
 import { hackerNewsSearchUrl, hackerNewsStoryUrl, xSearchUrl } from '../../domain/links';
 import { DAY, type MeasuredProject, type XCounts } from '../../domain/metrics';
 import { useI18n } from '../../i18n';
 import { isoDate } from '../../i18n/format';
-import { XLogo } from '../ui/icons';
+import { Icon, XLogo } from '../ui/icons';
 
 interface CommunityLinksProps {
   project: MeasuredProject;
@@ -30,7 +29,7 @@ export function CommunityLinks({ project, xCounts, onImportXCounts }: CommunityL
       <a className="networkRow" href={xSearchUrl(project)} target="_blank" rel="noreferrer">
         <XLogo />
         <span>{m.community.postsLinking}</span>
-        <b>{project.xPosts ?? m.community.searchX}</b> <ArrowUpRight />
+        <b>{project.xPosts ?? m.community.searchX}</b> <Icon name="external" />
       </a>
       {week && (
         <div>
@@ -63,7 +62,7 @@ export function CommunityLinks({ project, xCounts, onImportXCounts }: CommunityL
             <i className="hn">Y</i>
             <span>{m.community.points(story.points)}</span>
             <b>{m.community.comments(story.comments)}</b>
-            <ArrowUpRight />
+            <Icon name="external" />
           </a>
         ))
       ) : (
@@ -76,7 +75,7 @@ export function CommunityLinks({ project, xCounts, onImportXCounts }: CommunityL
           <i className="hn">Y</i>
           <span>Hacker News</span>
           <b>{m.community.search}</b>
-          <ArrowUpRight />
+          <Icon name="external" />
         </a>
       )}
     </div>

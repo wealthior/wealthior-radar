@@ -55,12 +55,43 @@ describe('layoutRadar', () => {
 
   it('uses the full circle when a single topic is selected', () => {
     const chart = layoutRadar(sample, 'starDelta', 800, 'llm');
-    expect(chart.singleTopic).toBe(true);
-    expect(new Set(chart.sectorColors).size).toBe(1);
+    expect(chart.sectors).toEqual([]);
+    expect(chart.dots).toHaveLength(60);
+  });
+
+  it('names the six sectors in the order of the topics', () => {
+    const chart = layoutRadar(sample, 'starDelta', 800);
+    expect(chart.sectors.map((sector) => sector.topic)).toEqual([...TOPICS]);
+    chart.sectors.forEach((sector) => {
+      expect(sector.to - sector.from).toBeCloseTo(Math.PI / 3);
+    });
+  });
+
+  it('draws rings at zero and at powers of ten up to the largest value', () => {
+    // The sample gains up to 59 * 59 = 3481 stars.
+    const chart = layoutRadar(sample, 'starDelta', 1000);
+    expect(chart.rings.map((ring) => ring.value)).toEqual([0, 10, 100, 1000]);
+    const radii = chart.rings.map((ring) => ring.radius);
+    expect(radii).toEqual([...radii].sort((a, b) => a - b));
+    expect(radii.at(-1)).toBeLessThanOrEqual(chart.outerRadius);
+  });
+
+  it('still shows a scale when the values are small', () => {
+    const few = [1, 2, 6].map((gain, index) =>
+      measured({ id: 5000 + index, stars: [100, 100 + gain] }),
+    );
+    const values = layoutRadar(few, 'starDelta', 1000).rings.map((ring) => ring.value);
+    expect(values[0]).toBe(0);
+    expect(values.length).toBeGreaterThan(1);
+    expect(Math.max(...values)).toBeLessThanOrEqual(6);
+  });
+
+  it('leaves the labels to the leaderboard on a phone', () => {
+    expect(layoutRadar(sample, 'starDelta', 360).callouts).toEqual([]);
   });
 
   it('labels the leaders without letting labels overlap or leave the chart', () => {
-    for (const width of [1000, 620, 360]) {
+    for (const width of [1000, 620]) {
       const { callouts, height } = layoutRadar(sample, 'starDelta', width);
       expect(callouts.length).toBeGreaterThan(0);
       callouts.forEach((callout, index) => {

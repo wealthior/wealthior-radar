@@ -4,6 +4,8 @@ export const de: Messages = {
   nav: {
     discover: 'Entdecken',
     gems: 'Geheimtipps',
+    gemsShort: 'Tipps',
+    new: 'Neu',
     community: 'Community',
     watchlist: 'Merkliste',
     search: 'Suchen',
@@ -21,6 +23,11 @@ export const de: Messages = {
       title: 'Geheimtipps',
       hint: 'Wachsende Projekte mit 20 bis 999 Stars, nach prozentualem Zuwachs.',
       leaders: 'Aufsteiger',
+    },
+    new: {
+      title: 'Neu im Radar',
+      hint: 'Projekte, die in den letzten 72 Stunden dazugekommen sind, nach Zuwachs seither.',
+      leaders: 'Schnellste Starts',
     },
     community: {
       title: 'Hacker News',
@@ -90,15 +97,20 @@ export const de: Messages = {
     expand: 'Vergrössern',
     collapse: 'Verkleinern',
     chartLabel: 'Radar nach Thema und Kennzahl',
+    centre: 'Keine Änderung',
   },
   leaders: {
     compareTopTwo: 'Top 2 vergleichen',
     viewDetails: 'Details ansehen',
   },
   insight: {
-    summary: (stars, forks, hours) =>
-      ` · ${stars} Stars netto und ${forks} Forks netto in ${hours} Stunden.`,
-    share: 'Teilen',
+    title: {
+      day: 'Aufsteiger der letzten 24 Stunden',
+      days: (count) => `Aufsteiger der letzten ${count} Tage`,
+      all: 'Aufsteiger seit Messbeginn',
+    },
+    forks: (forks) => `${forks} Forks netto`,
+    share: 'Diesen Stand teilen',
   },
   table: {
     title: 'Ergebnisse',
@@ -239,6 +251,7 @@ export const de: Messages = {
   },
   footer: {
     sources: 'Quellen und Datenschutz',
+    data: 'Offene Daten (JSON)',
   },
   boot: {
     loading: 'Wealthior Radar lädt…',
@@ -246,4 +259,6 @@ export const de: Messages = {
     reload: 'Neu laden',
   },
   close: 'Schliessen',
+  back: 'Zurück',
+  until: 'bis',
 };

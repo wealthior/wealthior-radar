@@ -1,6 +1,6 @@
-import { Check, ClipboardCopy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
+import { Icon } from './icons';
 
 const CONFIRMATION_MS = 2100;
 
@@ -28,8 +28,8 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
   return (
     <>
-      <button type="button" className="secondary" onClick={copy}>
-        {copied ? <Check /> : <ClipboardCopy />}
+      <button type="button" className="button quiet" onClick={copy}>
+        {copied ? <Icon name="check" /> : <Icon name="copy" />}
         {copied ? m.share.copied : label}
       </button>
       {manual && (

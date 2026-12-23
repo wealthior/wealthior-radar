@@ -74,6 +74,7 @@ function decodeRelease(raw: unknown): Release | null {
 export function decodeProject(raw: unknown): Project {
   if (!isRecord(raw) || !isRepositoryName(raw.name)) throw new FeedError('Project without a name');
   if (!Number.isSafeInteger(raw.uid)) throw new FeedError(`${raw.name} has no numeric ID`);
+  const history = decodeHistory(raw.history, raw.name);
   return {
     id: raw.uid as number,
     name: raw.name,
@@ -85,7 +86,9 @@ export function decodeProject(raw: unknown): Project {
     license: text(raw.license),
     description: text(raw.description),
     release: decodeRelease(raw.release),
-    history: decodeHistory(raw.history, raw.name),
+    // Feeds written before the field existed start counting at the first observation.
+    firstSeenAt: isCount(raw.seen) && raw.seen > 0 ? raw.seen : history[0][0],
+    history,
     stories: decodeStories(raw.hn, raw.name),
   };
 }
@@ -95,6 +98,7 @@ export function encodeProject(project: Project): Json {
     uid: project.id,
     name: project.name,
     tags: project.topics,
+    seen: project.firstSeenAt,
     language: project.language,
     avatar: project.avatarId,
     created: project.createdOn,

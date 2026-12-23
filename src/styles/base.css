@@ -1,0 +1,353 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--surface-raised) transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 16px / 1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+strong,
+b {
+  color: var(--ink);
+  font-weight: 600;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.25;
+}
+h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 16px;
+}
+small {
+  color: var(--subtle);
+  font-size: 13.5px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+summary,
+label.file {
+  cursor: pointer;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.spacer {
+  flex: 1;
+}
+.neg {
+  color: var(--loss);
+}
+.muted {
+  color: var(--subtle);
+}
+.period,
+.starCount {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+}
+/* A period may break at its arrow, never inside a date. */
+.period {
+  flex-wrap: wrap;
+}
+.starCount {
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.icon {
+  flex: none;
+}
+.shell {
+  width: min(1440px, 100%);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/*
+ * Paper: the surface that carries figures to read, in both themes. Inside it
+ * the role colours switch, so components need no second set of rules.
+ */
+.paper {
+  /* Native controls follow the surface, not the theme around it. */
+  color-scheme: light;
+  background: var(--sheet);
+  color: var(--text-on-paper);
+  --ink: var(--ink-on-paper);
+  --text: var(--text-on-paper);
+  --subtle: var(--subtle-on-paper);
+  --accent: var(--ultramarine);
+  --loss: var(--loss-on-paper);
+  --surface: var(--sheet-tint);
+  --surface-raised: var(--sheet-deep);
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: var(--radius-control);
+  background: var(--ultramarine);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+.button:hover:not(:disabled) {
+  background: var(--ultramarine-bright);
+}
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.button.quiet {
+  background: var(--surface);
+  color: var(--ink);
+}
+.button.quiet:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+.button.wide {
+  width: 100%;
+}
+.button.onBrand {
+  background: var(--paper);
+  color: var(--ink-on-paper);
+}
+.button.onBrand:hover:not(:disabled) {
+  background: #fff;
+}
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 8px;
+  border-radius: var(--radius-control);
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.iconButton:hover:not(:disabled),
+.iconButton[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.iconButton.saved {
+  color: var(--accent);
+}
+.iconButton.saved .icon path {
+  fill: currentColor;
+}
+.textlink {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+}
+.textlink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Segmented choice */
+.segment {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.segment button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 5px;
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 15px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.segment button:hover:not(:disabled) {
+  color: var(--ink);
+}
+.segment button[aria-pressed="true"] {
+  background: var(--ultramarine);
+  color: var(--paper);
+}
+
+/* Shared pieces */
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.avatar.big {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.who strong {
+  overflow-wrap: anywhere;
+}
+
+.field {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.field::placeholder {
+  color: var(--subtle);
+}
+textarea.field {
+  resize: vertical;
+  font: 500 14px / 1.5 var(--mono);
+}
+
+.toast {
+  position: fixed;
+  z-index: 60;
+  bottom: 28px;
+  left: 50%;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink-on-paper);
+  font-weight: 600;
+  box-shadow: 0 12px 40px #0008;
+  translate: -50% 0;
+  animation: rise 0.25s var(--ease);
+}
+.empty {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 72px 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+.empty > .icon {
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+}
+.sampleNote {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

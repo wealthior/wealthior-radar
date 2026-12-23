@@ -97,6 +97,53 @@ describe('App', () => {
     );
   });
 
+  it('lists recent arrivals under New', async () => {
+    const user = userEvent.setup();
+    const mixed = decodeFeed(
+      feedJson([
+        project({ id: 1, name: 'old/hand', stars: [100, 200, 300, 400, 900] }),
+        project({ id: 2, name: 'fresh/face', stars: [100, 160] }),
+      ]),
+    );
+    render(<App feed={mixed} />);
+    await user.click(screen.getAllByRole('button', { name: 'New' })[0]);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
+      'textContent',
+      'New on the radar',
+    );
+    expect(
+      within(screen.getByRole('table'))
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.querySelector('strong')?.textContent),
+    ).toEqual(['face']);
+    expect(location.hash).toBe('#view=new');
+  });
+
+  it('leads back from sharing to the project it came from', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.click(within(screen.getByRole('table')).getByRole('button', { name: /^rocket/ }));
+    const dialog = () => within(screen.getByRole('dialog'));
+    await user.click(dialog().getByRole('button', { name: 'Share' }));
+    expect(dialog().getByRole('heading', { level: 2 })).toHaveProperty(
+      'textContent',
+      'Share project',
+    );
+    await user.click(dialog().getByRole('button', { name: 'Back' }));
+    expect(dialog().getByRole('heading', { level: 2 })).toHaveProperty(
+      'textContent',
+      'acme/rocket',
+    );
+  });
+
+  it('puts the cursor in the search field when the palette opens', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.keyboard('{Control>}k{/Control}');
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Keyword' }));
+  });
+
   it('finds tracked projects from the search dialog', async () => {
     const user = userEvent.setup();
     render(<App feed={feed} />);

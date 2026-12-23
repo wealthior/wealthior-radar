@@ -6,16 +6,17 @@ import { ProjectDetails } from './components/dialogs/ProjectDetails';
 import { SearchProjects } from './components/dialogs/SearchProjects';
 import { ShareProject } from './components/dialogs/ShareProject';
 import { EmptyState } from './components/EmptyState';
-import { FilterBar, FilterNote } from './components/FilterBar';
+import { FilterBar } from './components/FilterBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { InsightBar } from './components/InsightBar';
+import { Headline } from './components/Headline';
 import { Leaderboard } from './components/Leaderboard';
 import { PageIntro } from './components/PageIntro';
 import { ResultsTable } from './components/ResultsTable';
 import { RadarPanel } from './components/radar/RadarPanel';
 import { type Saving, SavingContext } from './components/SaveButton';
 import { Modal } from './components/ui/Modal';
+import { Period } from './components/ui/Period';
 import { toCsv } from './domain/csv';
 import type { Feed } from './domain/feed';
 import { findBaseline, type MeasuredProject, type TimeWindow } from './domain/metrics';
@@ -200,9 +201,11 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
       : m.intro.projects(inView.length);
   const baselines = board.projects.flatMap((project) => project.baseline?.[0] ?? []);
   const period =
-    ranksByChange && baselines.length > 0
-      ? `${format.date(Math.min(...baselines))} → ${format.date(feed.observedAt)}`
-      : m.metrics[board.metric];
+    ranksByChange && baselines.length > 0 ? (
+      <Period from={format.date(Math.min(...baselines))} to={format.date(feed.observedAt)} />
+    ) : (
+      m.metrics[board.metric]
+    );
   const languages = [...new Set(inView.map((project) => project.language).filter(Boolean))].sort();
   const firstObservation = Math.min(...feed.projects.map((project) => project.history[0][0]));
 
@@ -216,6 +219,14 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     methodology: m.methodology.title,
   };
   const openMethodology = () => open('methodology');
+  // Sharing and comparing are reached from a project and lead back to it.
+  const backTarget: DialogId | undefined = !requested
+    ? undefined
+    : dialog === 'share-comparison'
+      ? 'compare'
+      : dialog === 'compare' || dialog === 'share' || dialog === 'x'
+        ? 'details'
+        : undefined;
 
   return (
     <SavingContext value={saving}>
@@ -231,6 +242,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
       <main className="shell">
         <PageIntro
           title={title}
+          hint={m.views[view].hint}
           observedAt={observedAt}
           summary={summary}
           window={
@@ -260,16 +272,9 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         <FilterBar
           filters={filters}
           languages={languages}
+          xWeek={view === 'x' ? importedWeek(xCounts) : undefined}
           onChange={(filter) => dispatch({ type: 'set-filter', filter })}
         />
-        {(filters.query || !ranksByChange) && (
-          <FilterNote
-            query={filters.query}
-            hint={m.views[view].hint}
-            xWeek={view === 'x' ? importedWeek(xCounts) : undefined}
-            onClearQuery={() => dispatch({ type: 'set-filter', filter: { query: '' } })}
-          />
-        )}
 
         {!leader || !focus ? (
           <EmptyState
@@ -283,6 +288,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
                 board={board}
                 topic={filters.topic}
                 focus={focus}
+                hovering={hovered !== undefined}
                 expanded={expanded}
                 onToggleExpanded={() => setExpanded((value) => !value)}
                 onSelect={(project) => open('details', project)}
@@ -293,14 +299,21 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
                 title={m.views[view].leaders}
                 caption={period}
                 board={board}
-                topic={filters.topic}
                 focus={focus}
                 onSelect={(project) => open('details', project)}
                 onHover={setHovered}
                 onCompareTopTwo={() => open('compare', leader, board.projects[1])}
               />
             </div>
-            {ranksByChange && <InsightBar leader={leader} onShare={() => open('share', leader)} />}
+            {ranksByChange && (
+              <Headline
+                leader={leader}
+                metric={board.metric}
+                window={window}
+                onOpen={() => open('details', leader)}
+                onShare={() => open('share', leader)}
+              />
+            )}
             <ResultsTable
               projects={rows}
               sort={sort}
@@ -324,7 +337,14 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
       </main>
 
       {dialog && (
-        <Modal key={dialog} title={dialogTitles[dialog]} onClose={close}>
+        <Modal
+          // One panel stays open while its content changes; only search is a separate dialog.
+          key={dialog === 'search' ? 'palette' : 'panel'}
+          variant={dialog === 'search' ? 'palette' : 'panel'}
+          title={dialogTitles[dialog]}
+          onClose={close}
+          onBack={backTarget ? () => open(backTarget) : undefined}
+        >
           {dialog === 'search' && (
             <SearchProjects
               projects={tracked}

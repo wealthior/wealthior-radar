@@ -1,7 +1,7 @@
-import { Bookmark } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import type { MeasuredProject } from '../domain/metrics';
 import { useI18n } from '../i18n';
+import { Icon } from './ui/icons';
 
 export interface Saving {
   isSaved: (project: MeasuredProject) => boolean;
@@ -25,7 +25,7 @@ export function SaveButton({ project }: { project: MeasuredProject }) {
   return (
     <button
       type="button"
-      className={saved ? 'icon save marked' : 'icon save'}
+      className={saved ? 'iconButton save saved' : 'iconButton save'}
       aria-label={label}
       aria-pressed={saved}
       title={label}
@@ -36,7 +36,7 @@ export function SaveButton({ project }: { project: MeasuredProject }) {
         toggle(project);
       }}
     >
-      <Bookmark fill={saved ? 'currentColor' : 'none'} />
+      <Icon name="bookmark" />
     </button>
   );
 }

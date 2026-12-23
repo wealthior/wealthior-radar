@@ -1,4 +1,3 @@
-import { Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { MeasuredProject } from '../../domain/metrics';
 import { repositoryOf } from '../../domain/project';
@@ -6,6 +5,7 @@ import { useI18n } from '../../i18n';
 import { download } from '../../services/download';
 import { type CardFormat, drawShareCard, shareText } from '../share/shareCard';
 import { CopyButton } from '../ui/CopyButton';
+import { Icon } from '../ui/icons';
 
 interface ShareProjectProps {
   project: MeasuredProject;
@@ -64,8 +64,8 @@ export function ShareProject({ project, other, link }: ShareProjectProps) {
         onChange={(event) => setText(event.target.value)}
       />
       <div className="actions">
-        <button type="button" className="primary" onClick={downloadImage}>
-          <Download />
+        <button type="button" className="button" onClick={downloadImage}>
+          <Icon name="download" />
           PNG
         </button>
         <CopyButton text={text} label={m.share.copyText} />

@@ -1,0 +1,757 @@
+/* Header */
+.top {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  background: var(--ground);
+  transition: background-color 0.25s;
+}
+.topBar {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  height: 68px;
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand b {
+  color: var(--subtle);
+  font-weight: 400;
+}
+.brandMark {
+  color: var(--accent);
+}
+.topNav {
+  display: flex;
+  gap: 4px;
+  align-self: stretch;
+}
+.topNav button {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-inline: 12px;
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 15.5px;
+  transition: color 0.15s;
+}
+.topNav button:hover,
+.topNav button[aria-current] {
+  color: var(--ink);
+}
+/* The marker of the current view is a bar, the brand's shape. */
+.topNav button::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 4px;
+  background: var(--ultramarine);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s var(--ease);
+}
+.topNav button[aria-current]::after {
+  transform: scaleX(1);
+}
+.topNav em,
+.tabBar em {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--ultramarine);
+  color: var(--paper);
+  font: 500 12.5px / 1.5 var(--mono);
+}
+.topTools {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-left: auto;
+}
+.searchButton {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 40px;
+  margin-right: 6px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--subtle);
+  font-size: 15px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.searchButton:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.searchButton kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ground);
+  font: 500 12.5px var(--mono);
+}
+
+/* The same navigation at the bottom of small screens */
+.tabBar {
+  display: none;
+}
+
+/* Intro */
+main {
+  padding-block: 28px 8px;
+}
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+.introText {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 62ch;
+}
+.intro h1 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.intro p {
+  font-size: 17px;
+}
+.stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  color: var(--subtle);
+  font: 500 13.5px / 1.4 var(--mono);
+}
+.stamp:hover {
+  color: var(--ink);
+}
+.stamp span::before {
+  content: "· ";
+}
+.introActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.topics button {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: var(--radius-control);
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 15px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.topics button:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.topics button[aria-pressed="true"] {
+  background: var(--ultramarine);
+  color: var(--paper);
+}
+.refine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  color: var(--subtle);
+  font-size: 14px;
+}
+.queryTag {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--radius-control);
+  background: var(--ultramarine);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 15px;
+}
+.select {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding-left: 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--subtle);
+}
+.select select {
+  height: 100%;
+  padding-right: 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.topicSelect {
+  display: none;
+}
+
+/* Radar and leaders side by side */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.leaders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: background-color 0.25s;
+}
+.leadersHead {
+  display: grid;
+  gap: 2px;
+  padding-inline: 4px;
+}
+.leadersHead .mono {
+  color: var(--subtle);
+  font-size: 13.5px;
+}
+.leaders ol {
+  display: grid;
+  flex: 1;
+  /* Five places share the height; a shorter list keeps the same rhythm. */
+  grid-template-rows: repeat(5, minmax(min-content, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.leader {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+.leader.active {
+  background: var(--surface-raised);
+}
+.leader > button:first-child {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 22px auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 4px 12px 10px;
+}
+.place {
+  color: var(--subtle);
+  font-size: 14px;
+}
+.amount {
+  display: grid;
+  justify-items: end;
+  line-height: 1.25;
+}
+.amount b {
+  color: var(--accent);
+  font-size: 20px;
+}
+.amount b.neg {
+  color: var(--loss);
+}
+.meter {
+  grid-column: 2 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--surface-raised);
+}
+.leader.active .meter {
+  background: var(--ground);
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ultramarine);
+  transform-origin: left;
+  animation: grow 0.8s var(--ease) both;
+  transition: width 0.5s var(--ease);
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The headline: an ultramarine bar with the brand's slanted edge */
+.headline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 20px 44px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 44px 36px 30px;
+  background: var(--ultramarine);
+  color: var(--paper);
+  clip-path: polygon(0 22px, 100% 0, 100% 100%, 0 100%);
+}
+.headline p {
+  color: #dfe4ff;
+  font-size: 15.5px;
+}
+.headlineText {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+.headlineProject {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+}
+.headlineProject span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.headlineProject strong {
+  color: #fff;
+  font-size: clamp(24px, 2.6vw, 32px);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.headlineProject small,
+.headlineFigure small {
+  color: #dfe4ff;
+}
+.headlineProject:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+.headline .avatar {
+  background: #1a31c2;
+  color: #dfe4ff;
+}
+.headlineFigure {
+  display: grid;
+  justify-items: end;
+  line-height: 1.3;
+}
+.headlineFigure b {
+  color: #fff;
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.05;
+}
+.headlineFigure small {
+  font-size: 12.5px;
+}
+
+/* The results: figures on paper */
+.sheet {
+  margin-top: 20px;
+  border-radius: var(--radius);
+  transition: background-color 0.25s;
+}
+.sheetHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 22px 24px 16px;
+}
+.sheetHead h2 {
+  font-size: 22px;
+}
+.sheetHead .mono {
+  color: var(--subtle);
+}
+.sheetScroll {
+  /* Positioned, so hidden labels inside the table scroll with it. */
+  position: relative;
+  overflow-x: auto;
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sheet th {
+  padding: 6px 16px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet th:first-child {
+  padding-left: 24px;
+  text-align: left;
+}
+.sheet th:first-child button {
+  flex-direction: row;
+}
+.sheet th button {
+  display: inline-flex;
+  /* The arrow sits before the label, so the label lines up with the figures below. */
+  flex-direction: row-reverse;
+  gap: 4px;
+  align-items: center;
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 14px;
+}
+.sheet th button .icon {
+  opacity: 0;
+}
+.sheet th button:hover,
+.sheet th[aria-sort] button {
+  color: var(--ink);
+}
+.sheet th button:hover .icon,
+.sheet th[aria-sort] .icon {
+  opacity: 1;
+}
+/* Rows are told apart by a tint, not by rules. */
+.sheet tbody tr {
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.sheet tbody tr:nth-child(odd) {
+  background: var(--sheet-tint);
+}
+.sheet tbody tr:hover {
+  background: var(--sheet-deep);
+}
+.sheet td {
+  padding: 9px 16px;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet td:first-child {
+  padding-left: 24px;
+  text-align: left;
+  white-space: normal;
+}
+.sheet td:last-child {
+  padding-right: 16px;
+}
+.sheet td.pos {
+  color: var(--ultramarine);
+}
+.sheet td.pending {
+  color: var(--subtle);
+  font-family: var(--sans);
+}
+.rowName {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+}
+.rowName strong {
+  font-size: 15.5px;
+}
+.sheet .avatar {
+  background: var(--sheet-deep);
+}
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+}
+.sheetFoot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 16px 24px 20px;
+}
+.sheetFoot .mono {
+  margin-right: 8px;
+  white-space: nowrap;
+  color: var(--subtle);
+  font-size: 14px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 36px 0 44px;
+  color: var(--subtle);
+  font-size: 15px;
+}
+.foot a,
+.foot button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.foot a:hover,
+.foot button:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .topNav button {
+    padding-inline: 9px;
+  }
+  .searchButton span,
+  .searchButton kbd {
+    display: none;
+  }
+  .searchButton {
+    width: 40px;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    background: none;
+  }
+}
+
+@media (max-width: 960px) {
+  /* The community columns give way first; the figures of the ranking stay. */
+  .sheet .tertiary {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .headline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 24px;
+  }
+  .headline .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* Below this width the five views move to a bar at the foot of the screen. */
+@media (max-width: 900px) {
+  .topBar {
+    gap: 12px;
+    height: 58px;
+  }
+  .topNav {
+    display: none;
+  }
+  .tabBar {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+  }
+  .tabBar button {
+    position: relative;
+    display: grid;
+    gap: 3px;
+    justify-items: center;
+    padding: 10px 2px 9px;
+    color: var(--subtle);
+    font-weight: 600;
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
+  .tabBar button[aria-current] {
+    color: var(--ink);
+  }
+  .tabBar button[aria-current]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 18%;
+    left: 18%;
+    height: 4px;
+    background: var(--ultramarine);
+  }
+  .tabBar em {
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 8px);
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  main {
+    padding-block: 12px 0;
+  }
+  .foot {
+    padding-bottom: 104px;
+  }
+  .toast {
+    bottom: 84px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 760px) {
+  .intro {
+    margin-bottom: 20px;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .introActions,
+  .introActions .segment {
+    width: 100%;
+  }
+  .introActions .segment button {
+    flex: auto;
+    padding-inline: 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .stamp span {
+    flex-basis: 100%;
+  }
+  .stamp span::before {
+    content: none;
+  }
+  .introActions .button {
+    flex: auto;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  /* Seven topic buttons do not fit one row; a menu replaces them. */
+  .topics {
+    display: none;
+  }
+  .topicSelect {
+    display: flex;
+    padding-left: 4px;
+  }
+  .refine,
+  .refine .select {
+    flex: 1;
+  }
+  .refine select {
+    width: 100%;
+  }
+  .refine .select .icon {
+    display: none;
+  }
+  .filters {
+    gap: 10px;
+  }
+  .leaders {
+    padding: 16px 12px;
+  }
+  .headline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 40px 20px 24px;
+    clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
+  }
+  .headlineFigure {
+    justify-items: start;
+  }
+  .sheet .secondary {
+    display: none;
+  }
+  .sheet table {
+    table-layout: fixed;
+  }
+  .sheet th:nth-child(2) {
+    width: 76px;
+  }
+  .sheet th:nth-child(3) {
+    width: 96px;
+  }
+  .sheet td.mono {
+    font-size: 14px;
+  }
+  .rowName {
+    gap: 10px;
+  }
+  .rowName .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+  .sheetHead {
+    padding: 18px 16px 12px;
+  }
+  .sheet th:first-child,
+  .sheet td:first-child {
+    padding-left: 16px;
+  }
+  .sheet th,
+  .sheet td {
+    padding-inline: 8px 0;
+  }
+  .sheet th:nth-child(3),
+  .sheet td:nth-child(3) {
+    padding-right: 16px;
+  }
+  .sheetFoot {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand {
+    gap: 8px;
+    font-size: 17px;
+  }
+  .topTools .iconButton {
+    min-width: 34px;
+    padding-inline: 4px;
+  }
+}

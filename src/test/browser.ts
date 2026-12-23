@@ -20,6 +20,8 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
   this.open = false;
 };
 globalThis.scrollTo = () => {};
+// Fonts never finish loading and there is no canvas, so the share card stays blank.
+Object.defineProperty(document, 'fonts', { value: { ready: new Promise<void>(() => {}) } });
 
 afterEach(() => {
   cleanup();

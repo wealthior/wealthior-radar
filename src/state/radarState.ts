@@ -104,7 +104,14 @@ export function toFragment(state: RadarState, defaultWindow: TimeWindow): string
   return params.toString();
 }
 
-const LINKABLE_VIEWS: readonly ViewId[] = ['discover', 'gems', 'community', 'watchlist', 'x'];
+const LINKABLE_VIEWS: readonly ViewId[] = [
+  'discover',
+  'gems',
+  'new',
+  'community',
+  'watchlist',
+  'x',
+];
 
 /** Read a fragment written by `toFragment`. Anything unknown falls back to the default. */
 export function fromFragment(fragment: string, defaultWindow: TimeWindow): RadarState {

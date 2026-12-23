@@ -1,13 +1,14 @@
-import { Clock3, Search } from 'lucide-react';
 import { HOUR, TIME_WINDOWS, type TimeWindow } from '../domain/metrics';
 import { useI18n } from '../i18n';
-import { XLogo } from './ui/icons';
+import { Icon, XLogo } from './ui/icons';
 
 /** After this long without a new observation the label says "Snapshot" instead of "Updated". */
 const STALE_AFTER = 36 * HOUR;
 
 interface PageIntroProps {
   title: string;
+  /** What the view shows and how it ranks. */
+  hint: string;
   /** Time of the data on screen, in Unix seconds. */
   observedAt: number;
   summary: string;
@@ -37,18 +38,16 @@ export function PageIntro(props: PageIntroProps) {
 
   return (
     <section className="intro">
-      <div>
+      <div className="introText">
         <h1>{props.title}</h1>
-        <div className="dateLine">
-          <button type="button" onClick={props.onOpenMethodology}>
-            <Clock3 />
-            {stale ? m.intro.snapshot : m.intro.updated} {format.dateTime(props.observedAt)}
-          </button>
-          <span className="dotSep">·</span>
+        <p>{props.hint}</p>
+        <button type="button" className="stamp" onClick={props.onOpenMethodology}>
+          <Icon name="clock" size={16} />
+          {stale ? m.intro.snapshot : m.intro.updated} {format.dateTime(props.observedAt)}
           <span>{props.summary}</span>
-        </div>
+        </button>
       </div>
-      <div className="actions">
+      <div className="introActions">
         {props.window && (
           <div className="segment">
             {TIME_WINDOWS.map((window) => {
@@ -57,7 +56,6 @@ export function PageIntro(props: PageIntroProps) {
                 <button
                   type="button"
                   key={window}
-                  className={window === props.window?.selected ? 'chosen' : ''}
                   aria-pressed={window === props.window?.selected}
                   disabled={!available}
                   title={available ? undefined : m.intro.windowUnavailable}
@@ -69,17 +67,17 @@ export function PageIntro(props: PageIntroProps) {
             })}
           </div>
         )}
-        <button type="button" className="secondary" onClick={props.onOpenX}>
+        <button type="button" className="button quiet" onClick={props.onOpenX}>
           <XLogo />
           {props.hasXCounts ? m.intro.xSignals : m.intro.connectX}
         </button>
         {props.showManageX && (
-          <button type="button" className="secondary" onClick={props.onManageX}>
+          <button type="button" className="button quiet" onClick={props.onManageX}>
             {m.intro.manageX}
           </button>
         )}
-        <button type="button" className="primary" onClick={props.onSearch}>
-          <Search />
+        <button type="button" className="button" onClick={props.onSearch}>
+          <Icon name="search" />
           {m.intro.exploreGitHub}
         </button>
       </div>

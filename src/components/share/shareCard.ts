@@ -17,19 +17,30 @@ const SIZE: Record<CardFormat, { width: number; height: number }> = {
 };
 
 const MARGIN = 82;
-const INK = '#f3f7fc';
-const PALE = '#acbbca';
-const MINT = '#55edba';
-const VIOLET = '#b69cff';
-const LOSS = '#f18c96';
-const BACKGROUND = '#0b1017';
-const TRACK = '#243140';
+// The card is always the night surface of the brand, whatever theme the page is in.
+const NIGHT = '#04050a';
+const STAGE = '#0a0f24';
+const STAGE_RAISED = '#141c40';
+const ULTRAMARINE = '#2340e8';
+const PERIWINKLE = '#8c9bff';
+const PAPER = '#f4f6fa';
+const INK = '#eef1f8';
+const SUBTLE = '#a1a9bb';
+const LOSS = '#ff9d8e';
+const SANS = '"Schibsted Grotesk", system-ui, sans-serif';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
 const MIN_FONT_SIZE = 19;
+/** The band at the foot: its height, and how far its top edge rises to the right. */
+const BAND = 112;
+const SLANT = 26;
 
 interface TextOptions {
   color?: string;
   maxWidth?: number;
-  bold?: boolean;
+  /** Font weight of the text face. Ignored for figures, which have one weight. */
+  weight?: 400 | 600 | 700;
+  /** Figures are set in the monospaced face. */
+  figures?: boolean;
   alignRight?: boolean;
 }
 
@@ -49,17 +60,25 @@ export function drawShareCard(
   const { m } = i18n;
   const number = i18n.format.number;
 
-  /** Draw one line of text, shrinking the font until it fits. */
+  /** Draw one line of text, shrinking the font until it fits. Returns the drawn width. */
   const text = (value: string, x: number, y: number, size: number, options: TextOptions = {}) => {
-    const { color = INK, maxWidth = width - MARGIN - x, bold = true, alignRight = false } = options;
+    const {
+      color = INK,
+      maxWidth = width - MARGIN - x,
+      weight = 600,
+      alignRight = false,
+    } = options;
     context.fillStyle = color;
     context.textAlign = alignRight ? 'right' : 'left';
     let fontSize = size;
     do {
-      context.font = `${bold ? '700' : '400'} ${fontSize}px ${bold ? 'Grotesk' : 'Inter'}, sans-serif`;
+      context.font = options.figures
+        ? `500 ${fontSize}px ${MONO}`
+        : `${weight} ${fontSize}px ${SANS}`;
       fontSize--;
     } while (context.measureText(value).width > maxWidth && fontSize > MIN_FONT_SIZE);
     context.fillText(value, x, y, maxWidth);
+    return Math.min(context.measureText(value).width, maxWidth);
   };
   const bar = (x: number, y: number, barWidth: number, barHeight: number, color: string) => {
     context.fillStyle = color;
@@ -67,29 +86,88 @@ export function drawShareCard(
     context.roundRect(x, y, barWidth, barHeight, Math.min(5, barWidth / 2));
     context.fill();
   };
-
-  bar(0, 0, width, height, BACKGROUND);
-  context.strokeStyle = '#285147';
-  context.lineWidth = 1;
-  for (let ring = 1; ring < 9; ring++) {
+  const disc = (x: number, y: number, radius: number, color: string) => {
+    context.fillStyle = color;
     context.beginPath();
-    context.arc(width - 97, 60, ring * 74, 0, Math.PI * 2);
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  };
+  /** A measured period. The arrow is drawn, since the fonts carry none. */
+  const period = (from: string, to: string, x: number, y: number, size: number) => {
+    const gap = size * 0.5;
+    const length = size * 0.9;
+    const start = x + text(from, x, y, size, { color: SUBTLE, figures: true }) + gap;
+    const middle = y - size * 0.34;
+    const head = size * 0.24;
+    context.strokeStyle = SUBTLE;
+    context.lineWidth = Math.max(2, size / 14);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(start, middle);
+    context.lineTo(start + length, middle);
+    context.moveTo(start + length - head, middle - head);
+    context.lineTo(start + length, middle);
+    context.lineTo(start + length - head, middle + head);
     context.stroke();
+    text(to, start + length + gap, y, size, { color: SUBTLE, figures: true });
+  };
+
+  // Ground: the night, with the radar's disc where the layout leaves room.
+  // Its readings sit in the half that points away from the text.
+  context.fillStyle = NIGHT;
+  context.fillRect(0, 0, width, height);
+  const scope = other
+    ? { x: width - 150, y: 130, ring: 60, facing: 0.68 }
+    : portrait
+      ? { x: width - 170, y: height - 470, ring: 120, facing: 0.5 }
+      : { x: width - 150, y: 330, ring: 130, facing: 1 };
+  const reach = scope.ring * 4;
+  [4, 3, 2, 1].forEach((ring) => {
+    disc(scope.x, scope.y, ring * scope.ring, ring % 2 === 0 ? STAGE : '#070a18');
+  });
+  context.fillStyle = `${ULTRAMARINE}3d`;
+  context.beginPath();
+  context.moveTo(scope.x, scope.y);
+  context.arc(
+    scope.x,
+    scope.y,
+    reach,
+    Math.PI * (scope.facing - 0.1),
+    Math.PI * (scope.facing + 0.1),
+  );
+  context.closePath();
+  context.fill();
+  // Distance from the centre, angle off the facing direction, radius.
+  const readings: [number, number, number][] = [
+    [0.58, -0.06, 11],
+    [0.44, 0.05, 7],
+    [0.3, -0.16, 6],
+    [0.52, 0.2, 8],
+    [0.36, 0.28, 5],
+    [0.6, -0.24, 6],
+    [0.2, 0.1, 5],
+  ];
+  for (const [distance, offset, radius] of readings) {
+    const angle = Math.PI * (scope.facing + offset);
+    disc(
+      scope.x + Math.cos(angle) * distance * reach,
+      scope.y + Math.sin(angle) * distance * reach,
+      (radius * scope.ring) / 130,
+      PERIWINKLE,
+    );
   }
 
+  // Head: the mark on its ultramarine tile, the wordmark, the date.
+  bar(MARGIN, 48, 68, 68, ULTRAMARINE);
   context.save();
-  context.translate(MARGIN, 53);
-  context.scale(1.35, 1.35);
-  context.fillStyle = MINT;
+  context.translate(MARGIN + 9, 62);
+  context.scale(1.14, 1.3);
+  context.fillStyle = PAPER;
   context.fill(new Path2D(BRAND_MARK_PATH));
   context.restore();
-  text('Wealthior Radar', MARGIN + 80, 87, 37);
-  text(`GITHUB   /   ${isoDate(project.observedAt)}`, width - MARGIN, 84, 27, {
-    color: MINT,
-    maxWidth: 480,
-    bold: false,
-    alignRight: true,
-  });
+  const wordmark = text('Wealthior', MARGIN + 90, 95, 37, { weight: 700 });
+  text('Radar', MARGIN + 100 + wordmark, 95, 37, { weight: 400, color: SUBTLE });
 
   // Show the change when there is one to show, and for a pair only when both
   // were measured over the same period. Otherwise fall back to totals.
@@ -105,71 +183,102 @@ export function drawShareCard(
     : showChange
       ? m.share.card.netChange
       : m.share.card.compared;
-  const period =
-    showChange && project.baseline
-      ? `${isoDate(project.baseline[0])}  →  ${isoDate(project.observedAt)} UTC`
-      : m.share.card.publicRepositories;
-  text(headline, MARGIN, portrait ? 285 : 224, portrait ? 92 : 83);
-  text(period, MARGIN, portrait ? 365 : 299, portrait ? 40 : 34, { color: PALE, bold: false });
+  const headlineY = portrait ? 300 : 232;
+  const copyWidth = width - MARGIN * 2 - (portrait ? 200 : 420);
+  text(headline, MARGIN, headlineY, portrait ? 84 : 76, { maxWidth: copyWidth });
+  if (showChange && project.baseline)
+    period(
+      isoDate(project.baseline[0]),
+      `${isoDate(project.observedAt)} UTC`,
+      MARGIN,
+      headlineY + (portrait ? 74 : 62),
+      portrait ? 36 : 30,
+    );
+  else
+    text(
+      m.share.card.publicRepositories,
+      MARGIN,
+      headlineY + (portrait ? 74 : 62),
+      portrait ? 36 : 30,
+      {
+        color: SUBTLE,
+        weight: 400,
+      },
+    );
 
   if (other) {
     const largest = Math.max(1, Math.abs(amount(project)), Math.abs(amount(other)));
     const fullWidth = width - MARGIN * 2;
     [project, other].forEach((item, index) => {
-      const color = index === 0 ? MINT : VIOLET;
-      const top = portrait ? 540 + index * 369 : 412 + index * 195;
-      const barTop = top + (portrait ? 155 : 48);
-      text(item.name, MARGIN, top, portrait ? 56 : 46, {
-        maxWidth: fullWidth - (portrait ? 0 : 415),
+      const color = index === 0 ? PERIWINKLE : PAPER;
+      const top = portrait ? 580 + index * 350 : 418 + index * 178;
+      const barTop = top + (portrait ? 150 : 40);
+      text(item.name, MARGIN, top, portrait ? 54 : 44, {
+        maxWidth: fullWidth - (portrait ? 0 : 440),
       });
-      text(valueText(item), width - MARGIN, top + (portrait ? 109 : 0), portrait ? 87 : 68, {
+      text(valueText(item), width - MARGIN, top + (portrait ? 106 : 0), portrait ? 84 : 62, {
         color,
-        maxWidth: 540,
+        maxWidth: 420,
+        figures: true,
         alignRight: true,
       });
-      bar(MARGIN, barTop, fullWidth, 35, TRACK);
+      bar(MARGIN, barTop, fullWidth, 30, STAGE_RAISED);
       if (amount(item) !== 0)
         bar(
           MARGIN,
           barTop,
           (fullWidth * Math.abs(amount(item))) / largest,
-          35,
+          30,
           amount(item) < 0 ? LOSS : color,
         );
-      text(totals(item, '  '), MARGIN, top + (portrait ? 110 : 130), portrait ? 34 : 27, {
-        color: PALE,
+      text(totals(item, '  '), MARGIN, top + (portrait ? 106 : 112), portrait ? 32 : 25, {
+        color: SUBTLE,
         maxWidth: portrait ? 555 : 850,
-        bold: false,
+        figures: true,
       });
     });
   } else {
-    text(valueText(project), MARGIN, portrait ? 710 : 557, portrait ? 236 : 210, { color: MINT });
+    const figureY = portrait ? 760 : 545;
+    text(valueText(project), MARGIN, figureY, portrait ? 230 : 196, {
+      color: PERIWINKLE,
+      figures: true,
+      maxWidth: width - MARGIN * 2 - (portrait ? 0 : 300),
+    });
     text(
       showChange ? m.share.card.netNewStars : `GitHub ${m.metrics.stars}`,
       MARGIN,
-      portrait ? 825 : 643,
-      portrait ? 77 : 57,
+      figureY + (portrait ? 106 : 80),
+      portrait ? 70 : 52,
     );
-    text(totals(project, '   '), MARGIN, portrait ? 1040 : 737, portrait ? 43 : 36, {
-      color: PALE,
-      bold: false,
+    text(totals(project, '  '), MARGIN, figureY + (portrait ? 200 : 142), portrait ? 38 : 30, {
+      color: SUBTLE,
+      figures: true,
     });
     if (project.xPosts !== null)
       text(
         m.share.card.xPosts(number(project.xPosts)),
         MARGIN,
-        portrait ? 1140 : 784,
-        portrait ? 43 : 30,
-        { color: VIOLET },
+        figureY + (portrait ? 270 : 192),
+        portrait ? 38 : 28,
+        { color: INK, weight: 400 },
       );
   }
 
-  bar(MARGIN, height - 100, width - MARGIN * 2, 2, '#273745');
-  text('Wealthior Labs', MARGIN, height - 42, 30);
-  text('Source   /   GitHub API', width - MARGIN, height - 42, 26, {
-    color: PALE,
-    maxWidth: 550,
-    bold: false,
+  // Foot: the ultramarine band with its slanted edge, as on the page.
+  context.fillStyle = ULTRAMARINE;
+  context.beginPath();
+  context.moveTo(0, height - BAND + SLANT);
+  context.lineTo(width, height - BAND);
+  context.lineTo(width, height);
+  context.lineTo(0, height);
+  context.closePath();
+  context.fill();
+  const labs = text('Wealthior', MARGIN, height - 34, 30, { weight: 700, color: PAPER });
+  text('Labs', MARGIN + 8 + labs, height - 34, 30, { weight: 400, color: PAPER });
+  text(`GitHub API  ·  ${isoDate(project.observedAt)}`, width - MARGIN, height - 34, 25, {
+    color: PAPER,
+    maxWidth: 620,
+    figures: true,
     alignRight: true,
   });
 }

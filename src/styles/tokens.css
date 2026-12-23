@@ -1,0 +1,75 @@
+/*
+ * The look follows Wealthior Labs: three surfaces (night, ultramarine and
+ * paper), Schibsted Grotesk for text and JetBrains Mono for figures.
+ * Surfaces are separated by fills, not by lines.
+ */
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/SchibstedGrotesk-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  /* Brand */
+  --night: #04050a;
+  --stage: #0a0f24;
+  --stage-raised: #141c40;
+  --ultramarine: #2340e8;
+  --ultramarine-bright: #3a55f2;
+  --periwinkle: #8c9bff;
+  --paper: #f4f6fa;
+  --paper-tint: #e3e8f2;
+  --paper-deep: #d3daea;
+  --ink-on-dark: #eef1f8;
+  --text-on-dark: #d0d5e1;
+  --subtle-on-dark: #a1a9bb;
+  --ink-on-paper: #0b1020;
+  --text-on-paper: #2b3247;
+  --subtle-on-paper: #4a5269;
+  --loss-on-dark: #ff9d8e;
+  --loss-on-paper: #b3261e;
+
+  /* Roles, dark theme */
+  color-scheme: dark;
+  --ground: var(--night);
+  --surface: var(--stage);
+  --surface-raised: var(--stage-raised);
+  --ink: var(--ink-on-dark);
+  --text: var(--text-on-dark);
+  --subtle: var(--subtle-on-dark);
+  --accent: var(--periwinkle);
+  --loss: var(--loss-on-dark);
+  --sheet: var(--paper);
+  --sheet-tint: var(--paper-tint);
+  --sheet-deep: var(--paper-deep);
+
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --radius: 12px;
+  --radius-control: 6px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: var(--paper);
+  --surface: #fff;
+  --surface-raised: var(--paper-tint);
+  --ink: var(--ink-on-paper);
+  --text: var(--text-on-paper);
+  --subtle: var(--subtle-on-paper);
+  --accent: var(--ultramarine);
+  --loss: var(--loss-on-paper);
+  --sheet: #fff;
+  --sheet-tint: #eef1f7;
+  --sheet-deep: var(--paper-tint);
+}

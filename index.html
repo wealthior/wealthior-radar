@@ -2,26 +2,76 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0a1016" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#04050a" />
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Find emerging GitHub projects by measured growth. Compare stars, forks and Hacker News discussions, then add X counts privately. Free, no account required."
+      content="Which GitHub projects are picking up stars right now? Measured growth for a sample of young repositories, with Hacker News links. Free, open data, no account."
     />
-    <meta property="og:title" content="Wealthior Radar · Trending GitHub projects" />
+    <meta property="og:title" content="Wealthior Radar · GitHub projects picking up stars" />
     <meta
       property="og:description"
-      content="Explore measured changes in GitHub stars. Compare projects and see which ones developers are talking about."
+      content="Measured star growth for young GitHub repositories. Compare projects, find hidden gems and see what Hacker News is linking to."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:image" content="https://wealthior.github.io/wealthior-radar/radar-preview.png" />
     <link rel="icon" type="image/svg+xml" href="./brand.svg" />
-    <title>Wealthior Radar | GitHub trends</title>
+    <link rel="preload" href="./fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Wealthior Radar · GitHub projects picking up stars</title>
+    <style>
+      /* Shown until the app has loaded the feed. */
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
+        background: #04050a;
+        color: #a1a9bb;
+        font: 500 15px system-ui, sans-serif;
+      }
+      .boot svg {
+        width: 132px;
+        height: 132px;
+      }
+      .boot g {
+        transform-origin: 66px 66px;
+        animation: boot 1.6s linear infinite;
+      }
+      @keyframes boot {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot g {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"><p style="font: 16px system-ui; padding: 5vw">Loading Wealthior Radar…</p></div>
+    <div id="app">
+      <div class="boot" role="status">
+        <svg viewBox="0 0 132 132" aria-hidden="true">
+          <defs>
+            <linearGradient id="bootBeam" x1="0%" y1="0%" x2="100%" y2="55%">
+              <stop stop-color="#2340e8" stop-opacity="0" />
+              <stop offset="100%" stop-color="#3a55f2" stop-opacity=".75" />
+            </linearGradient>
+          </defs>
+          <circle cx="66" cy="66" r="62" fill="#0a0f24" />
+          <circle cx="66" cy="66" r="40" fill="none" stroke="#8c9bff" stroke-opacity=".25" />
+          <circle cx="66" cy="66" r="18" fill="none" stroke="#8c9bff" stroke-opacity=".25" />
+          <g><path d="M66 66V4a62 62 0 0 1 53.7 31Z" fill="url(#bootBeam)" /></g>
+          <circle cx="66" cy="66" r="3" fill="#8c9bff" />
+        </svg>
+        Loading Wealthior Radar…
+      </div>
+    </div>
     <noscript>JavaScript is required to explore the data.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

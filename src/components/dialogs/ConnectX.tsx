@@ -1,4 +1,3 @@
-import { ArrowUpRight, Download, FileCode2, LockKeyhole, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { xSearchUrl } from '../../domain/links';
 import type { MeasuredProject, XCounts } from '../../domain/metrics';
@@ -6,7 +5,7 @@ import { repositoryOf } from '../../domain/project';
 import { importedWeek, parseXCounts } from '../../domain/xCounts';
 import { useI18n } from '../../i18n';
 import { CopyButton } from '../ui/CopyButton';
-import { XLogo } from '../ui/icons';
+import { Icon, XLogo } from '../ui/icons';
 
 /** Limits of x-client/radar_x.py, which this dialog prepares a command for. */
 const MAX_REPOSITORIES = 12;
@@ -70,15 +69,15 @@ export function ConnectX({ project, projects, counts, onChange }: ConnectXProps)
         <h3>{m.x.readTitle}</h3>
         <p>{m.x.readText}</p>
       </div>
-      <a className="secondary" href={xSearchUrl(project)} target="_blank" rel="noreferrer">
+      <a className="button quiet" href={xSearchUrl(project)} target="_blank" rel="noreferrer">
         <XLogo />
         {m.x.findPosts(repositoryOf(project))}
-        <ArrowUpRight />
+        <Icon name="external" />
       </a>
       <hr />
       <div>
         <h3>
-          <LockKeyhole />
+          <Icon name="lock" />
           {m.x.privateTitle}
         </h3>
         <p>{m.x.privateText}</p>
@@ -105,7 +104,8 @@ export function ConnectX({ project, projects, counts, onChange }: ConnectXProps)
           {m.x.estimated} <b>USD {(selected.length * USD_PER_REQUEST).toFixed(2)}</b> ·{' '}
           {m.x.costNote}{' '}
           <a className="textlink" href={PRICING_URL} target="_blank" rel="noreferrer">
-            {m.x.checkPricing} ↗
+            {m.x.checkPricing}
+            <Icon name="external" size={14} />
           </a>
         </small>
       </details>
@@ -114,12 +114,12 @@ export function ConnectX({ project, projects, counts, onChange }: ConnectXProps)
         <p>{m.x.runText}</p>
       </div>
       <div className="actions">
-        <a className="secondary" href="./radar_x.py" download="radar_x.py">
-          <Download />
+        <a className="button quiet" href="./radar_x.py" download="radar_x.py">
+          <Icon name="download" />
           radar_x.py
         </a>
         <a className="textlink" href="./radar_x.txt" target="_blank" rel="noreferrer">
-          <FileCode2 />
+          <Icon name="code" />
           {m.x.viewSource}
         </a>
       </div>
@@ -133,8 +133,8 @@ export function ConnectX({ project, projects, counts, onChange }: ConnectXProps)
         <h3>{m.x.importTitle}</h3>
         <p>{m.x.importText}</p>
       </div>
-      <label className="primary file">
-        <Upload />
+      <label className="button file">
+        <Icon name="upload" />
         {m.x.importCsv}
         <input
           type="file"
@@ -162,7 +162,7 @@ export function ConnectX({ project, projects, counts, onChange }: ConnectXProps)
         />
         <button
           type="button"
-          className="secondary"
+          className="button quiet"
           disabled={!pasted.trim()}
           onClick={() => importCsv(pasted)}
         >

@@ -1,8 +1,9 @@
-import { Share2 } from 'lucide-react';
 import { type MeasuredProject, shareBaseline } from '../../domain/metrics';
 import { ownerOf, repositoryOf } from '../../domain/project';
 import { useI18n } from '../../i18n';
 import { Avatar } from '../ui/Avatar';
+import { Icon } from '../ui/icons';
+import { Period } from '../ui/Period';
 
 interface CompareProjectsProps {
   project: MeasuredProject;
@@ -94,16 +95,21 @@ export function CompareProjects(props: CompareProjectsProps) {
         })}
       </div>
       <p>
-        {comparable && project.baseline
-          ? `${format.dateTime(project.baseline[0])} → ${format.dateTime(project.observedAt)}`
-          : m.compare.noSharedWindow}
+        {comparable && project.baseline ? (
+          <Period
+            from={format.dateTime(project.baseline[0])}
+            to={format.dateTime(project.observedAt)}
+          />
+        ) : (
+          m.compare.noSharedWindow
+        )}
       </p>
       <div className="actions">
-        <button type="button" className="secondary" onClick={props.onOpenOther}>
+        <button type="button" className="button quiet" onClick={props.onOpenOther}>
           {m.compare.open(repositoryOf(other))}
         </button>
-        <button type="button" className="primary" onClick={props.onShare}>
-          <Share2 />
+        <button type="button" className="button" onClick={props.onShare}>
+          <Icon name="share" />
           {m.compare.share}
         </button>
       </div>

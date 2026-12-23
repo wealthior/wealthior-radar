@@ -1,6 +1,7 @@
 import type { Feed } from '../../domain/feed';
 import { useI18n } from '../../i18n';
 import { REPOSITORY_URL } from '../Footer';
+import { Icon } from '../ui/icons';
 
 interface MethodologyProps {
   feed: Feed;
@@ -36,10 +37,12 @@ export function Methodology({ feed, comparable }: MethodologyProps) {
           target="_blank"
           rel="noreferrer"
         >
-          {m.methodology.fullMethod} ↗
+          {m.methodology.fullMethod}
+          <Icon name="external" size={14} />
         </a>
         <a className="textlink" href="./radar_x.txt" target="_blank" rel="noreferrer">
-          {m.methodology.xSource} ↗
+          {m.methodology.xSource}
+          <Icon name="external" size={14} />
         </a>
       </div>
     </>

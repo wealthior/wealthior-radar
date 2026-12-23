@@ -1,0 +1,256 @@
+/*
+ * The radar keeps its dark stage in both themes. It is the instrument of
+ * the page, and its dots need the contrast.
+ */
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--stage);
+  color: var(--text-on-dark);
+  --ink: var(--ink-on-dark);
+  --subtle: var(--subtle-on-dark);
+  --accent: var(--periwinkle);
+  --loss: var(--loss-on-dark);
+  --surface-raised: var(--stage-raised);
+}
+.stage.expanded {
+  position: fixed;
+  z-index: 40;
+  inset: 16px;
+  box-shadow: 0 0 0 100vmax #04050ae6;
+  animation: rise 0.25s var(--ease);
+}
+.stageHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 12px 0 22px;
+}
+.stageHead h2,
+.stageHead .mono {
+  white-space: nowrap;
+}
+.stageHead .mono {
+  /* The count gives way before the heading does. */
+  min-width: 0;
+  overflow: hidden;
+  color: var(--subtle);
+  font-size: 13.5px;
+}
+
+.scope {
+  position: relative;
+  flex: 1;
+  align-content: center;
+}
+.scope svg {
+  display: block;
+  font-family: var(--sans);
+  user-select: none;
+}
+.scopeDisc {
+  fill: var(--night);
+}
+.scopeRing {
+  fill: none;
+  stroke: #8c9bff38;
+}
+.scopeSpoke {
+  stroke: #8c9bff24;
+}
+.scopeWedge {
+  fill: var(--ultramarine);
+  opacity: 0.3;
+}
+.scopeScale {
+  pointer-events: none;
+  fill: var(--subtle-on-dark);
+  font: 500 12px var(--mono);
+  /* A halo in the colour of the disc keeps the figures legible over dots. */
+  paint-order: stroke;
+  stroke: var(--night);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.scopeSector {
+  fill: var(--subtle-on-dark);
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: fill 0.15s;
+}
+.scopeSector.active {
+  fill: #fff;
+}
+.beamFrom {
+  stop-color: var(--ultramarine);
+  stop-opacity: 0;
+}
+.beamTo {
+  stop-color: var(--ultramarine-bright);
+  stop-opacity: 0.42;
+}
+.scopeSweep {
+  transform-origin: 0 0;
+  animation: sweep 14s linear infinite;
+  transition: opacity 0.3s;
+}
+/* While a sector is highlighted, the sweep steps back. */
+.scope:hover .scopeSweep {
+  opacity: 0;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dot {
+  cursor: pointer;
+}
+.dotCore {
+  fill: var(--periwinkle);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: appear 0.5s var(--ease) both;
+  transition: fill 0.15s;
+}
+.dot.loss .dotCore {
+  fill: var(--loss-on-dark);
+}
+.dot:hover .dotCore {
+  fill: #fff;
+}
+.dotHalo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.75;
+  pointer-events: none;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.callout {
+  cursor: pointer;
+}
+.callout:focus-visible {
+  outline: none;
+}
+.calloutLeader {
+  fill: none;
+  stroke: #eef1f866;
+}
+.calloutBox {
+  fill: var(--stage-raised);
+  transition: fill 0.15s;
+}
+.calloutName {
+  fill: var(--ink-on-dark);
+  font-weight: 600;
+}
+.calloutValue {
+  fill: var(--periwinkle);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.callout.active .calloutBox,
+.callout:focus-visible .calloutBox {
+  fill: var(--ultramarine);
+}
+.callout.active .calloutValue,
+.callout:focus-visible .calloutValue {
+  fill: #fff;
+}
+.callout.active .calloutLeader {
+  stroke: #fff;
+}
+
+/* Follows the pointer: paper on the dark stage, so it reads as a note on top. */
+.scopeTip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px 8px 8px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--subtle-on-paper);
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 10px 34px #000a;
+  pointer-events: none;
+  translate: 16px -50%;
+  animation: rise 0.15s var(--ease);
+}
+.scopeTip.left {
+  translate: calc(-100% - 16px) -50%;
+}
+.scopeTip span {
+  display: grid;
+}
+.scopeTip strong,
+.scopeTip b {
+  color: var(--ink-on-paper);
+}
+.scopeTip small {
+  color: var(--subtle-on-paper);
+}
+.scopeTip .avatar {
+  background: var(--paper-deep);
+}
+.scopeTipValue {
+  justify-items: end;
+  margin-left: 8px;
+  font-family: var(--mono);
+}
+.scopeTipValue b {
+  color: var(--ultramarine);
+  font-size: 17px;
+}
+.scopeTipValue b.neg {
+  color: var(--loss-on-paper);
+}
+
+.readout {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px 14px 22px;
+  background: var(--stage-raised);
+  transition: background-color 0.15s;
+}
+.readout:hover {
+  background: var(--ultramarine);
+}
+.readout b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.readout strong {
+  color: var(--periwinkle);
+  font-size: 17px;
+}
+.readout:hover strong,
+.readout:hover small {
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .stageHead {
+    padding-left: 16px;
+  }
+  .readout {
+    padding-inline: 16px 12px;
+  }
+  .readout small,
+  .stageHead .iconButton[aria-pressed] {
+    display: none;
+  }
+}

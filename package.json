@@ -1,7 +1,7 @@
 {
   "name": "wealthior-radar",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Which GitHub projects are picking up stars? Measured growth, Hacker News links and optional X counts.",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,6 @@
     "test:collector": "PYTHONPATH=collector python3 -m unittest discover -s collector -t collector && python3 x-client/test_radar_x.py"
   },
   "dependencies": {
-    "lucide-react": "^0.560.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

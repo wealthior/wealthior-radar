@@ -1,13 +1,3 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Info,
-  Scale,
-} from 'lucide-react';
 import { githubUrl } from '../domain/links';
 import type { MeasuredProject } from '../domain/metrics';
 import { ownerOf, repositoryOf } from '../domain/project';
@@ -16,8 +6,9 @@ import { useI18n } from '../i18n';
 import { NOTHING } from '../i18n/format';
 import { SaveButton } from './SaveButton';
 import { Avatar } from './ui/Avatar';
+import { Icon } from './ui/icons';
 
-export const PAGE_SIZE = 10;
+export const PAGE_SIZE = 12;
 
 interface ResultsTableProps {
   /** All rows of the view, already in the chosen order. */
@@ -33,6 +24,12 @@ interface ResultsTableProps {
   onOpenMethodology: () => void;
 }
 
+/** Columns that give way on a phone, where name, stars and change remain. */
+const SECONDARY: readonly SortKey[] = ['growthPercent', 'forks'];
+/** Columns that already give way on a tablet. */
+const TERTIARY: readonly SortKey[] = ['hnPoints', 'xPosts'];
+
+/** The complete list, set on the paper surface like a sheet of figures. */
 export function ResultsTable(props: ResultsTableProps) {
   const { m, format } = useI18n();
   const { projects, sort } = props;
@@ -49,25 +46,31 @@ export function ResultsTable(props: ResultsTableProps) {
     ['hnPoints', m.metrics.hnPointsShort],
     ['xPosts', m.metrics.xPostsShort],
   ];
+  const priority = (key: SortKey) =>
+    SECONDARY.includes(key)
+      ? 'secondary'
+      : TERTIARY.includes(key)
+        ? 'secondary tertiary'
+        : undefined;
   const deltaClass = (delta: number | null) =>
-    delta === null ? 'quiet' : delta < 0 ? 'neg' : 'pos';
+    delta === null ? 'pending' : delta < 0 ? 'neg' : 'pos';
 
   return (
-    <section className="panel directory" id="table">
-      <div className="panelHead">
+    <section className="sheet paper" id="table">
+      <div className="sheetHead">
         <h2>{m.table.title}</h2>
-        <em>{projects.length}</em>
+        <span className="mono">{format.number(projects.length)}</span>
         <span className="spacer" />
-        <button type="button" className="secondary tiny" onClick={props.onOpenMethodology}>
-          <Info />
+        <button type="button" className="button quiet" onClick={props.onOpenMethodology}>
+          <Icon name="info" />
           {m.table.method}
         </button>
-        <button type="button" className="secondary tiny" onClick={props.onExport}>
-          <Download />
+        <button type="button" className="button quiet" onClick={props.onExport}>
+          <Icon name="download" />
           CSV
         </button>
       </div>
-      <div className="tablewrap">
+      <div className="sheetScroll">
         <table>
           <thead>
             <tr>
@@ -76,20 +79,22 @@ export function ResultsTable(props: ResultsTableProps) {
                 return (
                   <th
                     key={key}
+                    className={priority(key)}
                     aria-sort={active ? (sort.ascending ? 'ascending' : 'descending') : undefined}
                   >
-                    <button
-                      type="button"
-                      className={active ? 'active' : ''}
-                      onClick={() => props.onSort(key)}
-                    >
+                    <button type="button" onClick={() => props.onSort(key)}>
                       {label}
-                      {active && sort.ascending ? <ArrowUp /> : <ArrowDown />}
+                      <Icon
+                        name={active && sort.ascending ? 'ascending' : 'descending'}
+                        size={14}
+                      />
                     </button>
                   </th>
                 );
               })}
-              <th>{m.table.actions}</th>
+              <th className="secondary">
+                <span className="visuallyHidden">{m.table.actions}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -98,31 +103,35 @@ export function ResultsTable(props: ResultsTableProps) {
               // first cell does the same for keyboard and screen reader users.
               <tr key={project.id} onClick={() => props.onSelect(project)}>
                 <td>
-                  <button type="button" className="cellName">
+                  <button type="button" className="rowName">
                     <Avatar project={project} />
                     <span className="who">
                       <strong>{repositoryOf(project)}</strong>
                       <small>
                         {ownerOf(project)}
-                        {project.language && ` · ${project.language}`}
+                        {project.language && (
+                          <span className="secondary"> · {project.language}</span>
+                        )}
                       </small>
                     </span>
                   </button>
                 </td>
-                <td>{format.number(project.stars)}</td>
-                <td className={deltaClass(project.starDelta)}>
+                <td className="mono">{format.number(project.stars)}</td>
+                <td className={`mono ${deltaClass(project.starDelta)}`}>
                   {project.starDelta === null
                     ? m.metrics.pending
                     : format.signed(project.starDelta)}
                 </td>
-                <td>{format.percent(project.growthPercent)}</td>
-                <td>{format.number(project.forks)}</td>
-                <td>{project.stories.length ? format.number(project.hnPoints) : NOTHING}</td>
-                <td>
+                <td className="mono secondary">{format.percent(project.growthPercent)}</td>
+                <td className="mono secondary">{format.number(project.forks)}</td>
+                <td className="mono secondary tertiary">
+                  {project.stories.length ? format.number(project.hnPoints) : NOTHING}
+                </td>
+                <td className="mono secondary tertiary">
                   {project.xPosts ?? (
                     <button
                       type="button"
-                      className="inlineX"
+                      className="iconButton"
                       aria-label={m.table.addXData}
                       title={m.table.addXData}
                       onClick={(event) => {
@@ -130,33 +139,35 @@ export function ResultsTable(props: ResultsTableProps) {
                         props.onAddXCounts(project);
                       }}
                     >
-                      +
+                      <Icon name="plus" size={16} />
                     </button>
                   )}
                 </td>
-                <td>
-                  <div className="actions">
+                <td className="secondary">
+                  <div className="rowActions">
                     <SaveButton project={project} />
                     <button
                       type="button"
-                      className="icon"
+                      className="iconButton"
                       aria-label={m.table.compare(project.name)}
+                      title={m.table.compare(project.name)}
                       onClick={(event) => {
                         event.stopPropagation();
                         props.onCompare(project);
                       }}
                     >
-                      <Scale />
+                      <Icon name="compare" />
                     </button>
                     <a
-                      className="icon"
+                      className="iconButton"
                       href={githubUrl(project)}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={m.table.openOnGitHub(project.name)}
+                      title={m.table.openOnGitHub(project.name)}
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <ArrowUpRight />
+                      <Icon name="external" />
                     </a>
                   </div>
                 </td>
@@ -165,25 +176,25 @@ export function ResultsTable(props: ResultsTableProps) {
           </tbody>
         </table>
       </div>
-      <div className="pagination">
-        <small>{m.table.page(page + 1, pages)}</small>
+      <div className="sheetFoot">
+        <span className="mono">{m.table.page(page + 1, pages)}</span>
         <button
           type="button"
-          className="icon"
-          aria-label={m.table.previous}
+          className="button quiet"
           disabled={page === 0}
           onClick={() => props.onPage(page - 1)}
         >
-          <ChevronLeft />
+          <Icon name="previous" />
+          {m.table.previous}
         </button>
         <button
           type="button"
-          className="icon"
-          aria-label={m.table.next}
+          className="button quiet"
           disabled={page >= pages - 1}
           onClick={() => props.onPage(page + 1)}
         >
-          <ChevronRight />
+          {m.table.next}
+          <Icon name="next" />
         </button>
       </div>
     </section>

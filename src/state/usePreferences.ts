@@ -4,9 +4,14 @@ import { readSetting, writeSetting } from '../services/storage';
 
 export type Theme = 'dark' | 'light';
 
+/** The remembered language. A first visit follows the browser's language. */
+export function initialLocale(): Locale {
+  return readSetting('de', navigator.language.toLowerCase().startsWith('de')) ? 'de' : 'en';
+}
+
 /** Language and theme, remembered on this device and reflected on <html>. */
 export function usePreferences() {
-  const [locale, setLocale] = useState<Locale>(() => (readSetting('de', false) ? 'de' : 'en'));
+  const [locale, setLocale] = useState<Locale>(initialLocale);
   const [theme, setTheme] = useState<Theme>(() => (readSetting('light', false) ? 'light' : 'dark'));
 
   useEffect(() => {
