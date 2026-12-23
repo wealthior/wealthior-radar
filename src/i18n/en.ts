@@ -71,7 +71,6 @@ export const en = {
     connectX: 'Connect X',
     xSignals: 'X signals',
     manageX: 'Manage',
-    exploreGitHub: 'Explore GitHub',
     firstMeasurements: (date: string) =>
       `First measurements from ${date}. More time windows unlock as new readings arrive.`,
   },
@@ -96,18 +95,26 @@ export const en = {
     collapse: 'Collapse',
     chartLabel: 'Radar by topic and selected metric',
     centre: 'No change',
+    showTopic: (topic: string) => `Show ${topic} only`,
+    allTopics: 'Show all topics',
   },
   leaders: {
     compareTopTwo: 'Compare top two',
-    viewDetails: 'View details',
   },
-  insight: {
-    title: {
-      day: 'Top mover of the last 24 hours',
-      days: (count: number) => `Top mover of the last ${count} days`,
-      all: 'Top mover since tracking began',
+  lead: {
+    leads: 'leads with',
+    unit: {
+      stars: (value: number): string => (value === 1 ? 'star' : 'stars'),
+      starDelta: (value: number): string => (Math.abs(value) === 1 ? 'star' : 'stars'),
+      growthPercent: (_value: number): string => 'growth',
+      hnPoints: (value: number) => `${value === 1 ? 'point' : 'points'} on Hacker News`,
+      xPosts: (value: number) => `${value === 1 ? 'post' : 'posts'} on X in seven days`,
     },
-    forks: (forks: string) => `${forks} net forks`,
+    period: {
+      day: 'in 24 hours',
+      days: (count: number) => `in ${count} days`,
+      all: 'since tracking began',
+    },
     share: 'Share this reading',
   },
   table: {

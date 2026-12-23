@@ -73,7 +73,6 @@ export const de: Messages = {
     connectX: 'X verbinden',
     xSignals: 'X-Signale',
     manageX: 'Verwalten',
-    exploreGitHub: 'GitHub-Suche',
     firstMeasurements: (date) =>
       `Erste Messungen vom ${date}. Weitere Zeitfenster erscheinen mit passenden Messpunkten.`,
   },
@@ -98,18 +97,26 @@ export const de: Messages = {
     collapse: 'Verkleinern',
     chartLabel: 'Radar nach Thema und Kennzahl',
     centre: 'Keine Änderung',
+    showTopic: (topic) => `Nur ${topic} zeigen`,
+    allTopics: 'Alle Themen zeigen',
   },
   leaders: {
     compareTopTwo: 'Top 2 vergleichen',
-    viewDetails: 'Details ansehen',
   },
-  insight: {
-    title: {
-      day: 'Aufsteiger der letzten 24 Stunden',
-      days: (count) => `Aufsteiger der letzten ${count} Tage`,
-      all: 'Aufsteiger seit Messbeginn',
+  lead: {
+    leads: 'führt mit',
+    unit: {
+      stars: (value) => (value === 1 ? 'Star' : 'Stars'),
+      starDelta: (value) => (Math.abs(value) === 1 ? 'Star' : 'Stars'),
+      growthPercent: () => 'Zuwachs',
+      hnPoints: (value) => `${value === 1 ? 'Punkt' : 'Punkten'} auf Hacker News`,
+      xPosts: (value) => `${value === 1 ? 'Post' : 'Posts'} auf X in sieben Tagen`,
     },
-    forks: (forks) => `${forks} Forks netto`,
+    period: {
+      day: 'in 24 Stunden',
+      days: (count) => `in ${count} Tagen`,
+      all: 'seit Messbeginn',
+    },
     share: 'Diesen Stand teilen',
   },
   table: {

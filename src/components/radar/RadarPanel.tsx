@@ -1,8 +1,7 @@
 import type { MeasuredProject } from '../../domain/metrics';
 import type { Board } from '../../domain/ranking';
-import type { TopicId } from '../../domain/topics';
+import { TOPICS, type TopicId } from '../../domain/topics';
 import { useI18n } from '../../i18n';
-import { formatMetric } from '../metricText';
 import { Icon } from '../ui/icons';
 import { RadarChart } from './RadarChart';
 
@@ -16,17 +15,18 @@ interface RadarPanelProps {
   onToggleExpanded: () => void;
   onSelect: (project: MeasuredProject) => void;
   onHover: (project: MeasuredProject | undefined) => void;
+  onSelectTopic: (topic: TopicId | '') => void;
   onOpenMethodology: () => void;
 }
 
 /**
- * The radar is always shown on the dark stage, in the light theme too: it is
- * the instrument of the page, and its dots need the contrast.
+ * The instrument of the page: the dark disc on the ultramarine stage, in
+ * both themes. A click on a topic at the rim narrows the page to it.
  */
 export function RadarPanel(props: RadarPanelProps) {
-  const i18n = useI18n();
-  const { m, format } = i18n;
-  const { board, focus, topic } = props;
+  const { m, format } = useI18n();
+  const { board, topic } = props;
+  const topicLabel = TOPICS.find((item) => item.id === topic)?.label;
   return (
     <section className={props.expanded ? 'stage expanded' : 'stage'}>
       <div className="stageHead">
@@ -34,6 +34,13 @@ export function RadarPanel(props: RadarPanelProps) {
         <span className="mono">
           {format.number(board.projects.length)} · {m.metrics[board.metric]}
         </span>
+        {topicLabel && (
+          <button type="button" className="stageTopic" onClick={() => props.onSelectTopic('')}>
+            {topicLabel}
+            <Icon name="close" size={14} />
+            <span className="visuallyHidden">{m.radar.allTopics}</span>
+          </button>
+        )}
         <span className="spacer" />
         <button type="button" className="iconButton" onClick={props.onOpenMethodology}>
           <Icon name="info" />
@@ -55,18 +62,13 @@ export function RadarPanel(props: RadarPanelProps) {
         projects={board.projects}
         metric={board.metric}
         topic={topic}
-        focus={focus}
+        focus={props.focus}
         hovering={props.hovering}
+        reserved={props.expanded ? 110 : 150}
         onSelect={props.onSelect}
         onHover={props.onHover}
+        onSelectTopic={props.onSelectTopic}
       />
-      <button type="button" className="readout" onClick={() => props.onSelect(focus)}>
-        <b>{focus.name}</b>
-        <span className="spacer" />
-        <strong className="mono">{formatMetric(focus, board.metric, i18n)}</strong>
-        <small>{m.metrics[board.metric]}</small>
-        <Icon name="forward" />
-      </button>
     </section>
   );
 }

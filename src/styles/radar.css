@@ -1,36 +1,45 @@
 /*
- * The radar keeps its dark stage in both themes. It is the instrument of
- * the page, and its dots need the contrast.
+ * The stage is ultramarine in both themes and carries the dark disc. It is
+ * the instrument of the page, and the place where the brand shows its colour.
  */
 .stage {
   display: flex;
   flex-direction: column;
+  grid-area: stage;
   min-width: 0;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--stage);
-  color: var(--text-on-dark);
-  --ink: var(--ink-on-dark);
-  --subtle: var(--subtle-on-dark);
-  --accent: var(--periwinkle);
-  --loss: var(--loss-on-dark);
-  --surface-raised: var(--stage-raised);
+  padding-left: 30px;
+  background: var(--ultramarine);
+  color: var(--paper);
+  /* The slanted edge of the brand's bars. */
+  clip-path: polygon(30px 0, 100% 0, 100% 100%, 0 100%);
+  --ink: #fff;
+  --subtle: #dfe4ff;
+  --surface-raised: var(--ultramarine-deep);
+  animation: reveal 0.7s var(--ease) both;
+}
+@keyframes reveal {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  }
 }
 .stage.expanded {
   position: fixed;
   z-index: 40;
   inset: 16px;
+  padding-left: 0;
   box-shadow: 0 0 0 100vmax #04050ae6;
+  clip-path: none;
   animation: rise 0.25s var(--ease);
 }
 .stageHead {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 16px 12px 0 22px;
+  padding: 14px 12px 0 18px;
 }
-.stageHead h2,
-.stageHead .mono {
+.stageHead h2 {
+  color: #fff;
+  font-size: 18px;
   white-space: nowrap;
 }
 .stageHead .mono {
@@ -39,65 +48,101 @@
   overflow: hidden;
   color: var(--subtle);
   font-size: 13.5px;
+  white-space: nowrap;
+}
+.stageHead .iconButton {
+  color: #fff;
+}
+.stageTopic {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 8px 5px 12px;
+  background: var(--paper);
+  color: var(--ink-on-paper);
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
 }
 
 .scope {
-  position: relative;
   flex: 1;
-  align-content: center;
+}
+.scopeArea {
+  position: relative;
 }
 .scope svg {
   display: block;
   font-family: var(--sans);
   user-select: none;
 }
-.scopeDisc {
+.scopeDisc,
+.scopeBand.alternate {
   fill: var(--night);
 }
-.scopeRing {
-  fill: none;
-  stroke: #8c9bff38;
-}
-.scopeSpoke {
-  stroke: #8c9bff24;
+.scopeBand {
+  fill: var(--stage);
 }
 .scopeWedge {
   fill: var(--ultramarine);
-  opacity: 0.3;
+  opacity: 0.42;
+  animation: fade 0.3s both;
 }
 .scopeScale {
   pointer-events: none;
   fill: var(--subtle-on-dark);
-  font: 500 12px var(--mono);
+  font: 500 12.5px var(--mono);
   /* A halo in the colour of the disc keeps the figures legible over dots. */
   paint-order: stroke;
   stroke: var(--night);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
-.scopeSector {
-  fill: var(--subtle-on-dark);
-  font-weight: 600;
-  font-size: 13.5px;
-  transition: fill 0.15s;
+
+/* The rim: one arc and one name per topic. A click selects the topic. */
+.rim {
+  cursor: pointer;
 }
-.scopeSector.active {
+.rim:focus-visible {
+  outline: none;
+}
+.rimArc {
+  fill: none;
+  stroke: var(--ultramarine-deep);
+  stroke-width: 8;
+  transition: stroke 0.2s;
+}
+.rimName {
+  fill: var(--subtle);
+  font-weight: 600;
+  font-size: 14.5px;
+  transition: fill 0.2s;
+}
+.rim.active .rimArc,
+.rim:hover .rimArc,
+.rim:focus-visible .rimArc {
+  stroke: var(--paper);
+}
+.rim.active .rimName,
+.rim:hover .rimName,
+.rim:focus-visible .rimName {
   fill: #fff;
 }
+
 .beamFrom {
   stop-color: var(--ultramarine);
   stop-opacity: 0;
 }
 .beamTo {
   stop-color: var(--ultramarine-bright);
-  stop-opacity: 0.42;
+  stop-opacity: 0.5;
 }
 .scopeSweep {
   transform-origin: 0 0;
-  animation: sweep 14s linear infinite;
+  animation: sweep 12s linear infinite;
   transition: opacity 0.3s;
 }
-/* While a sector is highlighted, the sweep steps back. */
+/* While the pointer explores the disc, the sweep steps back. */
 .scope:hover .scopeSweep {
   opacity: 0;
 }
@@ -110,11 +155,13 @@
 .dot {
   cursor: pointer;
 }
-.dotCore {
-  fill: var(--periwinkle);
+.dotBody {
   transform-box: fill-box;
   transform-origin: center;
   animation: appear 0.5s var(--ease) both;
+}
+.dotCore {
+  fill: var(--periwinkle);
   transition: fill 0.15s;
 }
 .dot.loss .dotCore {
@@ -126,8 +173,21 @@
 .dotHalo {
   fill: none;
   stroke: #fff;
-  stroke-width: 1.75;
+  stroke-width: 2;
   pointer-events: none;
+}
+/* A project with a name plate gets a marker instead of a dot. */
+.markRing {
+  fill: var(--paper);
+}
+.markCore {
+  fill: var(--ultramarine);
+}
+.dot.lead .markRing {
+  fill: var(--ultramarine-bright);
+}
+.dot.lead .markCore {
+  fill: #fff;
 }
 @keyframes appear {
   from {
@@ -136,55 +196,92 @@
   }
 }
 
-.callout {
-  cursor: pointer;
+/* Name plates: paper on the stage, right beside the marker they belong to. */
+.plate {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 184px;
+  height: 52px;
+  padding: 7px 14px 7px 7px;
+  background: var(--paper);
+  color: var(--ink-on-paper);
+  line-height: 1.15;
+  text-align: left;
+  box-shadow: 0 12px 26px #04050a73;
+  animation: plate 0.5s var(--ease) both;
+  transition:
+    translate 0.15s var(--ease),
+    background-color 0.15s;
 }
-.callout:focus-visible {
-  outline: none;
+.plate span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
-.calloutLeader {
-  fill: none;
-  stroke: #eef1f866;
+.plate strong {
+  overflow: hidden;
+  color: inherit;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.calloutBox {
-  fill: var(--stage-raised);
-  transition: fill 0.15s;
+.plate b {
+  color: var(--ultramarine);
+  font: 500 14px var(--mono);
 }
-.calloutName {
-  fill: var(--ink-on-dark);
-  font-weight: 600;
+.plate .avatar {
+  background: var(--paper-deep);
+  color: var(--subtle-on-paper);
 }
-.calloutValue {
-  fill: var(--periwinkle);
-  font-family: var(--mono);
-  font-weight: 500;
+.plate.lead {
+  background: var(--night);
+  color: #fff;
 }
-.callout.active .calloutBox,
-.callout:focus-visible .calloutBox {
-  fill: var(--ultramarine);
+.plate.lead b {
+  color: var(--periwinkle);
 }
-.callout.active .calloutValue,
-.callout:focus-visible .calloutValue {
-  fill: #fff;
+.plate.lead .avatar {
+  background: var(--stage-raised);
+  color: var(--subtle-on-dark);
 }
-.callout.active .calloutLeader {
-  stroke: #fff;
+.plate:hover,
+.plate.active,
+.plate:focus-visible {
+  z-index: 3;
+  translate: 0 -3px;
+}
+@keyframes plate {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.plate.left {
+  animation-name: plateLeft;
+}
+@keyframes plateLeft {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
 }
 
-/* Follows the pointer: paper on the dark stage, so it reads as a note on top. */
+/* Follows the pointer over the other dots. */
 .scopeTip {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 8px 14px 8px 8px;
-  border-radius: 8px;
   background: var(--paper);
   color: var(--subtle-on-paper);
   line-height: 1.3;
   white-space: nowrap;
-  box-shadow: 0 10px 34px #000a;
+  box-shadow: 0 12px 26px #04050a73;
   pointer-events: none;
   translate: 16px -50%;
   animation: rise 0.15s var(--ease);
@@ -218,38 +315,23 @@
   color: var(--loss-on-paper);
 }
 
-.readout {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 14px 18px 14px 22px;
-  background: var(--stage-raised);
-  transition: background-color 0.15s;
-}
-.readout:hover {
-  background: var(--ultramarine);
-}
-.readout b {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.readout strong {
-  color: var(--periwinkle);
-  font-size: 17px;
-}
-.readout:hover strong,
-.readout:hover small {
-  color: #fff;
-}
-
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
+  /* Below the news the stage runs from edge to edge, slanted at the top. */
+  .stage {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 22px 0 6px;
+    clip-path: polygon(0 22px, 100% 0, 100% 100%, 0 100%);
+  }
+  @keyframes reveal {
+    from {
+      clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+    }
+  }
   .stageHead {
-    padding-left: 16px;
+    padding-inline: var(--gutter) calc(var(--gutter) - 8px);
   }
-  .readout {
-    padding-inline: 16px 12px;
-  }
-  .readout small,
+}
+@media (max-width: 760px) {
   .stageHead .iconButton[aria-pressed] {
     display: none;
   }

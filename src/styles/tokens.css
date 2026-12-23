@@ -24,6 +24,7 @@
   --stage-raised: #141c40;
   --ultramarine: #2340e8;
   --ultramarine-bright: #3a55f2;
+  --ultramarine-deep: #1a31c4;
   --periwinkle: #8c9bff;
   --paper: #f4f6fa;
   --paper-tint: #e3e8f2;
@@ -39,9 +40,11 @@
 
   /* Roles, dark theme */
   color-scheme: dark;
-  --ground: var(--night);
-  --surface: var(--stage);
-  --surface-raised: var(--stage-raised);
+  --ground: var(--stage);
+  --surface: #111a3f;
+  --surface-raised: #1b2658;
+  --fill: var(--ultramarine);
+  --fill-strong: var(--ultramarine-bright);
   --ink: var(--ink-on-dark);
   --text: var(--text-on-dark);
   --subtle: var(--subtle-on-dark);
@@ -64,6 +67,8 @@
   --ground: var(--paper);
   --surface: #fff;
   --surface-raised: var(--paper-tint);
+  --fill: #c5cfff;
+  --fill-strong: #aab8ff;
   --ink: var(--ink-on-paper);
   --text: var(--text-on-paper);
   --subtle: var(--subtle-on-paper);

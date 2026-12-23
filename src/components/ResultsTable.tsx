@@ -6,7 +6,7 @@ import { useI18n } from '../i18n';
 import { NOTHING } from '../i18n/format';
 import { SaveButton } from './SaveButton';
 import { Avatar } from './ui/Avatar';
-import { Icon } from './ui/icons';
+import { Icon, XLogo } from './ui/icons';
 
 export const PAGE_SIZE = 12;
 
@@ -21,6 +21,8 @@ interface ResultsTableProps {
   onCompare: (project: MeasuredProject) => void;
   onAddXCounts: (project: MeasuredProject) => void;
   onExport: () => void;
+  /** Opens the X counts: the view once counts were imported, the import before. */
+  x: { imported: boolean; onOpen: () => void; onManage?: () => void };
   onOpenMethodology: () => void;
 }
 
@@ -61,6 +63,15 @@ export function ResultsTable(props: ResultsTableProps) {
         <h2>{m.table.title}</h2>
         <span className="mono">{format.number(projects.length)}</span>
         <span className="spacer" />
+        <button type="button" className="button quiet" onClick={props.x.onOpen}>
+          <XLogo />
+          {props.x.imported ? m.intro.xSignals : m.intro.connectX}
+        </button>
+        {props.x.onManage && (
+          <button type="button" className="button quiet" onClick={props.x.onManage}>
+            {m.intro.manageX}
+          </button>
+        )}
         <button type="button" className="button quiet" onClick={props.onOpenMethodology}>
           <Icon name="info" />
           {m.table.method}

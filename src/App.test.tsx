@@ -21,23 +21,26 @@ const feed = decodeFeed(
   ]),
 );
 
-const leaders = () =>
-  within(
+const headline = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+/** The leader named in the headline, followed by the ranking below it. */
+const leaders = () => [
+  headline()?.split(' ')[0],
+  ...within(
     screen
-      .getByRole('heading', { name: /top movers|aufsteiger/i })
+      .getByRole('heading', { name: /top movers|aufsteiger/i, hidden: true })
       .closest('section') as HTMLElement,
   )
-    .getAllByRole('button')
+    .queryAllByRole('button', { hidden: true })
     .map((button) => button.querySelector('strong')?.textContent)
-    .filter(Boolean);
+    .filter(Boolean),
+];
 
 describe('App', () => {
   it('ranks tracked projects by net stars and counts what cannot be compared yet', () => {
     render(<App feed={feed} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
-      'textContent',
-      'Trending repositories',
-    );
+    expect(headline()).toBe('rocket leads with +500 stars in 24 hours.');
+    expect(screen.getByText('Trending repositories')).toBeTruthy();
     expect(leaders()).toEqual(['rocket', 'gem', 'snail']);
     expect(screen.getByText('3 measured · 1 pending')).toBeTruthy();
   });
@@ -61,7 +64,7 @@ describe('App', () => {
   it('opens the view a link points to', () => {
     history.replaceState(null, '', '/#view=community');
     render(<App feed={feed} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty('textContent', 'Hacker News');
+    expect(headline()).toBe('arrival leads with 120 points on Hacker News.');
     expect(screen.getByRole('table').querySelectorAll('tbody tr')).toHaveLength(1);
   });
 
@@ -84,17 +87,21 @@ describe('App', () => {
     const user = userEvent.setup();
     const { unmount } = render(<App feed={feed} />);
     await user.click(screen.getByRole('button', { name: 'Auf Deutsch wechseln' }));
-    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
-      'textContent',
-      'Projekte im Trend',
-    );
+    expect(headline()).toBe('rocket führt mit +500 Stars in 24 Stunden.');
     expect(document.documentElement.lang).toBe('de');
     unmount();
     render(<App feed={feed} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
-      'textContent',
-      'Projekte im Trend',
-    );
+    expect(headline()).toBe('rocket führt mit +500 Stars in 24 Stunden.');
+  });
+
+  it('narrows the page to a topic picked on the rim of the radar', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.click(screen.getByRole('button', { name: 'Show React only' }));
+    expect(leaders()).toEqual(['snail']);
+    expect(location.hash).toBe('#topic=react');
+    await user.click(screen.getByRole('button', { name: /Show all topics/ }));
+    expect(leaders()).toEqual(['rocket', 'gem', 'snail']);
   });
 
   it('lists recent arrivals under New', async () => {
@@ -107,10 +114,7 @@ describe('App', () => {
     );
     render(<App feed={mixed} />);
     await user.click(screen.getAllByRole('button', { name: 'New' })[0]);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveProperty(
-      'textContent',
-      'New on the radar',
-    );
+    expect(headline()).toBe('face leads with +60 stars since tracking began.');
     expect(
       within(screen.getByRole('table'))
         .getAllByRole('row')

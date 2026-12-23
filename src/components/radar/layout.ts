@@ -20,9 +20,11 @@ const PLACEMENT_ATTEMPTS = 36;
 const INNER_RING = 0.19;
 /** Share of the radius the largest value reaches. */
 const VALUE_BAND = 0.75;
-const CALLOUT_HEIGHT = 42;
-/** Room around the disc for the topic names. */
-const RIM = 30;
+/** Room around the disc for the topic arcs and names. */
+const RIM = 46;
+/** Radius of the marker that replaces the dot of a project with a name plate. */
+export const MARKER_RADIUS = 14;
+export const PLATE = { width: 184, height: 52, gap: 6 };
 
 export interface Dot {
   project: MeasuredProject;
@@ -35,14 +37,13 @@ export interface Dot {
   loss: boolean;
 }
 
-export interface Callout {
+export interface Plate {
   project: MeasuredProject;
-  /** The box that holds the label. */
-  box: { x: number; y: number; width: number; height: number };
-  /** Leader line from the dot to the box, as SVG path data. */
-  leader: string;
-  /** The repository name, shortened to fit the box. */
-  text: string;
+  /** The edge of the plate that faces its dot. */
+  anchorX: number;
+  top: number;
+  /** Which side of its dot the plate sits on. */
+  side: 'left' | 'right';
 }
 
 export interface Ring {
@@ -72,7 +73,8 @@ export interface RadarLayout {
   rings: Ring[];
   /** Largest values first. Draw in reverse so the leaders end up on top. */
   dots: Dot[];
-  callouts: Callout[];
+  /** Name plates of the leading projects, in the order of the ranking. */
+  plates: Plate[];
 }
 
 export function layoutRadar(
@@ -80,15 +82,15 @@ export function layoutRadar(
   metric: Metric,
   width: number,
   topic: TopicId | '' = '',
+  /** Height the chart may use, so the disc fits the screen it is shown on. */
+  available = Number.POSITIVE_INFINITY,
 ): RadarLayout {
   const compact = width < 620;
-  // Wide charts, as in the expanded view, get more height to use the room.
   const height =
-    width < 480 ? width : compact ? 430 : Math.round(Math.min(720, Math.max(500, width * 0.5)));
+    width < 480 ? width : Math.round(Math.max(420, Math.min(760, width * 0.86, available)));
   const centerX = width / 2;
   const centerY = height / 2;
-  // Narrow charts have no callouts beside the disc, so it can use the full width.
-  const outerRadius = Math.min(compact ? centerX - RIM : centerX * 0.86, centerY - RIM);
+  const outerRadius = Math.min(centerX - RIM, centerY - RIM);
 
   const value = (project: MeasuredProject) => project[metric] ?? 0;
   const plotted = projects
@@ -144,7 +146,7 @@ export function layoutRadar(
         })),
     rings: scaleRings(largestValue, distanceFor, outerRadius),
     dots,
-    callouts: placeCallouts(dots, { width, height, centerX, outerRadius, compact }),
+    plates: placePlates(dots, { width, height, centerX, compact }),
   };
 }
 
@@ -175,54 +177,48 @@ function scaleRings(
   return rings;
 }
 
-/** Label the leading dots at the left and right edge, where they cover the fewest dots. */
-function placeCallouts(
+/**
+ * Name plates for the leading projects, each right beside its dot. Plates on
+ * the same side are moved apart vertically until none covers another.
+ */
+function placePlates(
   dots: readonly Dot[],
-  chart: { width: number; height: number; centerX: number; outerRadius: number; compact: boolean },
-): Callout[] {
-  const { width, height, centerX, outerRadius, compact } = chart;
-  // On a phone the leaderboard follows right below; labels would cover the disc.
-  const count = compact ? 0 : width < 700 ? 4 : 6;
-  // Beside the disc, clear of the topic names on its rim where there is room.
-  const beside = centerX - outerRadius - RIM - 8;
-  const boxWidth = Math.max(104, Math.min(140, beside));
-  const maxCharacters = Math.floor((boxWidth - 18) / 7.6);
-  const callouts: Callout[] = [];
-  const taken: { side: number; y: number }[] = [];
+  chart: { width: number; height: number; centerX: number; compact: boolean },
+): Plate[] {
+  const { width, height, centerX, compact } = chart;
+  // On a phone the ranking follows right below; plates would cover the disc.
+  // A low disc has room for the first three only.
+  const count = compact ? 0 : height < 540 ? 3 : width < 700 ? 4 : 6;
+  const reach = MARKER_RADIUS + 8 + PLATE.width;
 
-  for (const dot of dots.slice(0, count)) {
-    const side = dot.x < centerX ? -1 : 1;
-    const left = side < 0 ? 8 : width - boxWidth - 8;
+  const leading = dots.slice(0, count).map((dot, rank) => {
+    let side: Plate['side'] = dot.x >= centerX ? 'right' : 'left';
+    if (side === 'right' && dot.x + reach > width) side = 'left';
+    if (side === 'left' && dot.x - reach < 0) side = 'right';
+    return { dot, rank, side, top: 0 };
+  });
 
-    let middle: number | undefined;
-    let lowestCost = Number.POSITIVE_INFINITY;
-    for (let y = 34; y < height - 30; y += 4) {
-      if (taken.some((other) => other.side === side && Math.abs(other.y - y) < CALLOUT_HEIGHT + 8))
-        continue;
-      const coversDot = dots.some(
-        (other) =>
-          other.x + other.radius + 5 > left &&
-          other.x - other.radius - 5 < left + boxWidth &&
-          Math.abs(other.y - y) < other.radius + CALLOUT_HEIGHT / 2 + 3,
-      );
-      if (coversDot) continue;
-      const cost = Math.abs(y - dot.y);
-      if (cost < lowestCost) {
-        lowestCost = cost;
-        middle = y;
-      }
+  for (const side of ['left', 'right'] as const) {
+    const column = leading.filter((item) => item.side === side).sort((a, b) => a.dot.y - b.dot.y);
+    let floor = 4;
+    for (const item of column) {
+      item.top = Math.max(item.dot.y - PLATE.height / 2, floor);
+      floor = item.top + PLATE.height + PLATE.gap;
     }
-    if (middle === undefined) continue;
-    taken.push({ side, y: middle });
-
-    const edge = side < 0 ? left + boxWidth : left;
-    const name = dot.project.name.split('/')[1];
-    callouts.push({
-      project: dot.project,
-      box: { x: left, y: middle - CALLOUT_HEIGHT / 2, width: boxWidth, height: CALLOUT_HEIGHT },
-      leader: `M${dot.x} ${dot.y} L${edge - side * 10} ${middle} H${edge}`,
-      text: name.length > maxCharacters ? `${name.slice(0, maxCharacters - 1)}…` : name,
-    });
+    // A column that ran past the lower edge is pushed back up from the bottom.
+    let ceiling = height - PLATE.height - 4;
+    for (const item of column.reverse()) {
+      item.top = Math.min(item.top, ceiling);
+      ceiling = item.top - PLATE.height - PLATE.gap;
+    }
   }
-  return callouts;
+
+  return leading
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ dot, side, top }) => ({
+      project: dot.project,
+      anchorX: dot.x + (side === 'right' ? 1 : -1) * (MARKER_RADIUS + 8),
+      top,
+      side,
+    }));
 }

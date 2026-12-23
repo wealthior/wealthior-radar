@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { measured } from '../../test/factories';
-import { layoutRadar } from './layout';
+import { layoutRadar, PLATE } from './layout';
 
 const TOPICS = [
   'ai-agents',
@@ -86,28 +86,34 @@ describe('layoutRadar', () => {
     expect(Math.max(...values)).toBeLessThanOrEqual(6);
   });
 
-  it('leaves the labels to the leaderboard on a phone', () => {
-    expect(layoutRadar(sample, 'starDelta', 360).callouts).toEqual([]);
+  it('leaves the names to the ranking on a phone', () => {
+    expect(layoutRadar(sample, 'starDelta', 360).plates).toEqual([]);
   });
 
-  it('labels the leaders without letting labels overlap or leave the chart', () => {
+  it('puts a name plate beside each leader without overlap and inside the chart', () => {
     for (const width of [1000, 620]) {
-      const { callouts, height } = layoutRadar(sample, 'starDelta', width);
-      expect(callouts.length).toBeGreaterThan(0);
-      callouts.forEach((callout, index) => {
-        expect(callout.box.x).toBeGreaterThanOrEqual(0);
-        expect(callout.box.x + callout.box.width).toBeLessThanOrEqual(width);
-        expect(callout.box.y).toBeGreaterThanOrEqual(0);
-        expect(callout.box.y + callout.box.height).toBeLessThanOrEqual(height);
-        for (const other of callouts.slice(index + 1)) {
-          const sameSide = other.box.x === callout.box.x;
-          if (sameSide)
-            expect(Math.abs(other.box.y - callout.box.y)).toBeGreaterThanOrEqual(
-              callout.box.height,
-            );
+      const { plates, dots, height } = layoutRadar(sample, 'starDelta', width);
+      expect(plates.map((plate) => plate.project.id)).toEqual(
+        dots.slice(0, plates.length).map((dot) => dot.project.id),
+      );
+      expect(plates.length).toBeGreaterThan(0);
+      plates.forEach((plate, index) => {
+        const left = plate.side === 'right' ? plate.anchorX : plate.anchorX - PLATE.width;
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(left + PLATE.width).toBeLessThanOrEqual(width);
+        expect(plate.top).toBeGreaterThanOrEqual(0);
+        expect(plate.top + PLATE.height).toBeLessThanOrEqual(height);
+        for (const other of plates.slice(index + 1)) {
+          if (other.side === plate.side)
+            expect(Math.abs(other.top - plate.top)).toBeGreaterThanOrEqual(PLATE.height);
         }
       });
     }
+  });
+
+  it('keeps the disc within the height it is given', () => {
+    expect(layoutRadar(sample, 'starDelta', 900, '', 500).height).toBe(500);
+    expect(layoutRadar(sample, 'starDelta', 900, '', 200).height).toBe(420);
   });
 
   it('leaves out projects that have no value for the metric', () => {

@@ -20,6 +20,8 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
   this.open = false;
 };
 globalThis.scrollTo = () => {};
+// Asking for reduced motion keeps figures at their final value in tests.
+globalThis.matchMedia = ((query: string) => ({ matches: true, media: query })) as typeof matchMedia;
 // Fonts never finish loading and there is no canvas, so the share card stays blank.
 Object.defineProperty(document, 'fonts', { value: { ready: new Promise<void>(() => {}) } });
 

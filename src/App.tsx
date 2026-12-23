@@ -9,9 +9,8 @@ import { EmptyState } from './components/EmptyState';
 import { FilterBar } from './components/FilterBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { Headline } from './components/Headline';
+import { Lead } from './components/Lead';
 import { Leaderboard } from './components/Leaderboard';
-import { PageIntro } from './components/PageIntro';
 import { ResultsTable } from './components/ResultsTable';
 import { RadarPanel } from './components/radar/RadarPanel';
 import { type Saving, SavingContext } from './components/SaveButton';
@@ -228,6 +227,15 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         ? 'details'
         : undefined;
 
+  const filterBar = (
+    <FilterBar
+      filters={filters}
+      languages={languages}
+      xWeek={view === 'x' ? importedWeek(xCounts) : undefined}
+      onChange={(filter) => dispatch({ type: 'set-filter', filter })}
+    />
+  );
+
   return (
     <SavingContext value={saving}>
       <Header
@@ -240,59 +248,49 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         onToggleTheme={preferences.toggleTheme}
       />
       <main className="shell">
-        <PageIntro
-          title={title}
-          hint={m.views[view].hint}
-          observedAt={observedAt}
-          summary={summary}
-          window={
-            ranksByChange
-              ? {
-                  selected: window,
-                  isAvailable,
-                  onSelect: (next) => {
-                    dispatch({ type: 'set-window', window: next });
-                    setHovered(undefined);
-                  },
-                }
-              : undefined
-          }
-          hasXCounts={hasXCounts}
-          showManageX={view === 'x'}
-          onOpenX={() => (hasXCounts ? navigate('x') : open('x', leader ?? tracked[0]))}
-          onManageX={() => open('x', leader ?? tracked[0])}
-          onOpenMethodology={openMethodology}
-          onSearch={() => open('search')}
-        />
-        {view === 'discover' && !isAvailable(1) && (
-          <div className="sampleNote">
-            {m.intro.firstMeasurements(format.date(firstObservation))}
-          </div>
-        )}
-        <FilterBar
-          filters={filters}
-          languages={languages}
-          xWeek={view === 'x' ? importedWeek(xCounts) : undefined}
-          onChange={(filter) => dispatch({ type: 'set-filter', filter })}
-        />
-
         {!leader || !focus ? (
-          <EmptyState
-            emptyWatchlist={view === 'watchlist' && watchlist.projects.length === 0}
-            onReset={() => navigate('discover')}
-          />
+          <>
+            <Lead
+              title={title}
+              hint={m.views[view].hint}
+              observedAt={observedAt}
+              summary={summary}
+              metric={board.metric}
+              onOpenLeader={() => {}}
+              onShare={() => {}}
+              onOpenMethodology={openMethodology}
+            />
+            {filterBar}
+            <EmptyState
+              emptyWatchlist={view === 'watchlist' && watchlist.projects.length === 0}
+              onReset={() => navigate('discover')}
+            />
+          </>
         ) : (
           <>
-            <div className="workspace">
-              <RadarPanel
-                board={board}
-                topic={filters.topic}
-                focus={focus}
-                hovering={hovered !== undefined}
-                expanded={expanded}
-                onToggleExpanded={() => setExpanded((value) => !value)}
-                onSelect={(project) => open('details', project)}
-                onHover={setHovered}
+            <div className="hero">
+              <Lead
+                title={title}
+                hint={m.views[view].hint}
+                observedAt={observedAt}
+                summary={summary}
+                leader={leader}
+                metric={board.metric}
+                period={ranksByChange ? window : view === 'new' ? 'all' : undefined}
+                window={
+                  ranksByChange
+                    ? {
+                        selected: window,
+                        isAvailable,
+                        onSelect: (next) => {
+                          dispatch({ type: 'set-window', window: next });
+                          setHovered(undefined);
+                        },
+                      }
+                    : undefined
+                }
+                onOpenLeader={() => open('details', leader)}
+                onShare={() => open('share', leader)}
                 onOpenMethodology={openMethodology}
               />
               <Leaderboard
@@ -304,16 +302,28 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
                 onHover={setHovered}
                 onCompareTopTwo={() => open('compare', leader, board.projects[1])}
               />
-            </div>
-            {ranksByChange && (
-              <Headline
-                leader={leader}
-                metric={board.metric}
-                window={window}
-                onOpen={() => open('details', leader)}
-                onShare={() => open('share', leader)}
+              <RadarPanel
+                board={board}
+                topic={filters.topic}
+                focus={focus}
+                hovering={hovered !== undefined}
+                expanded={expanded}
+                onToggleExpanded={() => setExpanded((value) => !value)}
+                onSelect={(project) => open('details', project)}
+                onHover={setHovered}
+                onSelectTopic={(topic) => {
+                  dispatch({ type: 'set-filter', filter: { topic } });
+                  setHovered(undefined);
+                }}
+                onOpenMethodology={openMethodology}
               />
+            </div>
+            {view === 'discover' && !isAvailable(1) && (
+              <div className="sampleNote">
+                {m.intro.firstMeasurements(format.date(firstObservation))}
+              </div>
             )}
+            {filterBar}
             <ResultsTable
               projects={rows}
               sort={sort}
@@ -329,6 +339,11 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
                   'Wealthior-Radar.csv',
                 )
               }
+              x={{
+                imported: hasXCounts,
+                onOpen: () => (hasXCounts ? navigate('x') : open('x', leader)),
+                onManage: view === 'x' ? () => open('x', leader) : undefined,
+              }}
               onOpenMethodology={openMethodology}
             />
           </>

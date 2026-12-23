@@ -6,8 +6,9 @@ Notable changes to the site, the feed and the collector.
 
 ### Added
 
+- **The news first.** Every view opens with one sentence about its leader, such as "freefall leads with +1,669 stars in 24 hours", with the ranking from second place below it.
 - **New**, a view of the projects that entered the sample in the last 72 hours, ranked by the stars gained since.
-- The radar shows its scale: rings at round values, topic names on the rim, and the project under the pointer with its figures.
+- The radar stands on an ultramarine stage. It shows its scale as bands, names the leading projects on plates beside their markers, and narrows the page to a topic when the topic is clicked at the rim.
 - A project opens in a panel beside the page instead of covering it. Compare, share and the X import lead back to the project they were opened from.
 - On phones and tablets the views sit in a bar at the foot of the screen, and topics are chosen from a menu.
 - A first visit follows the browser's language.
@@ -19,6 +20,7 @@ Notable changes to the site, the feed and the collector.
 - The share image follows the same look.
 - The table keeps stars and net stars on a phone and drops the community columns on a tablet, instead of scrolling sideways.
 - The radar gives values below ten a scale of their own, and labels the centre as zero for totals.
+- The X import moved to the head of the table, next to the column it fills.
 
 ### Fixed
 

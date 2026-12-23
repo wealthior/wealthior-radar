@@ -181,13 +181,6 @@ a {
 .button.wide {
   width: 100%;
 }
-.button.onBrand {
-  background: var(--paper);
-  color: var(--ink-on-paper);
-}
-.button.onBrand:hover:not(:disabled) {
-  background: #fff;
-}
 .iconButton {
   display: inline-grid;
   place-items: center;
@@ -349,5 +342,10 @@ textarea.field {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
