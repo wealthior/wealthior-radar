@@ -55,10 +55,10 @@ export function Leaderboard(props: LeaderboardProps) {
                 <small>
                   {ownerOf(project)}
                   {board.metric !== 'stars' && (
-                    <>
+                    <span className="leaderStars">
                       {' · '}
                       <StarCount value={project.stars} />
-                    </>
+                    </span>
                   )}
                 </small>
               </span>

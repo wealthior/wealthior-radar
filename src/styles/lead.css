@@ -218,8 +218,9 @@
   .lead h1 {
     font-size: 34px;
   }
-  .leadProject small {
-    -webkit-line-clamp: 1;
+  /* On a phone the radar comes first; the leader's details are one tap away on its flag. */
+  .leadProject {
+    display: none;
   }
   .leadActions,
   .leadActions .segment {
@@ -243,10 +244,7 @@
     font-size: 17px;
   }
   /* The owner alone fits one line; the total is in the table below. */
-  .leader small {
-    font-size: 0;
-  }
-  .leader small::first-line {
-    font-size: 14px;
+  .leaderStars {
+    display: none;
   }
 }

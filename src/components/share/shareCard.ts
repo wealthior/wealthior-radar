@@ -1,7 +1,6 @@
 import { type MeasuredProject, shareBaseline } from '../../domain/metrics';
 import type { I18n } from '../../i18n';
 import { isoDate } from '../../i18n/format';
-import { BRAND_MARK_PATH } from '../ui/icons';
 
 /**
  * Draws the image people download to post a reading: one project, or two
@@ -158,16 +157,10 @@ export function drawShareCard(
     );
   }
 
-  // Head: the mark on its ultramarine tile, the wordmark, the date.
-  bar(MARGIN, 48, 68, 68, ULTRAMARINE);
-  context.save();
-  context.translate(MARGIN + 9, 62);
-  context.scale(1.14, 1.3);
-  context.fillStyle = PAPER;
-  context.fill(new Path2D(BRAND_MARK_PATH));
-  context.restore();
-  const wordmark = text('Wealthior', MARGIN + 90, 95, 37, { weight: 700 });
-  text('Radar', MARGIN + 100 + wordmark, 95, 37, { weight: 400, color: SUBTLE });
+  // Head: the Labs mark, the wordmark, the date.
+  drawMark(context, MARGIN, 44, 76);
+  const wordmark = text('Wealthior', MARGIN + 96, 95, 37, { weight: 700 });
+  text('Radar', MARGIN + 106 + wordmark, 95, 37, { weight: 400, color: SUBTLE });
 
   // Show the change when there is one to show, and for a pair only when both
   // were measured over the same period. Otherwise fall back to totals.
@@ -281,6 +274,62 @@ export function drawShareCard(
     figures: true,
     alignRight: true,
   });
+}
+
+/** The Wealthior Labs mark, a chip in a circle, on the 384 unit grid of its master file. */
+function drawMark(context: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  const ink = '#0a1020';
+  context.save();
+  context.translate(x, y);
+  context.scale(size / 384, size / 384);
+  context.lineCap = 'round';
+  context.strokeStyle = ink;
+  context.fillStyle = '#fff';
+
+  context.lineWidth = 15;
+  context.beginPath();
+  context.arc(192, 192, 179.5, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+
+  context.lineWidth = 12;
+  context.stroke(
+    new Path2D(
+      'M142 119V83M192 119V83M242 119V83M142 265v36M192 265v36M242 265v36M119 164H83M119 220H83M265 164h36M265 220h36',
+    ),
+  );
+  context.lineWidth = 15;
+  for (const [edge, extent, radius, filled] of [
+    [119, 146, 13, true],
+    [151, 82, 6, false],
+  ] as const) {
+    context.beginPath();
+    context.roundRect(edge, edge, extent, extent, radius);
+    if (filled) context.fill();
+    context.stroke();
+  }
+  const pads: [number, number, boolean][] = [
+    [142, 68, false],
+    [242, 68, false],
+    [142, 316, false],
+    [242, 316, false],
+    [68, 220, false],
+    [316, 220, false],
+    [192, 68, true],
+    [192, 316, true],
+    [68, 164, true],
+    [316, 164, true],
+  ];
+  context.lineWidth = 12;
+  for (const [padX, padY, solid] of pads) {
+    context.beginPath();
+    context.arc(padX, padY, solid ? 16 : 12, 0, Math.PI * 2);
+    if (solid) {
+      context.fillStyle = ink;
+      context.fill();
+    } else context.stroke();
+  }
+  context.restore();
 }
 
 /** The suggested text of the post, one line per project. */

@@ -111,21 +111,29 @@ flowchart LR
 - **The screen state is one reducer.** `state/radarState.ts` holds the view, filters, time window, sort order, page and open dialog. `toFragment` and `fromFragment` map it to the URL fragment and back, so every view can be linked to. Unknown or hostile fragment values fall back to defaults.
 - **Persistence is isolated.** The watchlist lives in IndexedDB, with localStorage as a fallback, behind `useWatchlist`. If neither works, the app keeps the list for the session and says so.
 
-### The radar chart
+### The radar
 
-`components/radar/layout.ts` computes the positions; `RadarChart.tsx` only draws them. Distance from the centre is the metric on a logarithmic scale, the sector is the topic, the dot size is the total star count. The angle inside a sector has no meaning. It is derived from the repository ID, so a project appears in the same place on every visit, and adjusted until dots stop overlapping.
+The radar is drawn as an object: a disc seen at an angle, with a column for every project.
 
-The chart is drawn as plain SVG. One chart with an unusual layout did not justify a charting library. The scale is drawn as bands of two tones instead of ring lines. The leading projects get a name plate right beside their marker; the plates are HTML buttons placed in the coordinates of the drawing, which makes them reachable by keyboard. A click on a topic at the rim narrows the page to that topic.
+- `components/radar/layout.ts` decides where a project stands on the disc. Distance from the centre is the metric on a logarithmic scale, the sector is the topic, the thickness is the total star count. The angle inside a sector has no meaning. It is derived from the repository ID, so a project appears in the same place on every visit, and adjusted until projects stop overlapping.
+- `components/radar/scene.ts` turns the disc into a scene: a parallel projection, a column per project whose height is close to proportional to the value, the drawing order from back to front, and the test for which column is under the pointer.
+- `components/radar/RadarScene.tsx` paints the scene on a canvas each frame: the disc with its scale as bands of two tones, the sweep, the columns with their shadows. It turns the leader to the front, sways a little, leans towards the pointer and can be dragged around.
+
+Distance is logarithmic so the many small values spread out; height is close to proportional so the few large ones stand out. Both show the same number.
+
+There is no 3D library. A parallel projection of a disc and upright columns is a few lines of trigonometry, and painting back to front needs no depth buffer.
+
+The first three projects carry a flag, an HTML button the scene moves with the disc. Topic names around the rim are buttons too, and narrow the page to their topic.
 
 ### Look
 
-The interface uses three surfaces: night for the page, ultramarine for the stage that carries the radar, and paper for figures that are read, which are the table, the side panel and the name plates on the radar. `styles/tokens.css` names the colours by role. The `.paper` class switches those roles for everything inside it, so a button or a field needs no second set of rules to sit on paper. Surfaces are told apart by fills rather than by lines.
+The interface uses three surfaces: paper for the page and for figures that are read, ultramarine for the stage that carries the radar, and night for the dark theme and the leader's flag. `styles/tokens.css` names the colours by role. The `.paper` class switches those roles for everything inside it, so a button or a field needs no second set of rules to sit on paper. Surfaces are told apart by fills rather than by lines.
 
 Icons are a small set of paths in `components/ui/icons.tsx`, drawn on one grid with one stroke weight. Text is set in Schibsted Grotesk and figures in JetBrains Mono, both served from the site. Glyphs the font files do not carry, such as arrows and stars, are drawn as icons so they look the same on every system.
 
 ### Accessibility
 
-The results table is the accessible form of the data: every project is a row with a real button, and sortable headers announce their direction. On the chart, the labelled leaders can be focused and opened with the keyboard; the remaining dots are pointer targets only. Dialogs use the native `<dialog>` element, which brings the focus trap and Escape handling. The sweep animation stops under `prefers-reduced-motion`.
+The results table is the accessible form of the data: every project is a row with a real button, and sortable headers announce their direction. On the radar, the flagged leaders and the topic names are buttons and work with the keyboard; the remaining columns are pointer targets only. Dialogs use the native `<dialog>` element, which brings the focus trap and Escape handling. Under `prefers-reduced-motion` the radar stands still: no sweep, no sway, no rise, and figures do not count up.
 
 ## Security and privacy
 

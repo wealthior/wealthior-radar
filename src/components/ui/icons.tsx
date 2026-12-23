@@ -78,19 +78,36 @@ export function XLogo() {
 /** A five-pointed star on the 20 px grid, filled. */
 export const STAR_PATH = 'M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z';
 
-export const BRAND_MARK_PATH = 'M1 3h8l6 16 6-16h8L19 29h-8zm22 18 4-10 3 8 6-16h8L34 29h-8z';
-
-export function BrandMark() {
+/**
+ * The Wealthior Labs mark: a chip in a circle, redrawn from the brand's
+ * master file. Ink on a white disc, so it reads on any ground.
+ */
+export function BrandMark({ size = 34 }: { size?: number }) {
   return (
-    <svg
-      className="brandMark"
-      width="33"
-      height="24"
-      viewBox="0 0 44 32"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d={BRAND_MARK_PATH} />
+    <svg className="brandMark" width={size} height={size} viewBox="0 0 384 384" aria-hidden="true">
+      <g fill="none" stroke="#0A1020" strokeLinecap="round">
+        <circle cx="192" cy="192" r="179.5" fill="#fff" strokeWidth="15" />
+        <path
+          strokeWidth="12"
+          d="M142 119V83M192 119V83M242 119V83M142 265v36M192 265v36M242 265v36M119 164H83M119 220H83M265 164h36M265 220h36"
+        />
+        <rect x="119" y="119" width="146" height="146" rx="13" strokeWidth="15" fill="#fff" />
+        <rect x="151" y="151" width="82" height="82" rx="6" strokeWidth="15" />
+        <g strokeWidth="12">
+          <circle cx="142" cy="68" r="12" />
+          <circle cx="242" cy="68" r="12" />
+          <circle cx="142" cy="316" r="12" />
+          <circle cx="242" cy="316" r="12" />
+          <circle cx="68" cy="220" r="12" />
+          <circle cx="316" cy="220" r="12" />
+        </g>
+      </g>
+      <g fill="#0A1020">
+        <circle cx="192" cy="68" r="16" />
+        <circle cx="192" cy="316" r="16" />
+        <circle cx="68" cy="164" r="16" />
+        <circle cx="316" cy="164" r="16" />
+      </g>
     </svg>
   );
 }

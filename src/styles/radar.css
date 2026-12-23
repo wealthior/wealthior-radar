@@ -15,27 +15,12 @@
   --ink: #fff;
   --subtle: #dfe4ff;
   --surface-raised: var(--ultramarine-deep);
-  /* The disc: dark in the dark theme, white in the light one. */
-  --disc: var(--night);
-  --disc-band: var(--stage);
-  --disc-dot: var(--periwinkle);
-  --disc-loss: var(--loss-on-dark);
-  --disc-text: var(--subtle-on-dark);
-  --disc-wedge: var(--ultramarine);
   animation: reveal 0.7s var(--ease) both;
 }
 @keyframes reveal {
   from {
     clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
   }
-}
-:root[data-theme="light"] .stage {
-  --disc: #fff;
-  --disc-band: var(--paper-tint);
-  --disc-dot: var(--ultramarine);
-  --disc-loss: var(--loss-on-paper);
-  --disc-text: var(--subtle-on-paper);
-  --disc-wedge: var(--periwinkle);
 }
 .stage.expanded {
   position: fixed;
@@ -81,250 +66,115 @@
 }
 
 .scope {
-  flex: 1;
-}
-.scopeArea {
   position: relative;
-}
-.scope svg {
-  display: block;
-  font-family: var(--sans);
+  flex: 1;
+  overflow: hidden;
+  /* Vertical swipes scroll the page; horizontal ones turn the disc. */
+  touch-action: pan-y;
   user-select: none;
 }
-.scopeDisc,
-.scopeBand.alternate {
-  fill: var(--disc);
+.scope canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
 }
-.scopeBand {
-  fill: var(--disc-band);
-}
-.scopeWedge {
-  fill: var(--disc-wedge);
-  opacity: 0.42;
-  animation: fade 0.3s both;
-}
-.scopeScale {
-  pointer-events: none;
-  fill: var(--disc-text);
-  font: 500 12.5px var(--mono);
-  /* A halo in the colour of the disc keeps the figures legible over dots. */
-  paint-order: stroke;
-  stroke: var(--disc);
-  stroke-width: 5px;
-  stroke-linejoin: round;
+.scope:active canvas {
+  cursor: grabbing;
 }
 
-/* The rim: one arc and one name per topic. A click selects the topic. */
-.rim {
-  cursor: pointer;
-}
-.rim:focus-visible {
-  outline: none;
-}
-.rimArc {
-  fill: none;
-  stroke: var(--ultramarine-deep);
-  stroke-width: 8;
-  transition: stroke 0.2s;
-}
+/* Topic names around the rim. A click narrows the page to the topic. */
 .rimName {
-  fill: var(--subtle);
+  position: absolute;
+  padding: 3px 8px;
+  color: var(--subtle);
   font-weight: 600;
   font-size: 14.5px;
-  transition: fill 0.2s;
+  white-space: nowrap;
+  translate: -50% -50%;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 }
-.rim.active .rimArc,
-.rim:hover .rimArc,
-.rim:focus-visible .rimArc {
-  stroke: var(--paper);
-}
-.rim.active .rimName,
-.rim:hover .rimName,
-.rim:focus-visible .rimName {
-  fill: #fff;
-}
-
-.beamFrom {
-  stop-color: var(--ultramarine);
-  stop-opacity: 0;
-}
-.beamTo {
-  stop-color: var(--ultramarine-bright);
-  stop-opacity: 0.5;
-}
-.scopeSweep {
-  transform-origin: 0 0;
-  animation: sweep 12s linear infinite;
-  transition: opacity 0.3s;
-}
-/* While the pointer explores the disc, the sweep steps back. */
-.scope:hover .scopeSweep {
-  opacity: 0;
-}
-@keyframes sweep {
-  to {
-    transform: rotate(360deg);
-  }
+.rimName:hover,
+.rimName:focus-visible {
+  background: var(--paper);
+  color: var(--ink-on-paper);
 }
 
-.dot {
-  cursor: pointer;
-}
-.dotBody {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: appear 0.5s var(--ease) both;
-}
-.dotCore {
-  fill: var(--disc-dot);
-  transition: fill 0.15s;
-}
-.dot.loss .dotCore {
-  fill: var(--disc-loss);
-}
-.dot:hover .dotCore {
-  fill: var(--ultramarine-bright);
-}
-.dotHalo {
-  fill: none;
-  stroke: var(--ultramarine-bright);
-  stroke-width: 2;
-  pointer-events: none;
-}
-/* A project with a name plate gets a marker instead of a dot. */
-.markRing {
-  fill: var(--ultramarine);
-}
-.markCore {
-  fill: #fff;
-}
-.dot.lead .markRing {
-  fill: var(--night);
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: scale(0);
-  }
-}
-
-/* Name plates: paper on the stage, right beside the marker they belong to. */
-.plate {
+/*
+ * Flags: paper on the stage, planted on the column they name. The scene
+ * moves them with the disc.
+ */
+.flag {
   position: absolute;
   z-index: 2;
   display: flex;
   gap: 10px;
   align-items: center;
-  max-width: 184px;
-  height: 52px;
+  max-width: 200px;
   padding: 7px 14px 7px 7px;
   background: var(--paper);
   color: var(--ink-on-paper);
   line-height: 1.15;
   text-align: left;
-  box-shadow: 0 12px 26px #04050a73;
-  animation: plate 0.5s var(--ease) both;
-  transition:
-    translate 0.15s var(--ease),
-    background-color 0.15s;
+  box-shadow: 0 12px 26px #04050a59;
+  translate: -50% -100%;
+  animation: flag 0.5s 0.9s var(--ease) both;
+  transition: margin-top 0.15s var(--ease);
 }
-.plate span {
+/* The pointer that ties a flag to its column. */
+.flag::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% + var(--stem, 0px) - 6px);
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  rotate: 45deg;
+}
+.flag span {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
-.plate strong {
+.flag strong {
   overflow: hidden;
   color: inherit;
   font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.plate b {
+.flag b {
   color: var(--ultramarine);
   font: 500 14px var(--mono);
 }
-.plate .avatar {
+.flag .avatar {
   background: var(--paper-deep);
   color: var(--subtle-on-paper);
 }
-.plate.lead {
+.flag.lead {
   background: var(--night);
   color: #fff;
 }
-.plate.lead b {
+.flag.lead b {
   color: var(--periwinkle);
 }
-.plate.lead .avatar {
+.flag.lead .avatar {
   background: var(--stage-raised);
   color: var(--subtle-on-dark);
 }
-.plate:hover,
-.plate.active,
-.plate:focus-visible {
+.flag:hover,
+.flag.active,
+.flag:focus-visible {
   z-index: 3;
-  translate: 0 -3px;
+  margin-top: -4px;
 }
-@keyframes plate {
+@keyframes flag {
   from {
     opacity: 0;
-    transform: translateX(-14px);
+    transform: translateY(10px);
   }
-}
-.plate.left {
-  animation-name: plateLeft;
-}
-@keyframes plateLeft {
-  from {
-    opacity: 0;
-    transform: translateX(14px);
-  }
-}
-
-/* Follows the pointer over the other dots. */
-.scopeTip {
-  position: absolute;
-  z-index: 4;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 14px 8px 8px;
-  background: var(--paper);
-  color: var(--subtle-on-paper);
-  line-height: 1.3;
-  white-space: nowrap;
-  box-shadow: 0 12px 26px #04050a73;
-  pointer-events: none;
-  translate: 16px -50%;
-  animation: rise 0.15s var(--ease);
-}
-.scopeTip.left {
-  translate: calc(-100% - 16px) -50%;
-}
-.scopeTip span {
-  display: grid;
-}
-.scopeTip strong,
-.scopeTip b {
-  color: var(--ink-on-paper);
-}
-.scopeTip small {
-  color: var(--subtle-on-paper);
-}
-.scopeTip .avatar {
-  background: var(--paper-deep);
-}
-.scopeTipValue {
-  justify-items: end;
-  margin-left: 8px;
-  font-family: var(--mono);
-}
-.scopeTipValue b {
-  color: var(--ultramarine);
-  font-size: 17px;
-}
-.scopeTipValue b.neg {
-  color: var(--loss-on-paper);
 }
 
 @media (max-width: 1100px) {
@@ -346,5 +196,9 @@
 @media (max-width: 760px) {
   .stageHead .iconButton[aria-pressed] {
     display: none;
+  }
+  .rimName {
+    padding-inline: 4px;
+    font-size: 13px;
   }
 }

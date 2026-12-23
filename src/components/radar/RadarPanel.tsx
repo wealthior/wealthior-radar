@@ -3,7 +3,7 @@ import type { Board } from '../../domain/ranking';
 import { TOPICS, type TopicId } from '../../domain/topics';
 import { useI18n } from '../../i18n';
 import { Icon } from '../ui/icons';
-import { RadarChart } from './RadarChart';
+import { RadarScene } from './RadarScene';
 
 interface RadarPanelProps {
   board: Board;
@@ -58,12 +58,11 @@ export function RadarPanel(props: RadarPanelProps) {
           </span>
         </button>
       </div>
-      <RadarChart
+      <RadarScene
         projects={board.projects}
         metric={board.metric}
         topic={topic}
-        focus={props.focus}
-        hovering={props.hovering}
+        focus={props.hovering ? props.focus : undefined}
         reserved={props.expanded ? 110 : 150}
         onSelect={props.onSelect}
         onHover={props.onHover}

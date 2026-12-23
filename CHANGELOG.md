@@ -8,7 +8,7 @@ Notable changes to the site, the feed and the collector.
 
 - **The news first.** Every view opens with one sentence about its leader, such as "freefall leads with +1,669 stars in 24 hours", with the ranking from second place below it.
 - **New**, a view of the projects that entered the sample in the last 72 hours, ranked by the stars gained since.
-- The radar stands on an ultramarine stage. It shows its scale as bands, names the leading projects on plates beside their markers, and narrows the page to a topic when the topic is clicked at the rim.
+- **The radar is an object.** A disc on an ultramarine stage carries a column for every project: the taller, the larger the value. It turns the leader to the front, leans towards the pointer, can be dragged around, and a sweep lights the columns it passes. The first three carry a flag. A click on a topic at the rim narrows the page to it.
 - A project opens in a panel beside the page instead of covering it. Compare, share and the X import lead back to the project they were opened from.
 - On phones and tablets the views sit in a bar at the foot of the screen, and topics are chosen from a menu.
 - A first visit follows the browser's language.
@@ -16,7 +16,7 @@ Notable changes to the site, the feed and the collector.
 
 ### Changed
 
-- New look: night, ultramarine and paper surfaces, Schibsted Grotesk and JetBrains Mono, and an icon set of its own. The app has no runtime dependency besides React any more.
+- New look: paper, ultramarine and night surfaces, Schibsted Grotesk and JetBrains Mono, the Wealthior Labs mark, and an icon set of its own. The bright theme is the default. The app has no runtime dependency besides React any more.
 - The share image follows the same look.
 - The table keeps stars and net stars on a phone and drops the community columns on a tablet, instead of scrolling sideways.
 - The radar gives values below ten a scale of their own, and labels the centre as zero for totals.
