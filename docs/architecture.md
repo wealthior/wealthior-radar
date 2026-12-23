@@ -84,6 +84,7 @@ src/
   services/     Browser storage and the GitHub REST API.
   i18n/         Message catalogues and number and date formatting.
   components/   Markup. Dialog contents under dialogs/, the chart under radar/.
+  styles/       Plain CSS: tokens, base, layout, radar, dialog.
   App.tsx       Wires state to components.
   main.tsx      Loads the feed and mounts the app.
 ```
@@ -115,6 +116,12 @@ flowchart LR
 `components/radar/layout.ts` computes the positions; `RadarChart.tsx` only draws them. Distance from the centre is the metric on a logarithmic scale, the sector is the topic, the dot size is the total star count. The angle inside a sector has no meaning. It is derived from the repository ID, so a project appears in the same place on every visit, and adjusted until dots stop overlapping.
 
 The chart is drawn as plain SVG. One chart with an unusual layout did not justify a charting library.
+
+### Look
+
+The interface uses three surfaces: night for the page, ultramarine for the one statement of a view, and paper for figures that are read, which are the table and the side panel. `styles/tokens.css` names the colours by role. The `.paper` class switches those roles for everything inside it, so a button or a field needs no second set of rules to sit on paper. Surfaces are told apart by fills rather than by lines.
+
+Icons are a small set of paths in `components/ui/icons.tsx`, drawn on one grid with one stroke weight. Text is set in Schibsted Grotesk and figures in JetBrains Mono, both served from the site. Glyphs the font files do not carry, such as arrows and stars, are drawn as icons so they look the same on every system.
 
 ### Accessibility
 

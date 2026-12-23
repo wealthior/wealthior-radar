@@ -2,6 +2,29 @@
 
 Notable changes to the site, the feed and the collector.
 
+## 4.1.0 · December 2026
+
+### Added
+
+- **New**, a view of the projects that entered the sample in the last 72 hours, ranked by the stars gained since.
+- The radar shows its scale: rings at round values, topic names on the rim, and the project under the pointer with its figures.
+- A project opens in a panel beside the page instead of covering it. Compare, share and the X import lead back to the project they were opened from.
+- On phones and tablets the views sit in a bar at the foot of the screen, and topics are chosen from a menu.
+- A first visit follows the browser's language.
+- Link to the feed in the footer.
+
+### Changed
+
+- New look: night, ultramarine and paper surfaces, Schibsted Grotesk and JetBrains Mono, and an icon set of its own. The app has no runtime dependency besides React any more.
+- The share image follows the same look.
+- The table keeps stars and net stars on a phone and drops the community columns on a tablet, instead of scrolling sideways.
+- The radar gives values below ten a scale of their own, and labels the centre as zero for totals.
+
+### Fixed
+
+- The search field takes the cursor when the search opens with the keyboard shortcut.
+- The shortcut is labelled for the keyboard in use.
+
 ## 4.0.0 · December 2026
 
 ### Changed

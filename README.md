@@ -6,12 +6,13 @@ Radar reads the public star and fork counters of a sample of young repositories 
 
 **[Open the radar](https://wealthior.github.io/wealthior-radar/)** · [Methodology](docs/methodology.md) · [Architecture](docs/architecture.md) · [Use the data](docs/feed.md)
 
-[![The radar chart with the leading projects by net stars](public/radar-preview.png)](https://wealthior.github.io/wealthior-radar/)
+[![The radar with the leading projects of the last 24 hours](docs/images/overview.png)](https://wealthior.github.io/wealthior-radar/)
 
 ## What you can do with it
 
 - See what moved in the last 24 hours, 7 days or 30 days, across six topics: AI agents, LLMs, developer tools, React, self-hosted and automation.
 - Find small projects with high relative growth under **Hidden gems**.
+- See what entered the sample in the last 72 hours under **New**.
 - See which tracked projects were linked on Hacker News this week.
 - Compare two projects over the same period and export the result as an image for a post.
 - Save projects to a watchlist. It records the counters at that moment and shows the change whenever you check again.
@@ -19,6 +20,16 @@ Radar reads the public star and fork counters of a sample of young repositories 
 - Link to any view. The address bar always points to what is on screen.
 
 Available in English and German, with a light and a dark theme. There is no account, no analytics and no server of ours involved: the site is static files, and your watchlist stays in your browser.
+
+| A project, opened from the radar                                                                          | The complete list, light theme                                                            |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![Side panel with the counters, star history and community links of one project](docs/images/project.png) | ![The results table with stars, net stars, growth and forks](docs/images/table-light.png) |
+
+| The image to post                                                               | On a phone                                                                                                       |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Share card with the net new stars of one project](docs/images/share-card.png) | <img src="docs/images/mobile.png" alt="The radar on a phone, with the views in a bar at the foot" width="300" /> |
+
+The screenshots show the sample feed in this repository. Where an owner's avatar cannot load, the first two letters of the repository stand in, as here.
 
 ## How the numbers are made
 
