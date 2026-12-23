@@ -1,0 +1,19 @@
+# Weekly checks for the two places this repository pins third-party code:
+# npm packages (all of them development tools; the app ships only React)
+# and the actions the workflows pin to commit hashes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

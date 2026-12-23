@@ -147,16 +147,18 @@ The results table is the accessible form of the data: every project is a row wit
 - The CSV export quotes every cell and neutralises cells that a spreadsheet would run as a formula.
 - The X client is the only code that touches a secret. It runs on the visitor's machine, reads the token from a hidden prompt, sends it to one fixed host, refuses redirects and never writes it to disk. A test fails if the web app's source ever references the X API.
 - Workflows pin actions to commit hashes, start with no permissions and grant each job only what it needs.
+- Dependabot proposes updates for the npm tooling and the pinned actions once a week.
+- GitHub Pages sends no response headers of ours, so the page cannot forbid being framed by another site. Nothing in it acts beyond the visitor's own browser: there is no account, and a click can at most change the visitor's local watchlist.
 
 ## Testing
 
-| Layer     | Tool                    | What is covered                                                                            |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------ |
-| Domain    | Vitest                  | Baselines and tolerances, ranking, feed validation, CSV escaping, X import                 |
-| State     | Vitest                  | Reducer transitions, URL round trip, hostile fragments                                     |
-| Chart     | Vitest                  | Dots inside the ring and in the right sector, stable positions, labels that do not overlap |
-| App       | Vitest, Testing Library | Main flows through the rendered app: ranking, views, filters, links, language, search      |
-| Collector | unittest                | Each module, and whole runs with fake services                                             |
-| Collector | CI dry run              | The real GraphQL and HN queries, once per pull request                                     |
+| Layer     | Tool                    | What is covered                                                                                                                                          |
+| --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain    | Vitest                  | Baselines and tolerances, ranking, feed validation, CSV escaping, X import                                                                               |
+| State     | Vitest                  | Reducer transitions, URL round trip, hostile fragments                                                                                                   |
+| Stage     | Vitest                  | Dots inside the ring and in the right sector, stable positions, summit heights in proportion, cards whose lines do not cross, labels that do not overlap |
+| App       | Vitest, Testing Library | Main flows through the rendered app: ranking, views, filters, links, language, search                                                                    |
+| Collector | unittest                | Each module, and whole runs with fake services                                                                                                           |
+| Collector | CI dry run              | The real GraphQL and HN queries, once per pull request                                                                                                   |
 
 The scheduled workflow runs the web app's tests against the freshly collected feed before it publishes.
