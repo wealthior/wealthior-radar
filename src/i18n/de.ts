@@ -11,7 +11,6 @@ export const de: Messages = {
     search: 'Suchen',
     searchProjects: 'Projekte suchen',
     switchLanguage: 'Switch to English',
-    switchTheme: 'Design wechseln',
   },
   views: {
     discover: {
@@ -91,17 +90,26 @@ export const de: Messages = {
     browseAll: 'Alle Projekte ansehen',
   },
   radar: {
-    title: 'Signalradar',
-    howToRead: 'So liest du den Radar',
-    expand: 'Vergrössern',
-    collapse: 'Verkleinern',
-    chartLabel: 'Radar nach Thema und Kennzahl',
-    centre: 'Keine Änderung',
-    showTopic: (topic) => `Nur ${topic} zeigen`,
-    allTopics: 'Alle Themen zeigen',
+    chartLabel: 'Die Rangliste als Radar nach Thema oder als Bergkette',
   },
-  leaders: {
-    compareTopTwo: 'Top 2 vergleichen',
+  scene: {
+    label: 'Ansicht',
+    radar: 'Radar',
+    peaks: 'Berg',
+  },
+  stage: {
+    topics: 'Themen',
+    readRadar: (metric) => `Weiter aussen: mehr ${metric}. Grösse: Stars total.`,
+    pickRadar: 'Punkt wählen für Details, Thema wählen zum Vergrössern.',
+    readPeaks: (metric) => `Jeder Gipfel ist ein Projekt. Höhe: ${metric}.`,
+    pickPeaks: 'Gipfel wählen für Details.',
+  },
+  inspector: {
+    open: 'Auf GitHub öffnen',
+    details: 'Details',
+    previous: 'Vorheriges Projekt',
+    next: 'Nächstes Projekt',
+    rank: (place, total) => `Rang ${place} von ${total}`,
   },
   lead: {
     leads: 'führt mit',
@@ -117,7 +125,8 @@ export const de: Messages = {
       days: (count) => `in ${count} Tagen`,
       all: 'seit Messbeginn',
     },
-    share: 'Diesen Stand teilen',
+    share: 'Teilen',
+    windowLabel: 'Zeitraum',
   },
   table: {
     title: 'Ergebnisse',

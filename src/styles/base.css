@@ -78,16 +78,14 @@ a {
   text-decoration: none;
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
+/* Figures: the same typeface as the text, a little heavier. */
 .mono {
-  font-family: var(--mono);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 .spacer {
   flex: 1;
@@ -129,20 +127,9 @@ a {
   padding-inline: var(--gutter);
 }
 
-/*
- * Paper: the surface that carries figures to read, in both themes. Inside it
- * the role colours switch, so components need no second set of rules.
- */
+/* The surface that carries figures to read: the results table and its controls. */
 .paper {
-  /* Native controls follow the surface, not the theme around it. */
-  color-scheme: light;
   background: var(--sheet);
-  color: var(--text-on-paper);
-  --ink: var(--ink-on-paper);
-  --text: var(--text-on-paper);
-  --subtle: var(--subtle-on-paper);
-  --accent: var(--ultramarine);
-  --loss: var(--loss-on-paper);
   --surface: var(--sheet-tint);
   --surface-raised: var(--sheet-deep);
 }
@@ -156,8 +143,8 @@ a {
   min-height: 42px;
   padding: 9px 16px;
   border-radius: var(--radius-control);
-  background: var(--ultramarine);
-  color: var(--paper);
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 600;
   font-size: 15px;
   line-height: 1.2;
@@ -166,7 +153,7 @@ a {
     transform 0.1s;
 }
 .button:hover:not(:disabled) {
-  background: var(--ultramarine-bright);
+  background: var(--action-hover);
 }
 .button:active:not(:disabled) {
   transform: translateY(1px);
@@ -240,8 +227,8 @@ a {
   color: var(--ink);
 }
 .segment button[aria-pressed="true"] {
-  background: var(--ultramarine);
-  color: var(--paper);
+  background: var(--action);
+  color: var(--on-action);
 }
 
 /* Shared pieces */
@@ -301,8 +288,8 @@ textarea.field {
   left: 50%;
   padding: 12px 18px;
   border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink-on-paper);
+  background: var(--ink);
+  color: var(--on-action);
   font-weight: 600;
   box-shadow: 0 12px 40px #0008;
   translate: -50% 0;

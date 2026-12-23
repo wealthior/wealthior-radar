@@ -9,22 +9,26 @@ import { EmptyState } from './components/EmptyState';
 import { FilterBar } from './components/FilterBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { Inspector } from './components/Inspector';
 import { Lead } from './components/Lead';
-import { Leaderboard } from './components/Leaderboard';
+import { Ranking } from './components/Ranking';
 import { ResultsTable } from './components/ResultsTable';
-import { RadarPanel } from './components/radar/RadarPanel';
+import { type Scene, Stage } from './components/radar/Stage';
+import { TopicFilter } from './components/radar/TopicFilter';
 import { type Saving, SavingContext } from './components/SaveButton';
+import { Icon } from './components/ui/icons';
 import { Modal } from './components/ui/Modal';
-import { Period } from './components/ui/Period';
 import { toCsv } from './domain/csv';
 import type { Feed } from './domain/feed';
-import { findBaseline, type MeasuredProject, type TimeWindow } from './domain/metrics';
+import { findBaseline, HOUR, type MeasuredProject, type TimeWindow } from './domain/metrics';
 import type { Project } from './domain/project';
-import { closestInStars, type ViewId } from './domain/ranking';
+import { closestInStars, matchesFilters, type ViewId } from './domain/ranking';
 import { select } from './domain/selection';
+import { TOPICS, type TopicId } from './domain/topics';
 import { importedWeek } from './domain/xCounts';
 import { I18nProvider, useI18n } from './i18n';
 import { download } from './services/download';
+import { readSetting, writeSetting } from './services/storage';
 import type { DialogId } from './state/radarState';
 import { usePreferences } from './state/usePreferences';
 import { useRadarState } from './state/useRadarState';
@@ -33,6 +37,9 @@ import { useWatchlist } from './state/useWatchlist';
 import { useXCounts } from './state/useXCounts';
 
 type Preferences = ReturnType<typeof usePreferences>;
+
+/** After this long without a new observation the label says "Snapshot" instead of "Updated". */
+const STALE_AFTER = 36 * HOUR;
 
 export function App({ feed }: { feed: Feed }) {
   const preferences = usePreferences();
@@ -63,7 +70,11 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     projects: [],
   });
   const [hovered, setHovered] = useState<MeasuredProject>();
-  const [expanded, setExpanded] = useState(false);
+  /** The project the inspector shows. Nothing picked means the leader. */
+  const [pickedId, setPickedId] = useState<number>();
+  const [scene, setScene] = useState<Scene>(() =>
+    readSetting('peaks', false) ? 'peaks' : 'radar',
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   const { view, filters, sort } = state;
@@ -84,7 +95,30 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
   );
 
   const leader = board.projects[0];
-  const focus = board.projects.find((project) => project.id === hovered?.id) ?? leader;
+  const picked = board.projects.find((project) => project.id === pickedId) ?? leader;
+  const step = useCallback(
+    (by: -1 | 1) => {
+      const { projects } = board;
+      if (projects.length === 0) return;
+      const at = Math.max(
+        0,
+        projects.findIndex((project) => project.id === pickedId),
+      );
+      setPickedId(projects[(at + by + projects.length) % projects.length].id);
+    },
+    [board, pickedId],
+  );
+  // What each topic would show, with the other filters left as they are.
+  const topicCounts = useMemo(() => {
+    const narrowed = inView.filter((project) => matchesFilters(project, { ...filters, topic: '' }));
+    const perTopic = Object.fromEntries(
+      TOPICS.map((topic) => [
+        topic.id,
+        narrowed.filter((project) => project.topics.includes(topic.id)).length,
+      ]),
+    ) as Record<TopicId, number>;
+    return { perTopic, total: narrowed.length };
+  }, [inView, filters]);
   const requested = known.find((project) => project.name === state.project);
   const selected = requested ?? known[0];
   const other =
@@ -100,7 +134,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     (next: ViewId, query?: string) => {
       dispatch({ type: 'show-view', view: next, query });
       setHovered(undefined);
-      setExpanded(false);
+      setPickedId(undefined);
       globalThis.scrollTo(0, 0);
     },
     [dispatch],
@@ -114,7 +148,6 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         compareWith: compareWith?.name,
       });
       setHovered(undefined);
-      setExpanded(false);
     },
     [dispatch],
   );
@@ -126,11 +159,16 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         event.preventDefault();
         dispatch({ type: 'open', dialog: 'search' });
       }
-      if (event.key === 'Escape') setExpanded(false);
+      // The arrow keys walk through the ranking, unless a field or a dialog has the keyboard.
+      const typing =
+        event.target instanceof Element && event.target.closest('input, textarea, select');
+      if (typing || state.dialog || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'ArrowRight') step(1);
+      if (event.key === 'ArrowLeft') step(-1);
     };
     globalThis.addEventListener('keydown', onKeyDown);
     return () => globalThis.removeEventListener('keydown', onKeyDown);
-  }, [dispatch]);
+  }, [dispatch, step, state.dialog]);
 
   const { isSaved, toggle: toggleSaved, ready: watchlistReady } = watchlist;
   const { notify } = toast;
@@ -198,13 +236,15 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     view === 'discover'
       ? m.intro.measured(board.measured, rows.length - board.measured)
       : m.intro.projects(inView.length);
-  const baselines = board.projects.flatMap((project) => project.baseline?.[0] ?? []);
-  const period =
-    ranksByChange && baselines.length > 0 ? (
-      <Period from={format.date(Math.min(...baselines))} to={format.date(feed.observedAt)} />
-    ) : (
-      m.metrics[board.metric]
-    );
+  const stale = observedAt < Date.now() / 1000 - STALE_AFTER;
+  const selectTopic = (topic: TopicId | '') => {
+    dispatch({ type: 'set-filter', filter: { topic } });
+    setHovered(undefined);
+  };
+  const showScene = (next: Scene) => {
+    setScene(next);
+    writeSetting('peaks', next === 'peaks');
+  };
   const languages = [...new Set(inView.map((project) => project.language).filter(Boolean))].sort();
   const firstObservation = Math.min(...feed.projects.map((project) => project.history[0][0]));
 
@@ -241,25 +281,24 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
       <Header
         view={view}
         savedCount={watchlist.projects.length}
-        theme={preferences.theme}
         onNavigate={navigate}
         onSearch={() => open('search')}
         onToggleLocale={preferences.toggleLocale}
-        onToggleTheme={preferences.toggleTheme}
       />
       <main className="shell">
-        {!leader || !focus ? (
+        {!leader || !picked ? (
           <>
-            <Lead
-              title={title}
-              hint={m.views[view].hint}
-              observedAt={observedAt}
-              summary={summary}
-              metric={board.metric}
-              onOpenLeader={() => {}}
-              onShare={() => {}}
-              onOpenMethodology={openMethodology}
-            />
+            <Lead title={title} hint={m.views[view].hint} summary={summary} metric={board.metric} />
+            {filters.topic && (
+              <div className="stage empty">
+                <TopicFilter
+                  topic={filters.topic}
+                  counts={topicCounts.perTopic}
+                  total={topicCounts.total}
+                  onSelect={selectTopic}
+                />
+              </div>
+            )}
             {filterBar}
             <EmptyState
               emptyWatchlist={view === 'watchlist' && watchlist.projects.length === 0}
@@ -268,56 +307,69 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
           </>
         ) : (
           <>
-            <div className="hero">
-              <Lead
-                title={title}
-                hint={m.views[view].hint}
-                observedAt={observedAt}
-                summary={summary}
-                leader={leader}
-                metric={board.metric}
-                period={ranksByChange ? window : view === 'new' ? 'all' : undefined}
-                window={
-                  ranksByChange
-                    ? {
-                        selected: window,
-                        isAvailable,
-                        onSelect: (next) => {
-                          dispatch({ type: 'set-window', window: next });
-                          setHovered(undefined);
-                        },
-                      }
-                    : undefined
-                }
-                onOpenLeader={() => open('details', leader)}
-                onShare={() => open('share', leader)}
-                onOpenMethodology={openMethodology}
-              />
-              <Leaderboard
-                title={m.views[view].leaders}
-                caption={period}
-                board={board}
-                focus={focus}
-                onSelect={(project) => open('details', project)}
-                onHover={setHovered}
-                onCompareTopTwo={() => open('compare', leader, board.projects[1])}
-              />
-              <RadarPanel
-                board={board}
+            <Lead
+              title={title}
+              hint={m.views[view].hint}
+              summary={summary}
+              leader={leader}
+              metric={board.metric}
+              period={ranksByChange ? window : view === 'new' ? 'all' : undefined}
+              window={
+                ranksByChange
+                  ? {
+                      selected: window,
+                      isAvailable,
+                      onSelect: (next) => {
+                        dispatch({ type: 'set-window', window: next });
+                        setHovered(undefined);
+                      },
+                    }
+                  : undefined
+              }
+              scene={{ selected: scene, onSelect: showScene }}
+              onShare={picked.baseline ? () => open('share', picked) : undefined}
+            />
+            <Stage
+              board={board}
+              topic={filters.topic}
+              scene={scene}
+              picked={picked}
+              hovered={hovered}
+              onPick={(project) => setPickedId(project.id)}
+              onHover={setHovered}
+              onSelectTopic={selectTopic}
+            >
+              <TopicFilter
                 topic={filters.topic}
-                focus={focus}
-                hovering={hovered !== undefined}
-                expanded={expanded}
-                onToggleExpanded={() => setExpanded((value) => !value)}
-                onSelect={(project) => open('details', project)}
-                onHover={setHovered}
-                onSelectTopic={(topic) => {
-                  dispatch({ type: 'set-filter', filter: { topic } });
-                  setHovered(undefined);
-                }}
-                onOpenMethodology={openMethodology}
+                counts={topicCounts.perTopic}
+                total={topicCounts.total}
+                onSelect={selectTopic}
               />
+            </Stage>
+            <div className="stageFoot">
+              <p>
+                {scene === 'radar'
+                  ? m.stage.readRadar(m.metrics[board.metric])
+                  : m.stage.readPeaks(m.metrics[board.metric])}{' '}
+                <span>{scene === 'radar' ? m.stage.pickRadar : m.stage.pickPeaks}</span>
+              </p>
+              <button type="button" onClick={openMethodology}>
+                <Icon name="clock" size={16} />
+                {stale ? m.intro.snapshot : m.intro.updated} {format.dateTime(observedAt)}
+              </button>
             </div>
+            <Inspector
+              project={picked}
+              board={board}
+              onStep={step}
+              onOpenDetails={() => open('details', picked)}
+            />
+            <Ranking
+              title={m.views[view].leaders}
+              board={board}
+              picked={picked}
+              onPick={(project) => setPickedId(project.id)}
+            />
             {view === 'discover' && !isAvailable(1) && (
               <div className="sampleNote">
                 {m.intro.firstMeasurements(format.date(firstObservation))}

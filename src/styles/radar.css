@@ -1,204 +1,765 @@
 /*
- * The stage is ultramarine in both themes and carries the dark disc. It is
- * the instrument of the page, and the place where the brand shows its colour.
+ * The stage: a canvas with the radar or the mountain range, and the names
+ * and controls laid over it. The topic filter is one element that takes three
+ * shapes: a list beside the dial, a row under the mountains, and a strip of
+ * tabs above the stage where the screen is narrow.
  */
 .stage {
-  display: flex;
-  flex-direction: column;
-  grid-area: stage;
-  min-width: 0;
-  padding-left: 30px;
-  background: var(--ultramarine);
-  color: var(--paper);
-  /* The slanted edge of the brand's bars. */
-  clip-path: polygon(30px 0, 100% 0, 100% 100%, 0 100%);
-  --ink: #fff;
-  --subtle: #dfe4ff;
-  --surface-raised: var(--ultramarine-deep);
-  animation: reveal 0.7s var(--ease) both;
-}
-@keyframes reveal {
-  from {
-    clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
-  }
-}
-.stage.expanded {
-  position: fixed;
-  z-index: 40;
-  inset: 16px;
-  padding-left: 0;
-  box-shadow: 0 0 0 100vmax #04050ae6;
-  clip-path: none;
-  animation: rise 0.25s var(--ease);
-}
-.stageHead {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 14px 12px 0 18px;
-}
-.stageHead h2 {
-  color: #fff;
-  font-size: 18px;
-  white-space: nowrap;
-}
-.stageHead .mono {
-  /* The count gives way before the heading does. */
-  min-width: 0;
-  overflow: hidden;
-  color: var(--subtle);
-  font-size: 13.5px;
-  white-space: nowrap;
-}
-.stageHead .iconButton {
-  color: #fff;
-}
-.stageTopic {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 5px 8px 5px 12px;
-  background: var(--paper);
-  color: var(--ink-on-paper);
-  font-weight: 600;
-  font-size: 14.5px;
-  white-space: nowrap;
-}
-
-.scope {
   position: relative;
-  flex: 1;
-  overflow: hidden;
-  /* Vertical swipes scroll the page; horizontal ones turn the disc. */
+  height: clamp(400px, calc(100vh - 376px), 540px);
+  margin-inline: calc(var(--gutter) * -1);
   touch-action: pan-y;
-  user-select: none;
 }
-.scope canvas {
-  position: absolute;
-  inset: 0;
-  cursor: grab;
+.stage.canPick {
+  cursor: pointer;
 }
-.scope:active canvas {
-  cursor: grabbing;
-}
-
-/* Topic names around the rim. A click narrows the page to the topic. */
-.rimName {
-  position: absolute;
-  padding: 3px 8px;
-  color: var(--subtle);
-  font-weight: 600;
-  font-size: 14.5px;
-  white-space: nowrap;
-  translate: -50% -50%;
-  transition:
-    color 0.15s,
-    background-color 0.15s;
-}
-.rimName:hover,
-.rimName:focus-visible {
-  background: var(--paper);
-  color: var(--ink-on-paper);
-}
-
-/*
- * Flags: paper on the stage, planted on the column they name. The scene
- * moves them with the disc.
- */
-.flag {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  max-width: 200px;
-  padding: 7px 14px 7px 7px;
-  background: var(--paper);
-  color: var(--ink-on-paper);
-  line-height: 1.15;
-  text-align: left;
-  box-shadow: 0 12px 26px #04050a59;
-  translate: -50% -100%;
-  animation: flag 0.5s 0.9s var(--ease) both;
-  transition: margin-top 0.15s var(--ease);
-}
-/* The pointer that ties a flag to its column. */
-.flag::after {
+/* A little light behind the instrument, warm behind the mountains. */
+.stage::before,
+.stage::after {
   content: "";
   position: absolute;
-  bottom: -6px;
-  left: calc(50% + var(--stem, 0px) - 6px);
-  width: 12px;
-  height: 12px;
-  background: inherit;
-  rotate: 45deg;
+  inset: -8% 0;
+  pointer-events: none;
+  transition: opacity 1.2s;
 }
-.flag span {
+.stage::before {
+  background: radial-gradient(ellipse 30% 56% at 50% 50%, #ffffff0e 0%, transparent 72%);
+}
+.stage::after {
+  inset: -14% 0 -10%;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 58%,
+    #5c2408b3 0%,
+    #2a110666 50%,
+    transparent 80%
+  );
+  opacity: 0;
+}
+.showsPeaks::before {
+  opacity: 0;
+}
+.showsPeaks::after {
+  opacity: 1;
+}
+.stage.empty {
+  height: auto;
+  margin: 20px 0 0;
+}
+.stage.empty::before,
+.stage.empty::after {
+  content: none;
+}
+.stage canvas,
+.bezel {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The scale engraved on the bezel */
+.bezel {
+  overflow: visible;
+  pointer-events: none;
+  transition:
+    opacity 0.5s,
+    transform 0.9s var(--ease);
+}
+.showsPeaks .bezel {
+  opacity: 0;
+  transform: scale(0.92);
+}
+.bezel .tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  opacity: 0.5;
+}
+.bezel .tick.fine {
+  stroke-width: 1.4;
+  opacity: 0.28;
+}
+.bezel .tick.bold {
+  stroke-width: 2.6;
+  opacity: 0.95;
+}
+.bezel .arc {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.sectorName {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+.bezel .scale {
+  fill: var(--text);
+  stroke: #0c0d10;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 500 12px var(--mono);
+}
+
+/* Topic filter */
+.topicFilter {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: var(--gutter);
+  width: 256px;
+  translate: 0 -50%;
+}
+.topicFilter h2 {
+  padding: 0 12px 10px;
+  color: var(--subtle);
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.topicFilter > div {
   display: grid;
   gap: 2px;
-  min-width: 0;
 }
-.flag strong {
+.topicFilter button {
+  display: grid;
+  grid-template-columns: 4px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px 0 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 17px;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.topicFilter button:hover {
+  background: var(--surface);
+}
+.topicFilter i {
+  width: 4px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--c);
+  transition: background-color 0.3s;
+}
+.topicFilter span {
+  font-size: 16px;
+  opacity: 0.75;
+}
+/* The chosen topic becomes a full field in its colour. */
+.topicFilter button[aria-pressed="true"] {
+  background: var(--c);
+  color: var(--on-action);
+}
+.topicFilter button[aria-pressed="true"] i {
+  background: var(--on-action);
+}
+
+/* Leader cards beside the dial */
+.leaderCards,
+.summits {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+.leaderCards {
+  transition:
+    opacity 0.5s,
+    transform 0.7s;
+}
+.showsPeaks .leaderCards {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.leaderCard {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 18px 40px 1fr;
+  gap: 0 12px;
+  align-items: center;
+  width: 222px;
+  height: 58px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  pointer-events: auto;
+  animation: fromRight 0.7s calc(0.5s + var(--place) * 70ms) var(--ease) both;
+  transition:
+    translate 0.3s var(--ease),
+    background-color 0.3s;
+}
+.showsPeaks .leaderCard {
+  pointer-events: none;
+}
+.leaderCard:hover {
+  background: var(--surface-raised);
+  translate: -4px 0;
+}
+.leaderCard em {
+  color: var(--subtle);
+  font-style: normal;
+  font-size: 16px;
+  text-align: center;
+}
+.leaderCard > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.leaderCard strong {
   overflow: hidden;
-  color: inherit;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 16.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.flag b {
-  color: var(--ultramarine);
-  font: 500 14px var(--mono);
+.leaderCard b {
+  color: var(--ember);
+  font-size: 15.5px;
 }
-.flag .avatar {
-  background: var(--paper-deep);
-  color: var(--subtle-on-paper);
+.leaderCard.chosen {
+  background: var(--c);
 }
-.flag.lead {
-  background: var(--night);
-  color: #fff;
+.leaderCard.chosen em,
+.leaderCard.chosen strong,
+.leaderCard.chosen b {
+  color: var(--on-action);
 }
-.flag.lead b {
-  color: var(--periwinkle);
-}
-.flag.lead .avatar {
-  background: var(--stage-raised);
-  color: var(--subtle-on-dark);
-}
-.flag:hover,
-.flag.active,
-.flag:focus-visible {
-  z-index: 3;
-  margin-top: -4px;
-}
-@keyframes flag {
+@keyframes fromRight {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateX(16px);
   }
 }
 
-@media (max-width: 1100px) {
-  /* Below the news the stage runs from edge to edge, slanted at the top. */
-  .stage {
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 22px 0 6px;
-    clip-path: polygon(0 22px, 100% 0, 100% 100%, 0 100%);
-  }
-  @keyframes reveal {
-    from {
-      clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
-    }
-  }
-  .stageHead {
-    padding-inline: var(--gutter) calc(var(--gutter) - 8px);
+/* Names on the summits */
+.summit {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  translate: -50% -100%;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: auto;
+  animation: summit 0.8s calc(0.35s + var(--place) * 90ms) var(--ease) both;
+}
+@keyframes summit {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
-@media (max-width: 760px) {
-  .stageHead .iconButton[aria-pressed] {
+.summit .avatar {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  transition:
+    box-shadow 0.3s,
+    translate 0.3s var(--ease);
+}
+.summit:hover .avatar {
+  translate: 0 -3px;
+}
+.summit.chosen .avatar {
+  box-shadow: 0 0 0 2.5px var(--ink);
+}
+.summit strong {
+  overflow: hidden;
+  max-width: 190px;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+}
+.summit b {
+  color: #ffa160;
+  font-size: 17px;
+}
+/* The stem grows where a label had to make room for its neighbour. */
+.summit i {
+  width: 1.5px;
+  height: calc(26px + var(--lift, 0px));
+  margin-top: 8px;
+  background: linear-gradient(#f3f2eeb3, #f3f2ee1f);
+}
+.summit.leader strong {
+  font-size: 30px;
+}
+.summit.leader b {
+  font-size: 22px;
+}
+.summit.leader .avatar {
+  width: 44px;
+  height: 44px;
+}
+
+/* A note at a dot or a foothill: light, so it reads on any ground. */
+.stageNote {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-action);
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: -50% -100%;
+  pointer-events: none;
+  animation: fade 0.18s;
+}
+.stageNote strong,
+.stageNote b {
+  color: inherit;
+}
+.stageNote strong {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+/* Under the stage: how to read it, and when it was measured */
+.stageFoot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: -26px 0 14px;
+  color: var(--subtle);
+  font-size: 14.5px;
+}
+.stageFoot button {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  transition: color 0.2s;
+}
+.stageFoot button:hover {
+  color: var(--ink);
+}
+
+/* Inspector: a field in the colour of the project's topic */
+.inspector {
+  display: grid;
+  grid-template-columns: minmax(210px, 290px) minmax(0, 1fr) auto auto auto;
+  gap: 8px 30px;
+  align-items: center;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--c);
+  color: var(--on-action);
+  transition: background-color 0.45s;
+  animation: rise 0.9s 0.4s var(--ease) both;
+  --ink: var(--on-action);
+  --subtle: #0b0c0eb8;
+}
+.inspectorWho {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+.inspectorWho > div {
+  min-width: 0;
+}
+.inspectorWho h2 button {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.inspectorWho h2 button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.inspectorWho h2,
+.inspectorWho small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspectorWho h2 {
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.inspectorWho small,
+.inspectorValue small {
+  font-size: 14.5px;
+}
+.inspector .avatar {
+  background: #0b0c0e24;
+  color: var(--on-action);
+}
+.inspector > p {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.85;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.inspectorValue {
+  display: grid;
+  text-align: right;
+  white-space: nowrap;
+}
+.inspectorValue b {
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.inspectorActions,
+.inspectorSteps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.inspector .go,
+.inspector .more,
+.inspector .iconButton,
+.inspectorSteps button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 15.5px;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    translate 0.25s var(--ease);
+}
+.inspector .go {
+  padding: 0 20px;
+  background: var(--on-action);
+  color: #f3f2ee;
+}
+.inspector .go:hover {
+  translate: 0 -2px;
+}
+.inspector .more {
+  padding: 0 18px;
+}
+.inspector .more,
+.inspector .iconButton,
+.inspectorSteps button {
+  background: #0b0c0e1f;
+  color: var(--on-action);
+}
+.inspector .iconButton,
+.inspectorSteps button {
+  width: 48px;
+  min-width: 48px;
+  padding: 0;
+}
+.inspector .more:hover,
+.inspector .iconButton:hover:not(:disabled),
+.inspectorSteps button:hover {
+  background: #0b0c0e33;
+  color: var(--on-action);
+}
+.inspector .iconButton.saved {
+  background: var(--on-action);
+  color: #f3f2ee;
+}
+.inspectorSteps {
+  gap: 6px;
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+.inspectorSteps span {
+  padding-inline: 6px;
+}
+.inspector :focus-visible {
+  outline-color: var(--on-action);
+}
+
+/* Ranking, where there is no room for cards beside the dial */
+.ranking {
+  display: none;
+  margin-top: 8px;
+}
+.ranking ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ranking li {
+  animation: rise 0.7s calc(0.3s + var(--place) * 50ms) var(--ease) both;
+}
+.ranking button {
+  display: grid;
+  grid-template-columns: 26px 40px 1fr auto;
+  gap: 0 12px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 16px 11px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  transition: background-color 0.3s;
+}
+.ranking button.chosen {
+  background: var(--surface-raised);
+}
+/* The same number, in the same colour, as on the dial. */
+.ranking em {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--on-action);
+  font-weight: 800;
+  font-style: normal;
+  font-size: 13px;
+}
+.ranking button.chosen em {
+  background: var(--ink);
+}
+.ranking strong {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ranking small {
+  font-size: 14px;
+}
+.rankingValue {
+  display: grid;
+  justify-items: end;
+  line-height: 1.25;
+}
+.rankingValue b {
+  color: var(--ember);
+  font-size: 18px;
+}
+
+/* A short window: less room for the stage, so the legend moves below it. */
+@media (min-width: 1100px) and (max-height: 799px) {
+  .stageFoot {
+    margin-top: 4px;
+  }
+  .topicFilter button {
+    height: 40px;
+  }
+}
+
+/*
+ * The filter as tabs: a bar of the topic's colour under each name. Used under
+ * the mountains, and above the stage where the screen is narrow.
+ */
+@media (min-width: 1100px) {
+  .inspector .more {
     display: none;
   }
-  .rimName {
-    padding-inline: 4px;
-    font-size: 13px;
+  .showsPeaks .topicFilter {
+    top: auto;
+    right: 0;
+    bottom: 30px;
+    left: 0;
+    width: auto;
+    translate: none;
+    animation: fade 0.6s 0.3s both;
+  }
+  .showsPeaks .topicFilter h2,
+  .showsPeaks .topicFilter span {
+    display: none;
+  }
+  .showsPeaks .topicFilter > div {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .showsPeaks .topicFilter button {
+    position: relative;
+    display: block;
+    height: 42px;
+    padding: 0 15px;
+    overflow: hidden;
+    background: var(--surface);
+    font-size: 15.5px;
+  }
+  .showsPeaks .topicFilter button[aria-pressed="true"] {
+    background: var(--c);
+  }
+  .showsPeaks .topicFilter i {
+    position: absolute;
+    inset: auto 0 0;
+    width: auto;
+    height: 3px;
+    border-radius: 0;
+  }
+  .stage.empty .topicFilter {
+    position: static;
+    translate: none;
+  }
+}
+@media (max-width: 1099px) {
+  .stage {
+    margin-top: 62px;
+  }
+  .stage.empty {
+    margin-top: 16px;
+  }
+  .topicFilter {
+    top: -54px;
+    right: 0;
+    left: 0;
+    width: auto;
+    translate: none;
+  }
+  .stage.empty .topicFilter {
+    position: static;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .topicFilter h2,
+  .topicFilter span {
+    display: none;
+  }
+  .topicFilter > div {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .topicFilter > div::-webkit-scrollbar {
+    display: none;
+  }
+  .topicFilter button {
+    position: relative;
+    display: block;
+    flex: none;
+    height: 42px;
+    padding: 0 15px;
+    overflow: hidden;
+    background: var(--surface);
+    font-size: 15.5px;
+    scroll-snap-align: center;
+  }
+  .topicFilter i {
+    position: absolute;
+    inset: auto 0 0;
+    width: auto;
+    height: 3px;
+    border-radius: 0;
+  }
+  .leaderCards {
+    display: none;
+  }
+  .ranking {
+    display: block;
+  }
+  .stageFoot {
+    margin-top: 2px;
+  }
+  .inspector {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+    padding: 16px;
+  }
+  .inspectorWho,
+  .inspector > p,
+  .inspectorActions {
+    grid-column: 1 / -1;
+  }
+  .inspectorValue {
+    text-align: left;
+  }
+  .inspectorActions > .go,
+  .inspectorActions > .more {
+    flex: 1;
+  }
+  .inspectorSteps {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .inspectorSteps span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .stage {
+    height: 400px;
+  }
+  .stage::before {
+    background: radial-gradient(ellipse 70% 52% at 50% 50%, #ffffff0e 0%, transparent 74%);
+  }
+  .stageFoot {
+    display: block;
+    font-size: 13.5px;
+  }
+  .stageFoot button {
+    margin-top: 6px;
+  }
+  .stageFoot p span {
+    display: none;
+  }
+  .inspectorActions {
+    flex-wrap: wrap;
+  }
+  .inspector .go,
+  .inspector .more {
+    padding-inline: 12px;
+  }
+  .inspector .go .icon {
+    display: none;
+  }
+  .summit strong {
+    max-width: 84px;
+    font-size: 13.5px;
+  }
+  .summit b {
+    font-size: 12.5px;
+  }
+  .summit .avatar {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+  .summit i {
+    height: calc(16px + var(--lift, 0px));
+    margin-top: 5px;
+  }
+  .summit.leader strong {
+    font-size: 21px;
+  }
+  .summit.leader b {
+    font-size: 15.5px;
+  }
+  .summit.leader .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .inspectorWho h2 {
+    font-size: 20px;
   }
 }

@@ -1,15 +1,16 @@
 /*
- * The look follows Wealthior Labs: three surfaces (night, ultramarine and
- * paper), Schibsted Grotesk for text and JetBrains Mono for figures.
- * Surfaces are separated by fills, not by lines.
+ * One round thing on the page: the radar. Everything else is a calm rectangle.
+ * Surfaces are solid fields, never outlines. Colour means a topic, ember means
+ * a figure. Schibsted Grotesk carries all text; JetBrains Mono is kept for the
+ * numerals engraved on the dial and for code.
  */
-
 @font-face {
   font-family: "Schibsted Grotesk";
   src: url("/fonts/SchibstedGrotesk-latin.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
 }
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/fonts/JetBrainsMono-500-latin.woff2") format("woff2");
@@ -18,63 +19,33 @@
 }
 
 :root {
-  /* Brand */
-  --night: #04050a;
-  --stage: #0a0f24;
-  --stage-raised: #141c40;
-  --ultramarine: #2340e8;
-  --ultramarine-bright: #3a55f2;
-  --ultramarine-deep: #1a31c4;
-  --periwinkle: #8c9bff;
-  --paper: #f4f6fa;
-  --paper-tint: #e3e8f2;
-  --paper-deep: #d3daea;
-  --ink-on-dark: #eef1f8;
-  --text-on-dark: #d0d5e1;
-  --subtle-on-dark: #a1a9bb;
-  --ink-on-paper: #0b1020;
-  --text-on-paper: #2b3247;
-  --subtle-on-paper: #4a5269;
-  --loss-on-dark: #ff9d8e;
-  --loss-on-paper: #b3261e;
-
-  /* Roles, dark theme */
   color-scheme: dark;
-  --ground: var(--stage);
-  --surface: #111a3f;
-  --surface-raised: #1b2658;
-  --fill: var(--ultramarine);
-  --fill-strong: var(--ultramarine-bright);
-  --ink: var(--ink-on-dark);
-  --text: var(--text-on-dark);
-  --subtle: var(--subtle-on-dark);
-  --accent: var(--periwinkle);
-  --loss: var(--loss-on-dark);
-  --sheet: var(--paper);
-  --sheet-tint: var(--paper-tint);
-  --sheet-deep: var(--paper-deep);
+
+  --ground: #0a0b0d;
+  --surface: #14161b;
+  --surface-raised: #1c1f26;
+  --ink: #f3f2ee;
+  --text: #c9c8c3;
+  --subtle: #8f8e89;
+  --ember: #ff7a2f;
+  --accent: var(--ember);
+  --loss: #ff9d8e;
+
+  /* A control that acts is a light field with dark text. */
+  --action: var(--ink);
+  --action-hover: #fff;
+  --on-action: #0b0c0e;
+
+  /* The results table sits on its own surface. */
+  --sheet: var(--surface);
+  --sheet-tint: #191b21;
+  --sheet-deep: var(--surface-raised);
 
   --sans: "Schibsted Grotesk", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --radius: 12px;
-  --radius-control: 6px;
+
+  --radius: 14px;
+  --radius-control: 10px;
   --gutter: clamp(16px, 4vw, 48px);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --ground: var(--paper);
-  --surface: #fff;
-  --surface-raised: var(--paper-tint);
-  --fill: #c5cfff;
-  --fill-strong: #aab8ff;
-  --ink: var(--ink-on-paper);
-  --text: var(--text-on-paper);
-  --subtle: var(--subtle-on-paper);
-  --accent: var(--ultramarine);
-  --loss: var(--loss-on-paper);
-  --sheet: #fff;
-  --sheet-tint: #eef1f7;
-  --sheet-deep: var(--paper-tint);
 }

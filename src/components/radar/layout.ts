@@ -75,7 +75,7 @@ export function layoutDisc(
   const shareOf = (amount: number) => Math.log1p(Math.max(0, amount)) / Math.log1p(largestValue);
   const distanceFor = (amount: number) => radius * (INNER_RING + VALUE_BAND * shareOf(amount));
   // Sizes follow the disc, so a small disc on a phone is not crowded.
-  const scale = Math.max(0.6, Math.min(1, radius / 330));
+  const scale = Math.max(0.95, Math.min(1.15, radius / 170));
 
   const singleTopic = Boolean(topic) || new Set(plotted.map((p) => p.topics[0])).size <= 1;
   const sectorAngle = singleTopic ? TAU : TAU / TOPICS.length;
@@ -85,7 +85,7 @@ export function layoutDisc(
   const dots: Dot[] = [];
   for (const project of plotted) {
     const distance = distanceFor(value(project));
-    const size = (3.4 + 6.6 * Math.sqrt(project.stars / mostStars)) * scale;
+    const size = (3.4 + 7.2 * Math.sqrt(project.stars / mostStars)) * scale;
     const sector = sectorOf(project);
     const sectorStart = sector * sectorAngle + TOP;
 

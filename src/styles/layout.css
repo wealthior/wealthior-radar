@@ -27,7 +27,7 @@
   font-weight: 400;
 }
 .brandMark {
-  color: var(--accent);
+  color: var(--ink);
 }
 .topNav {
   display: flex;
@@ -57,7 +57,7 @@
   bottom: 0;
   left: 12px;
   height: 4px;
-  background: var(--ultramarine);
+  background: var(--action);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.25s var(--ease);
@@ -69,9 +69,12 @@
 .tabBar em {
   padding: 1px 7px;
   border-radius: 4px;
-  background: var(--ultramarine);
-  color: var(--paper);
-  font: 500 12.5px / 1.5 var(--mono);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.5;
 }
 .topTools {
   display: flex;
@@ -122,31 +125,7 @@ main {
   gap: 12px 20px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
-}
-.topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.topics button {
-  min-height: 38px;
-  padding: 7px 14px;
-  border-radius: var(--radius-control);
-  color: var(--subtle);
-  font-weight: 600;
-  font-size: 15px;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-.topics button:hover {
-  background: var(--surface);
-  color: var(--ink);
-}
-.topics button[aria-pressed="true"] {
-  background: var(--ultramarine);
-  color: var(--paper);
+  margin-block: 28px 18px;
 }
 .refine {
   display: flex;
@@ -163,8 +142,8 @@ main {
   min-height: 38px;
   padding: 0 10px 0 14px;
   border-radius: var(--radius-control);
-  background: var(--ultramarine);
-  color: var(--paper);
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 600;
   font-size: 15px;
 }
@@ -190,10 +169,6 @@ main {
 select option {
   background: var(--surface);
   color: var(--ink);
-}
-
-.topicSelect {
-  display: none;
 }
 
 @keyframes grow {
@@ -290,7 +265,7 @@ select option {
   padding-right: 16px;
 }
 .sheet td.pos {
-  color: var(--ultramarine);
+  color: var(--ember);
 }
 .sheet td.pending {
   color: var(--subtle);
@@ -409,7 +384,7 @@ select option {
     right: 18%;
     left: 18%;
     height: 4px;
-    background: var(--ultramarine);
+    background: var(--action);
   }
   .tabBar em {
     position: absolute;
@@ -432,14 +407,6 @@ select option {
 }
 
 @media (max-width: 760px) {
-  /* Seven topic buttons do not fit one row; a menu replaces them. */
-  .topics {
-    display: none;
-  }
-  .topicSelect {
-    display: flex;
-    padding-left: 4px;
-  }
   .refine,
   .refine .select {
     flex: 1;

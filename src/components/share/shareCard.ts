@@ -16,18 +16,18 @@ const SIZE: Record<CardFormat, { width: number; height: number }> = {
 };
 
 const MARGIN = 82;
-// The card is always the night surface of the brand, whatever theme the page is in.
-const NIGHT = '#04050a';
-const STAGE = '#0a0f24';
-const STAGE_RAISED = '#141c40';
-const ULTRAMARINE = '#2340e8';
-const PERIWINKLE = '#8c9bff';
-const PAPER = '#f4f6fa';
-const INK = '#eef1f8';
-const SUBTLE = '#a1a9bb';
+// The card uses the surfaces of the page.
+const NIGHT = '#0a0b0d';
+const STAGE = '#14161b';
+const STAGE_RAISED = '#1c1f26';
+const EMBER = '#ff7a2f';
+const PAPER = '#f3f2ee';
+const INK = '#f3f2ee';
+const SUBTLE = '#8f8e89';
 const LOSS = '#ff9d8e';
 const SANS = '"Schibsted Grotesk", system-ui, sans-serif';
-const MONO = '"JetBrains Mono", ui-monospace, monospace';
+/** Figures are set in the same typeface as the text. */
+const FIGURES = SANS;
 const MIN_FONT_SIZE = 19;
 /** The band at the foot: its height, and how far its top edge rises to the right. */
 const BAND = 112;
@@ -72,7 +72,7 @@ export function drawShareCard(
     let fontSize = size;
     do {
       context.font = options.figures
-        ? `500 ${fontSize}px ${MONO}`
+        ? `500 ${fontSize}px ${FIGURES}`
         : `${weight} ${fontSize}px ${SANS}`;
       fontSize--;
     } while (context.measureText(value).width > maxWidth && fontSize > MIN_FONT_SIZE);
@@ -123,9 +123,9 @@ export function drawShareCard(
       : { x: width - 150, y: 330, ring: 130, facing: 1 };
   const reach = scope.ring * 4;
   [4, 3, 2, 1].forEach((ring) => {
-    disc(scope.x, scope.y, ring * scope.ring, ring % 2 === 0 ? STAGE : '#070a18');
+    disc(scope.x, scope.y, ring * scope.ring, ring % 2 === 0 ? STAGE : '#0c0d10');
   });
-  context.fillStyle = `${ULTRAMARINE}3d`;
+  context.fillStyle = `${EMBER}3d`;
   context.beginPath();
   context.moveTo(scope.x, scope.y);
   context.arc(
@@ -153,7 +153,7 @@ export function drawShareCard(
       scope.x + Math.cos(angle) * distance * reach,
       scope.y + Math.sin(angle) * distance * reach,
       (radius * scope.ring) / 130,
-      PERIWINKLE,
+      EMBER,
     );
   }
 
@@ -203,7 +203,7 @@ export function drawShareCard(
     const largest = Math.max(1, Math.abs(amount(project)), Math.abs(amount(other)));
     const fullWidth = width - MARGIN * 2;
     [project, other].forEach((item, index) => {
-      const color = index === 0 ? PERIWINKLE : PAPER;
+      const color = index === 0 ? EMBER : PAPER;
       const top = portrait ? 580 + index * 350 : 418 + index * 178;
       const barTop = top + (portrait ? 150 : 40);
       text(item.name, MARGIN, top, portrait ? 54 : 44, {
@@ -233,7 +233,7 @@ export function drawShareCard(
   } else {
     const figureY = portrait ? 760 : 545;
     text(valueText(project), MARGIN, figureY, portrait ? 230 : 196, {
-      color: PERIWINKLE,
+      color: EMBER,
       figures: true,
       maxWidth: width - MARGIN * 2 - (portrait ? 0 : 300),
     });
@@ -258,7 +258,7 @@ export function drawShareCard(
   }
 
   // Foot: the ultramarine band with its slanted edge, as on the page.
-  context.fillStyle = ULTRAMARINE;
+  context.fillStyle = STAGE;
   context.beginPath();
   context.moveTo(0, height - BAND + SLANT);
   context.lineTo(width, height - BAND);

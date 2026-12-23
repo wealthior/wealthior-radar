@@ -1,6 +1,5 @@
 import type { ViewId } from '../domain/ranking';
 import { useI18n } from '../i18n';
-import type { Theme } from '../state/usePreferences';
 import { BrandMark, Icon, type IconName } from './ui/icons';
 
 const NAVIGATION: readonly { view: ViewId; icon: IconName }[] = [
@@ -14,11 +13,9 @@ const NAVIGATION: readonly { view: ViewId; icon: IconName }[] = [
 interface HeaderProps {
   view: ViewId;
   savedCount: number;
-  theme: Theme;
   onNavigate: (view: ViewId) => void;
   onSearch: () => void;
   onToggleLocale: () => void;
-  onToggleTheme: () => void;
 }
 
 /**
@@ -74,15 +71,6 @@ export function Header(props: HeaderProps) {
               onClick={props.onToggleLocale}
             >
               {locale === 'de' ? 'EN' : 'DE'}
-            </button>
-            <button
-              type="button"
-              className="iconButton"
-              aria-label={m.nav.switchTheme}
-              title={m.nav.switchTheme}
-              onClick={props.onToggleTheme}
-            >
-              <Icon name={props.theme === 'light' ? 'moon' : 'sun'} />
             </button>
           </div>
         </div>

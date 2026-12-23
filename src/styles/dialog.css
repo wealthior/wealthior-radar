@@ -131,7 +131,7 @@ dialog.palette {
   background: var(--surface-raised);
 }
 .numbers b {
-  font: 500 23px / 1.2 var(--mono);
+  font: 700 23px / 1.2 var(--sans);
 }
 .numbers b.pos {
   color: var(--accent);
@@ -186,7 +186,7 @@ dialog.palette {
   transition: background-color 0.15s;
 }
 .networkRow:hover {
-  background: var(--ultramarine);
+  background: var(--action);
   color: #fff;
 }
 .networkRow:hover b {
@@ -218,7 +218,7 @@ dialog.palette {
   justify-items: center;
 }
 .week b {
-  font: 500 13.5px var(--mono);
+  font: 600 13.5px var(--sans);
 }
 .week i {
   width: 100%;
@@ -265,7 +265,7 @@ dialog.palette {
   align-items: baseline;
 }
 .metrics b {
-  font: 500 18px var(--mono);
+  font: 700 18px var(--sans);
 }
 .metrics b:last-of-type {
   text-align: right;
@@ -339,7 +339,7 @@ dialog.palette {
 .xlist input {
   width: 17px;
   height: 17px;
-  accent-color: var(--ultramarine);
+  accent-color: var(--ember);
 }
 .terminal {
   display: flex;
@@ -349,10 +349,10 @@ dialog.palette {
   justify-content: space-between;
   padding: 12px 12px 12px 16px;
   border-radius: 8px;
-  background: var(--night);
+  background: #000;
 }
 .terminal code {
-  color: var(--ink-on-dark);
+  color: var(--ink);
   font: 500 14px / 1.5 var(--mono);
   overflow-wrap: anywhere;
 }
@@ -389,7 +389,7 @@ dialog.palette {
   overflow-wrap: anywhere;
 }
 .found small {
-  font-family: var(--mono);
+  font-weight: 600;
 }
 
 @media (max-width: 760px) {

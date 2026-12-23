@@ -11,6 +11,8 @@ Radar reads the public star and fork counters of a sample of young repositories 
 ## What you can do with it
 
 - See what moved in the last 24 hours, 7 days or 30 days, across six topics: AI agents, LLMs, developer tools, React, self-hosted and automation.
+- Read the ranking as a radar, or switch to a mountain range where every summit is a project and its height the gain.
+- Pick any project to see what it is, open it on GitHub, and step through the ranking from there.
 - Find small projects with high relative growth under **Hidden gems**.
 - See what entered the sample in the last 72 hours under **New**.
 - See which tracked projects were linked on Hacker News this week.
@@ -19,11 +21,15 @@ Radar reads the public star and fork counters of a sample of young repositories 
 - Search GitHub beyond the sample for young repositories on any topic.
 - Link to any view. The address bar always points to what is on screen.
 
-Available in English and German, with a light and a dark theme. There is no account, no analytics and no server of ours involved: the site is static files, and your watchlist stays in your browser.
+Available in English and German. There is no account, no analytics and no server of ours involved: the site is static files, and your watchlist stays in your browser.
 
-| A project, opened from the radar                                                                          | The complete list, light theme                                                            |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| ![Side panel with the counters, star history and community links of one project](docs/images/project.png) | ![The results table with stars, net stars, growth and forks](docs/images/table-light.png) |
+| The same ranking as a mountain range                                                    | A project, opened from the radar                                                                          |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![Five summits with the names and gains of the leading projects](docs/images/peaks.jpg) | ![Side panel with the counters, star history and community links of one project](docs/images/project.png) |
+
+| One topic, fanned out over the whole dial                                  | The complete list                                                                   |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| ![The radar showing only the projects of one topic](docs/images/topic.png) | ![The results table with stars, net stars, growth and forks](docs/images/table.png) |
 
 | The image to post                                                               | On a phone                                                                                                       |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

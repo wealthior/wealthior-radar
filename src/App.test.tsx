@@ -23,18 +23,15 @@ const feed = decodeFeed(
 
 const headline = () => screen.getByRole('heading', { level: 1 }).textContent;
 
-/** The leader named in the headline, followed by the ranking below it. */
-const leaders = () => [
-  headline()?.split(' ')[0],
-  ...within(
+/** The names in the ranking, from first place down. */
+const leaders = () =>
+  within(
     screen
       .getByRole('heading', { name: /top movers|aufsteiger/i, hidden: true })
       .closest('section') as HTMLElement,
   )
     .queryAllByRole('button', { hidden: true })
-    .map((button) => button.querySelector('strong')?.textContent)
-    .filter(Boolean),
-];
+    .map((button) => button.querySelector('strong')?.textContent);
 
 describe('App', () => {
   it('ranks tracked projects by net stars and counts what cannot be compared yet', () => {
@@ -94,14 +91,40 @@ describe('App', () => {
     expect(headline()).toBe('rocket führt mit +500 Stars in 24 Stunden.');
   });
 
-  it('narrows the page to a topic picked on the rim of the radar', async () => {
+  it('returns to all topics from the topic filter', async () => {
     const user = userEvent.setup();
     render(<App feed={feed} />);
-    await user.click(screen.getByRole('button', { name: 'Show React only' }));
+    await user.click(screen.getByRole('button', { name: 'React' }));
     expect(leaders()).toEqual(['snail']);
-    expect(location.hash).toBe('#topic=react');
-    await user.click(screen.getByRole('button', { name: /Show all topics/ }));
+    await user.click(screen.getByRole('button', { name: 'All topics' }));
     expect(leaders()).toEqual(['rocket', 'gem', 'snail']);
+    expect(location.hash).toBe('');
+  });
+
+  it('shows the leader in the inspector until another project is picked', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    const inspector = () => screen.getByRole('heading', { level: 2, name: /^(rocket|gem|snail)$/ });
+    expect(inspector().textContent).toBe('rocket');
+    expect(screen.getByText('Rank 1 of 3')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Next project' }));
+    expect(inspector().textContent).toBe('gem');
+    expect(screen.getByRole('link', { name: /Open on GitHub/ })).toHaveProperty(
+      'href',
+      'https://github.com/tiny/gem',
+    );
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(inspector().textContent).toBe('snail');
+  });
+
+  it('switches the stage to the mountain range and remembers it', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App feed={feed} />);
+    await user.click(screen.getByRole('button', { name: 'Peaks' }));
+    expect(screen.getByText(/Every summit is a project/)).toBeTruthy();
+    unmount();
+    render(<App feed={feed} />);
+    expect(screen.getByRole('button', { name: 'Peaks' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('lists recent arrivals under New', async () => {

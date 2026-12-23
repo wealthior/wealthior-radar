@@ -9,7 +9,6 @@ export const en = {
     search: 'Search',
     searchProjects: 'Search projects',
     switchLanguage: 'Auf Deutsch wechseln',
-    switchTheme: 'Switch theme',
   },
   views: {
     discover: {
@@ -89,17 +88,26 @@ export const en = {
     browseAll: 'Browse all projects',
   },
   radar: {
-    title: 'Signal radar',
-    howToRead: 'How to read the radar',
-    expand: 'Expand',
-    collapse: 'Collapse',
-    chartLabel: 'Radar by topic and selected metric',
-    centre: 'No change',
-    showTopic: (topic: string) => `Show ${topic} only`,
-    allTopics: 'Show all topics',
+    chartLabel: 'The ranking as a radar by topic, or as a mountain range',
   },
-  leaders: {
-    compareTopTwo: 'Compare top two',
+  scene: {
+    label: 'View',
+    radar: 'Radar',
+    peaks: 'Peaks',
+  },
+  stage: {
+    topics: 'Topics',
+    readRadar: (metric: string) => `Further out: more ${metric}. Size: total stars.`,
+    pickRadar: 'Pick a dot for details, a topic to zoom in.',
+    readPeaks: (metric: string) => `Every summit is a project. Height: ${metric}.`,
+    pickPeaks: 'Pick a summit for details.',
+  },
+  inspector: {
+    open: 'Open on GitHub',
+    details: 'Details',
+    previous: 'Previous project',
+    next: 'Next project',
+    rank: (place: number, total: number) => `Rank ${place} of ${total}`,
   },
   lead: {
     leads: 'leads with',
@@ -115,7 +123,8 @@ export const en = {
       days: (count: number) => `in ${count} days`,
       all: 'since tracking began',
     },
-    share: 'Share this reading',
+    share: 'Share',
+    windowLabel: 'Period',
   },
   table: {
     title: 'All results',

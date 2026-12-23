@@ -1,5 +1,4 @@
 import type { Filters } from '../domain/ranking';
-import { TOPICS } from '../domain/topics';
 import { useI18n } from '../i18n';
 import { Icon } from './ui/icons';
 
@@ -16,24 +15,6 @@ export function FilterBar({ filters, languages, xWeek, onChange }: FilterBarProp
   const { m } = useI18n();
   return (
     <div className="filters">
-      <div className="topics">
-        <button type="button" aria-pressed={!filters.topic} onClick={() => onChange({ topic: '' })}>
-          {m.filters.allTopics}
-        </button>
-        {TOPICS.map((topic) => {
-          const selected = filters.topic === topic.id;
-          return (
-            <button
-              type="button"
-              key={topic.id}
-              aria-pressed={selected}
-              onClick={() => onChange({ topic: selected ? '' : topic.id })}
-            >
-              {topic.label}
-            </button>
-          );
-        })}
-      </div>
       <div className="refine">
         {filters.query && (
           <button
@@ -47,20 +28,6 @@ export function FilterBar({ filters, languages, xWeek, onChange }: FilterBarProp
           </button>
         )}
         {xWeek && <span className="mono">{m.filters.xWeek(xWeek)}</span>}
-        <label className="select topicSelect">
-          <select
-            aria-label={m.filters.allTopics}
-            value={filters.topic}
-            onChange={(event) => onChange({ topic: event.target.value as Filters['topic'] })}
-          >
-            <option value="">{m.filters.allTopics}</option>
-            {TOPICS.map((topic) => (
-              <option key={topic.id} value={topic.id}>
-                {topic.label}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="select">
           <Icon name="filter" />
           <select

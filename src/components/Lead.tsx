@@ -1,22 +1,16 @@
-import { HOUR, type MeasuredProject, TIME_WINDOWS, type TimeWindow } from '../domain/metrics';
-import { ownerOf, repositoryOf } from '../domain/project';
+import { type MeasuredProject, TIME_WINDOWS, type TimeWindow } from '../domain/metrics';
+import { repositoryOf } from '../domain/project';
 import type { Metric } from '../domain/ranking';
 import { useI18n } from '../i18n';
-import { Avatar } from './ui/Avatar';
+import type { Scene } from './radar/Stage';
 import { CountUp } from './ui/CountUp';
 import { Icon } from './ui/icons';
-import { StarCount } from './ui/StarCount';
-
-/** After this long without a new observation the label says "Snapshot" instead of "Updated". */
-const STALE_AFTER = 36 * HOUR;
 
 interface LeadProps {
   /** Name of the view. */
   title: string;
   /** What the view shows and how it ranks. Shown when there is no leader to report. */
   hint: string;
-  /** Time of the data on screen, in Unix seconds. */
-  observedAt: number;
   summary: string;
   /** The project at the top of the ranking, which the headline is about. */
   leader?: MeasuredProject;
@@ -29,23 +23,21 @@ interface LeadProps {
     isAvailable: (window: TimeWindow) => boolean;
     onSelect: (window: TimeWindow) => void;
   };
-  onOpenLeader: () => void;
-  onShare: () => void;
-  onOpenMethodology: () => void;
+  /** The switch between radar and mountain range, where there is a ranking to show. */
+  scene?: { selected: Scene; onSelect: (scene: Scene) => void };
+  onShare?: () => void;
 }
 
 /** The news of the view in one sentence: who leads, and by how much. */
 export function Lead(props: LeadProps) {
   const { m, format } = useI18n();
-  const { leader, metric } = props;
-  const stale = props.observedAt < Date.now() / 1000 - STALE_AFTER;
+  const { leader, metric, scene } = props;
   const windowLabel = (window: TimeWindow) =>
     window === 'all'
       ? m.intro.window.all
       : window === 1
         ? m.intro.window.day
         : m.intro.window.days(window);
-
   const value = leader?.[metric] ?? null;
   // A change needs its period to mean something; a total does not.
   const period =
@@ -65,9 +57,12 @@ export function Lead(props: LeadProps) {
 
   return (
     <section className="lead">
-      <p className="kicker">{props.title}</p>
-      {leader && value !== null ? (
-        <>
+      <div className="leadText">
+        <p className="kicker">
+          <span>{props.title}</span>
+          <span>{props.summary}</span>
+        </p>
+        {leader && value !== null ? (
           <h1>
             {repositoryOf(leader)} {m.lead.leads}{' '}
             {/* The final figure reserves the width, so the line does not reflow while it counts. */}
@@ -79,26 +74,41 @@ export function Lead(props: LeadProps) {
             {m.lead.unit[metric](value)}
             {period && ` ${period}`}.
           </h1>
-          <button type="button" className="leadProject" onClick={props.onOpenLeader}>
-            <Avatar project={leader} large />
-            <span>
-              <strong>
-                {ownerOf(leader)}
-                {leader.language && ` · ${leader.language}`} · <StarCount value={leader.stars} />
-              </strong>
-              {leader.description && <small dir="auto">{leader.description}</small>}
-            </span>
-          </button>
-        </>
-      ) : (
-        <>
-          <h1>{props.title}</h1>
-          <p>{props.hint}</p>
-        </>
-      )}
-      <div className="leadActions">
+        ) : (
+          <>
+            <h1>{props.title}</h1>
+            <p>{props.hint}</p>
+          </>
+        )}
+      </div>
+      <div className="leadControls">
+        <div>
+          {scene && (
+            // biome-ignore lint/a11y/useSemanticElements: a pair of toggle buttons, not a form group
+            <div className="segment scene" role="group" aria-label={m.scene.label}>
+              {(['radar', 'peaks'] as const).map((id) => (
+                <button
+                  type="button"
+                  key={id}
+                  aria-pressed={scene.selected === id}
+                  onClick={() => scene.onSelect(id)}
+                >
+                  <Icon name={id} size={18} />
+                  <span>{m.scene[id]}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {props.onShare && (
+            <button type="button" className="button quiet" onClick={props.onShare}>
+              <Icon name="share" size={18} />
+              {m.lead.share}
+            </button>
+          )}
+        </div>
         {props.window && (
-          <div className="segment">
+          // biome-ignore lint/a11y/useSemanticElements: a set of toggle buttons, not a form group
+          <div className="segment" role="group" aria-label={m.lead.windowLabel}>
             {TIME_WINDOWS.map((window) => {
               const available = props.window?.isAvailable(window);
               return (
@@ -116,18 +126,7 @@ export function Lead(props: LeadProps) {
             })}
           </div>
         )}
-        {leader?.baseline && (
-          <button type="button" className="button" onClick={props.onShare}>
-            <Icon name="share" />
-            {m.lead.share}
-          </button>
-        )}
       </div>
-      <button type="button" className="stamp" onClick={props.onOpenMethodology}>
-        <Icon name="clock" size={16} />
-        {stale ? m.intro.snapshot : m.intro.updated} {format.dateTime(props.observedAt)}
-        <span>{props.summary}</span>
-      </button>
     </section>
   );
 }
