@@ -2,6 +2,38 @@
 
 Notable changes to the site, the feed and the collector.
 
+## 4.1.0 · December 2026
+
+### Added
+
+- **The news first.** Every view opens with one sentence about its leader, such as "freefall leads with +1,669 stars in 24 hours".
+- **Two views of the ranking.** The radar, and a mountain range where every summit is a project and its height the value. The leaders travel from their place on the dial to their summit when the view changes. The choice is remembered.
+- **An inspector.** One place under the stage shows the chosen project: what it is, its value, a link to GitHub, save, and steps to the project before and after it in the ranking. The arrow keys step too.
+- **A topic fans out.** Choosing a topic spreads its projects over the whole dial, so dense sectors become readable. Topics are a list beside the dial, or tabs where the screen is narrow.
+- **New**, a view of the projects that entered the sample in the last 72 hours, ranked by the stars gained since.
+- A project opens in a panel beside the page instead of covering it. Compare, share and the X import lead back to the project they were opened from.
+- On phones and tablets the views sit in a bar at the foot of the screen, the dial uses the full width, and the leaders carry their place as a number that matches the list below.
+- A first visit follows the browser's language.
+- Link to the feed in the footer.
+
+### Changed
+
+- New look: one dark surface system, solid fields instead of outlines, topic colours as full fields, ember for figures, Schibsted Grotesk throughout, the Wealthior Labs mark, and an icon set of its own. The app has no runtime dependency besides React any more.
+- The dial is a field of points that the beam lights up as it passes. Dots keep their identity and move to their new place when the topic or period changes.
+- The share image follows the same look.
+- The table keeps stars and net stars on a phone and drops the community columns on a tablet, instead of scrolling sideways.
+- The radar gives values below ten a scale of their own.
+- The X import moved to the head of the table, next to the column it fills.
+
+### Removed
+
+- The light theme. One theme, done properly, instead of two.
+
+### Fixed
+
+- The search field takes the cursor when the search opens with the keyboard shortcut.
+- The shortcut is labelled for the keyboard in use.
+
 ## 4.0.0 · December 2026
 
 ### Changed

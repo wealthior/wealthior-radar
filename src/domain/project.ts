@@ -29,6 +29,8 @@ export interface Project {
   license: string;
   description: string;
   release: Release | null;
+  /** When the project entered the sample, or for a saved project when it was saved. */
+  firstSeenAt: number;
   /** Chronological and never empty. */
   history: Observation[];
   stories: HackerNewsStory[];

@@ -2,12 +2,13 @@ export const en = {
   nav: {
     discover: 'Discover',
     gems: 'Hidden gems',
+    gemsShort: 'Gems',
+    new: 'New',
     community: 'Community',
     watchlist: 'Watchlist',
     search: 'Search',
     searchProjects: 'Search projects',
     switchLanguage: 'Auf Deutsch wechseln',
-    switchTheme: 'Switch theme',
   },
   views: {
     discover: {
@@ -19,6 +20,11 @@ export const en = {
       title: 'Hidden gems',
       hint: 'Growing projects with 20 to 999 stars, ranked by percentage gain.',
       leaders: 'Top movers',
+    },
+    new: {
+      title: 'New on the radar',
+      hint: 'Projects that entered the sample in the last 72 hours, ranked by stars gained since then.',
+      leaders: 'Fastest starts',
     },
     community: {
       title: 'Hacker News',
@@ -64,7 +70,6 @@ export const en = {
     connectX: 'Connect X',
     xSignals: 'X signals',
     manageX: 'Manage',
-    exploreGitHub: 'Explore GitHub',
     firstMeasurements: (date: string) =>
       `First measurements from ${date}. More time windows unlock as new readings arrive.`,
   },
@@ -83,20 +88,43 @@ export const en = {
     browseAll: 'Browse all projects',
   },
   radar: {
-    title: 'Signal radar',
-    howToRead: 'How to read the radar',
-    expand: 'Expand',
-    collapse: 'Collapse',
-    chartLabel: 'Radar by topic and selected metric',
+    chartLabel: 'The ranking as a radar by topic, or as a mountain range',
   },
-  leaders: {
-    compareTopTwo: 'Compare top two',
-    viewDetails: 'View details',
+  scene: {
+    label: 'View',
+    radar: 'Radar',
+    peaks: 'Peaks',
   },
-  insight: {
-    summary: (stars: string, forks: string, hours: number) =>
-      ` · ${stars} net stars and ${forks} net forks in ${hours} hours.`,
+  stage: {
+    topics: 'Topics',
+    readRadar: (metric: string) => `Further out: more ${metric}. Size: total stars.`,
+    pickRadar: 'Pick a dot for details, a topic to zoom in.',
+    readPeaks: (metric: string) => `Every summit is a project. Height: ${metric}.`,
+    pickPeaks: 'Pick a summit for details.',
+  },
+  inspector: {
+    open: 'Open on GitHub',
+    details: 'Details',
+    previous: 'Previous project',
+    next: 'Next project',
+    rank: (place: number, total: number) => `Rank ${place} of ${total}`,
+  },
+  lead: {
+    leads: 'leads with',
+    unit: {
+      stars: (value: number): string => (value === 1 ? 'star' : 'stars'),
+      starDelta: (value: number): string => (Math.abs(value) === 1 ? 'star' : 'stars'),
+      growthPercent: (_value: number): string => 'growth',
+      hnPoints: (value: number) => `${value === 1 ? 'point' : 'points'} on Hacker News`,
+      xPosts: (value: number) => `${value === 1 ? 'post' : 'posts'} on X in seven days`,
+    },
+    period: {
+      day: 'in 24 hours',
+      days: (count: number) => `in ${count} days`,
+      all: 'since tracking began',
+    },
     share: 'Share',
+    windowLabel: 'Period',
   },
   table: {
     title: 'All results',
@@ -215,7 +243,7 @@ export const en = {
     title: 'Sources & methodology',
     radarTitle: 'How to read the radar',
     radarText:
-      'Each dot is a repository. Colour and sector indicate a topic. Larger dots have more total stars. Positive scores sit farther out on a logarithmic scale. Zero and negative scores stay in the inner ring. The table shows exact values.',
+      'Each column is a repository. The sector indicates its topic, and thicker columns have more total stars. The taller a column, the larger its score. Positive scores also sit farther out, on a logarithmic scale; zero and negative scores stay in the inner ring. Drag the disc to turn it. The table shows exact values.',
     changeTitle: 'Measured change',
     changeText:
       'Net stars = latest count minus an earlier count. Growth divides that difference by the earlier count. Time windows require an observation within four hours of the target. Since start begins at each project’s oldest retained reading, up to 35 days back. No baseline means pending, never zero.',
@@ -234,6 +262,7 @@ export const en = {
   },
   footer: {
     sources: 'Sources & privacy',
+    data: 'Open data (JSON)',
   },
   boot: {
     loading: 'Loading Wealthior Radar…',
@@ -241,6 +270,8 @@ export const en = {
     reload: 'Reload',
   },
   close: 'Close',
+  back: 'Back',
+  until: 'to',
 };
 
 export type Messages = typeof en;

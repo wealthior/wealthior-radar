@@ -84,6 +84,7 @@ src/
   services/     Browser storage and the GitHub REST API.
   i18n/         Message catalogues and number and date formatting.
   components/   Markup. Dialog contents under dialogs/, the chart under radar/.
+  styles/       Plain CSS: tokens, base, layout, radar, dialog.
   App.tsx       Wires state to components.
   main.tsx      Loads the feed and mounts the app.
 ```
@@ -110,15 +111,32 @@ flowchart LR
 - **The screen state is one reducer.** `state/radarState.ts` holds the view, filters, time window, sort order, page and open dialog. `toFragment` and `fromFragment` map it to the URL fragment and back, so every view can be linked to. Unknown or hostile fragment values fall back to defaults.
 - **Persistence is isolated.** The watchlist lives in IndexedDB, with localStorage as a fallback, behind `useWatchlist`. If neither works, the app keeps the list for the session and says so.
 
-### The radar chart
+### The stage
 
-`components/radar/layout.ts` computes the positions; `RadarChart.tsx` only draws them. Distance from the centre is the metric on a logarithmic scale, the sector is the topic, the dot size is the total star count. The angle inside a sector has no meaning. It is derived from the repository ID, so a project appears in the same place on every visit, and adjusted until dots stop overlapping.
+The ranking is shown on one canvas, either as a radar or as a mountain range. Names and controls are real elements laid over it, so they can be read, focused and clicked.
 
-The chart is drawn as plain SVG. One chart with an unusual layout did not justify a charting library.
+- `components/radar/layout.ts` decides where a project stands on the dial. Distance from the centre is the metric on a logarithmic scale, the sector is the topic, the size is the total star count. The angle inside a sector has no meaning. It is derived from the repository ID, so a project appears in the same place on every visit, and adjusted until projects stop overlapping. With one topic selected, its projects use the whole dial.
+- `components/radar/terrain.ts` builds the mountain range: a height field seen in perspective, drawn as rows of points from the horizon towards the viewer and lit from one side. The five leaders stand on one ridge at the same depth, so their heights on screen stay proportional to their values. The projects after them are foothills.
+- `components/radar/geometry.ts` holds what is neither layout nor drawing: the points of the dial, the column of leader cards ordered so that no two lines cross, labels that make room for each other, and what lies under the pointer.
+- `components/radar/paint.ts` draws a frame from a model. `components/radar/Stage.tsx` owns that model, moves it towards the current layout a little each frame and renders the elements on top.
+
+Dots keep their identity between layouts. When the topic, the period or the view changes, each dot travels to its new place instead of jumping, and when the view changes to the mountains the leaders travel to their summits.
+
+The dial is a field of fine points. The beam is one line that lights the points it passes; they cool down behind it, and a dot brightens as the beam crosses it. That is the whole effect: there is no glow, and nothing pulses.
+
+The mountain range is drawn once per size and ranking into an off-screen canvas. Each frame only places that image and adds the light behind it, the mist and the summit lights. With a few thousand points in the dial and one image for the mountains, a frame costs a fraction of a millisecond of script time.
+
+People who ask for reduced motion get still frames: no beam, no travel, and changes apply at once.
+
+### Look
+
+One thing on the page is round: the radar. Everything else is a calm rectangle. Surfaces are solid fields told apart by their fill, never by outlines or shadows. Colour means a topic, and the one accent, ember, means a figure. A chosen topic, a chosen card and the inspector fill with the topic's colour and carry dark text.
+
+`styles/tokens.css` names the colours by role. Icons are a small set of paths in `components/ui/icons.tsx`, drawn on one grid with one stroke weight. Text and figures are set in Schibsted Grotesk, figures with tabular numerals so columns line up; JetBrains Mono is kept for the numerals on the dial and for code. Both are served from the site. Glyphs the font files do not carry, such as arrows and stars, are drawn as icons so they look the same on every system.
 
 ### Accessibility
 
-The results table is the accessible form of the data: every project is a row with a real button, and sortable headers announce their direction. On the chart, the labelled leaders can be focused and opened with the keyboard; the remaining dots are pointer targets only. Dialogs use the native `<dialog>` element, which brings the focus trap and Escape handling. The sweep animation stops under `prefers-reduced-motion`.
+The results table is the accessible form of the data: every project is a row with a real button, and sortable headers announce their direction. On the radar, the flagged leaders and the topic names are buttons and work with the keyboard; the remaining columns are pointer targets only. Dialogs use the native `<dialog>` element, which brings the focus trap and Escape handling. Under `prefers-reduced-motion` the radar stands still: no sweep, no sway, no rise, and figures do not count up.
 
 ## Security and privacy
 

@@ -1,0 +1,106 @@
+/*
+ * The lead: the news of the view in one sentence, and the three choices that
+ * change what the stage shows.
+ */
+.lead {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 6px;
+}
+.leadText {
+  min-width: 0;
+}
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  color: var(--subtle);
+  font-size: 15.5px;
+}
+.kicker span + span::before {
+  content: "·";
+  margin-inline: 0.45em;
+}
+.lead h1 {
+  font-weight: 700;
+  font-size: clamp(30px, 3.35vw, 50px);
+  line-height: 1.03;
+  letter-spacing: -0.038em;
+  overflow-wrap: anywhere;
+  animation: rise 0.9s var(--ease) both;
+}
+/* The figure is the one place the accent appears in the headline. */
+.lead h1 em {
+  display: inline-grid;
+  color: var(--ember);
+  font-style: normal;
+  white-space: nowrap;
+}
+.lead h1 em::before {
+  content: attr(data-final);
+  visibility: hidden;
+}
+.lead h1 em::before,
+.lead h1 em span {
+  grid-area: 1 / 1;
+}
+.leadText > p:not(.kicker) {
+  max-width: 52ch;
+  margin-top: 12px;
+  font-size: 17px;
+}
+.leadControls {
+  display: grid;
+  flex: none;
+  gap: 10px;
+  justify-items: end;
+  padding-bottom: 6px;
+  animation: rise 0.9s 0.2s var(--ease) both;
+}
+.leadControls > div:first-child {
+  display: flex;
+  gap: 10px;
+}
+.leadControls .button {
+  min-height: 46px;
+  font-size: 15.5px;
+}
+.segment.scene button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+/* The switch between the two views is the only control in the accent. */
+.segment.scene button[aria-pressed="true"] {
+  background: var(--ember);
+}
+
+@media (max-width: 720px) {
+  .lead {
+    display: block;
+  }
+  .kicker {
+    font-size: 13.5px;
+  }
+  .leadControls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 0;
+  }
+  .leadControls .button,
+  .segment.scene span {
+    display: none;
+  }
+  .segment.scene button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 400px) {
+  .leadControls .segment button {
+    padding-inline: 9px;
+    font-size: 14.5px;
+  }
+}

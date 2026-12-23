@@ -1,11 +1,11 @@
 /** The topics the collector searches. The order is the order of the radar sectors. */
 export const TOPICS = [
-  { id: 'ai-agents', label: 'AI Agents', color: '#53e9bd' },
-  { id: 'llm', label: 'LLMs', color: '#ae99ff' },
-  { id: 'developer-tools', label: 'Dev Tools', color: '#ffb365' },
-  { id: 'react', label: 'React', color: '#64bafa' },
-  { id: 'self-hosted', label: 'Self-hosted', color: '#f58da8' },
-  { id: 'automation', label: 'Automation', color: '#b5d96f' },
+  { id: 'ai-agents', label: 'AI Agents' },
+  { id: 'llm', label: 'LLMs' },
+  { id: 'developer-tools', label: 'Dev Tools' },
+  { id: 'react', label: 'React' },
+  { id: 'self-hosted', label: 'Self-hosted' },
+  { id: 'automation', label: 'Automation' },
 ] as const;
 
 export type TopicId = (typeof TOPICS)[number]['id'];
@@ -20,8 +20,4 @@ export function topicIndex(id: TopicId | undefined): number {
     0,
     TOPICS.findIndex((topic) => topic.id === id),
   );
-}
-
-export function topicColor(id: TopicId | undefined): string {
-  return TOPICS[topicIndex(id)].color;
 }

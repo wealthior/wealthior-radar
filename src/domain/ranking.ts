@@ -1,4 +1,4 @@
-import type { MeasuredProject } from './metrics';
+import { DAY, type MeasuredProject } from './metrics';
 import type { TopicId } from './topics';
 
 export type Metric = 'stars' | 'starDelta' | 'growthPercent' | 'hnPoints' | 'xPosts';
@@ -13,12 +13,13 @@ export const SORT_KEYS: readonly SortKey[] = [
   'xPosts',
 ];
 
-export type ViewId = 'discover' | 'gems' | 'community' | 'watchlist' | 'search' | 'x';
+export type ViewId = 'discover' | 'gems' | 'new' | 'community' | 'watchlist' | 'search' | 'x';
 
 /** What each view ranks by. */
 export const VIEW_METRIC: Record<ViewId, Metric> = {
   discover: 'starDelta',
   gems: 'growthPercent',
+  new: 'starDelta',
   community: 'hnPoints',
   watchlist: 'starDelta',
   search: 'stars',
@@ -27,6 +28,8 @@ export const VIEW_METRIC: Record<ViewId, Metric> = {
 
 export const GEM_MIN_STARS = 20;
 export const GEM_MAX_STARS = 999;
+/** How long a project counts as a new arrival. */
+export const NEW_FOR = 3 * DAY;
 
 export function belongsToView(project: MeasuredProject, view: ViewId): boolean {
   switch (view) {
@@ -37,6 +40,8 @@ export function belongsToView(project: MeasuredProject, view: ViewId): boolean {
         project.growthPercent !== null &&
         project.growthPercent > 0
       );
+    case 'new':
+      return project.observedAt - project.firstSeenAt < NEW_FOR;
     case 'community':
       return project.stories.length > 0;
     case 'x':

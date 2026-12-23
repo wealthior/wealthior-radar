@@ -32,13 +32,11 @@ export function StarHistory({ project }: { project: MeasuredProject }) {
       </div>
       <svg viewBox="0 0 470 116" role="img" aria-label={m.history.title}>
         {[TOP, (TOP + BOTTOM) / 2, BOTTOM].map((gridline) => (
-          <path key={gridline} d={`M${LEFT} ${gridline}H${RIGHT}`} stroke="var(--border)" />
+          <path key={gridline} d={`M${LEFT} ${gridline}H${RIGHT}`} className="historyGrid" />
         ))}
         <path
           d={line.join('')}
-          stroke="var(--mint)"
-          fill="none"
-          strokeWidth="2"
+          className="historyLine"
           // Two points are a comparison, not a trend.
           strokeDasharray={points.length < 3 ? '4 4' : 'none'}
         />
@@ -48,7 +46,7 @@ export function StarHistory({ project }: { project: MeasuredProject }) {
             cx={x(point[0])}
             cy={y(point[1])}
             r={points.length > 18 ? 2 : 4}
-            fill="var(--mint)"
+            className="historyPoint"
           >
             <title>{`${format.dateTime(point[0])} · ${format.number(point[1])}`}</title>
           </circle>

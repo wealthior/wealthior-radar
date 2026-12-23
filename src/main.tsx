@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { decodeFeed } from './domain/feed';
 import { createI18n } from './i18n';
-import { readSetting } from './services/storage';
-import './styles/app.css';
+import { initialLocale } from './state/usePreferences';
+import './styles/index.css';
 
 const FEED_URL = './feed.json';
 
@@ -15,11 +15,11 @@ async function loadFeed() {
 }
 
 function LoadError() {
-  const { m } = createI18n(readSetting('de', false) ? 'de' : 'en');
+  const { m } = createI18n(initialLocale());
   return (
     <div className="empty">
       <h2>{m.boot.failed}</h2>
-      <button type="button" className="primary" onClick={() => location.reload()}>
+      <button type="button" className="button" onClick={() => location.reload()}>
         {m.boot.reload}
       </button>
     </div>

@@ -1,0 +1,405 @@
+dialog {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition:
+    translate 0.3s var(--ease),
+    opacity 0.3s,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+dialog::backdrop {
+  background: #04050ab3;
+  transition:
+    opacity 0.3s,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The panel slides in from the right and leaves the page in view. */
+dialog.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(560px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  overflow-y: auto;
+  box-shadow: -30px 0 80px #0007;
+}
+@starting-style {
+  dialog.panel[open] {
+    translate: 60px 0;
+    opacity: 0;
+  }
+}
+
+/* The search palette drops from the top. */
+dialog.palette {
+  position: fixed;
+  background: var(--surface);
+  color: var(--text);
+  inset: 12vh auto auto 50%;
+  width: min(640px, calc(100vw - 24px));
+  max-height: 76vh;
+  border-radius: var(--radius);
+  overflow-y: auto;
+  box-shadow: 0 30px 90px #000a;
+  translate: -50% 0;
+}
+@starting-style {
+  dialog.palette[open] {
+    translate: -50% -16px;
+    opacity: 0;
+  }
+}
+
+.dialogHead {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 14px 12px 12px 22px;
+  background: var(--surface);
+}
+.panel .dialogHead {
+  background: var(--sheet);
+}
+.dialogHead h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dialogHead .iconButton:first-child {
+  margin-left: -10px;
+}
+.dialogBody {
+  display: grid;
+  gap: 18px;
+  padding: 6px 22px 32px;
+}
+.dialogBody p {
+  font-size: 15.5px;
+}
+.dialogBody hr {
+  width: 100%;
+  height: 4px;
+  margin: 4px 0;
+  border: 0;
+  background: var(--surface-raised);
+}
+
+.between {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.profile {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.profile strong {
+  font-size: 20px;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.numbers span {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+.numbers b {
+  font: 700 23px / 1.2 var(--sans);
+}
+.numbers b.pos {
+  color: var(--accent);
+}
+.numbers b.neg {
+  color: var(--loss);
+}
+
+.history {
+  display: grid;
+  gap: 8px;
+}
+.history svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.historyGrid {
+  stroke: var(--surface-raised);
+  stroke-width: 2;
+}
+.historyLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.historyPoint {
+  fill: var(--accent);
+}
+
+.projectMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--subtle);
+  font-size: 14.5px;
+}
+
+.network {
+  display: grid;
+  gap: 8px;
+}
+.networkRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 14px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  transition: background-color 0.15s;
+}
+.networkRow:hover {
+  background: var(--action);
+  color: #fff;
+}
+.networkRow:hover b {
+  color: #fff;
+}
+.networkRow span {
+  flex: 1;
+}
+.hn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background: #f26522;
+  color: #fff;
+  font: 700 13px var(--sans);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+  margin-top: 8px;
+}
+.week div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.week b {
+  font: 600 13.5px var(--sans);
+}
+.week i {
+  width: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* Compare */
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.duo > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+.duo strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.duo select {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 17px;
+}
+.metrics {
+  display: grid;
+  gap: 16px;
+}
+.metrics > div {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px 14px;
+  align-items: baseline;
+}
+.metrics b {
+  font: 700 18px var(--sans);
+}
+.metrics b:last-of-type {
+  text-align: right;
+}
+.metrics span {
+  color: var(--subtle);
+  font-size: 14.5px;
+}
+.metrics i {
+  display: flex;
+  grid-column: span 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-raised);
+}
+.metrics i:first-of-type {
+  grid-column: 1 / 2;
+  justify-content: flex-end;
+}
+.metrics i:last-of-type {
+  grid-column: 3 / 4;
+}
+.metrics u {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  animation: grow 0.6s var(--ease) both;
+  transform-origin: right;
+}
+.metrics i:last-of-type u {
+  background: var(--ink);
+  transform-origin: left;
+}
+
+/* Share */
+.shareArt {
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* Connect X */
+.dialogBody details {
+  display: grid;
+  gap: 10px;
+}
+.dialogBody summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dialogBody details[open] summary {
+  margin-bottom: 10px;
+}
+.xlist {
+  display: grid;
+  gap: 2px;
+  max-height: 190px;
+  margin-bottom: 10px;
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+.xlist label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.xlist input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ember);
+}
+.terminal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 12px 16px;
+  border-radius: 8px;
+  background: #000;
+}
+.terminal code {
+  color: var(--ink);
+  font: 500 14px / 1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.file input {
+  display: none;
+}
+.paste p {
+  margin-bottom: 10px;
+}
+.paste .field {
+  margin-bottom: 10px;
+}
+
+/* Search */
+.found {
+  display: grid;
+  gap: 2px;
+}
+.found button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background-color 0.12s;
+}
+.found button:hover,
+.found button:focus-visible {
+  background: var(--surface-raised);
+}
+.found b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.found small {
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  dialog.panel {
+    width: 100vw;
+  }
+  .dialogHead {
+    padding-left: 16px;
+  }
+  .dialogBody {
+    padding-inline: 16px;
+  }
+}

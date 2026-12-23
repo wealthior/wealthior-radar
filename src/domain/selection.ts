@@ -36,10 +36,10 @@ export interface Selection {
 }
 
 /**
- * Derive what a view shows from the raw sources. The watchlist and search
- * results are always measured against their first observation: for a saved
- * project that is the moment it was saved, which is the comparison the
- * visitor asked for.
+ * Derive what a view shows from the raw sources. The watchlist, search
+ * results and new arrivals are always measured against their first
+ * observation: for a saved project that is the moment it was saved, and for
+ * an arrival the moment it entered the sample.
  */
 export function select(
   sources: Sources,
@@ -55,7 +55,9 @@ export function select(
       ? sources.saved.map(sinceFirst)
       : view === 'search'
         ? sources.found.map(sinceFirst)
-        : tracked;
+        : view === 'new'
+          ? sources.tracked.map(sinceFirst)
+          : tracked;
 
   const ids = new Set(base.map((project) => project.id));
   const known = base === tracked ? tracked : [...base, ...tracked.filter((p) => !ids.has(p.id))];

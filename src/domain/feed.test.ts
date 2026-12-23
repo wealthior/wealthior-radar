@@ -17,6 +17,14 @@ describe('decodeFeed', () => {
     expect(feed.projects[0]).toMatchObject({ id: 9, topics: ['react'], stories: [story] });
   });
 
+  it('reads when a project entered the sample, and assumes the first observation otherwise', () => {
+    const raw = feedJson([project({ id: 1, stars: [10, 20], firstSeenAt: NOW - 500_000 })]);
+    expect(decodeFeed(raw).projects[0].firstSeenAt).toBe(NOW - 500_000);
+    const { seen: _, ...older } = raw.rows[0];
+    const first = raw.rows[0].history[0][0];
+    expect(decodeFeed({ ...raw, rows: [older] }).projects[0].firstSeenAt).toBe(first);
+  });
+
   it('drops topics it does not know instead of failing', () => {
     const raw = feedJson();
     raw.rows[0].tags = ['llm', 'quantum'] as never;

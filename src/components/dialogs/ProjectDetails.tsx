@@ -1,10 +1,11 @@
-import { ArrowUpRight, ExternalLink, RefreshCw, Scale, Share2 } from 'lucide-react';
 import { githubUrl, releasesUrl } from '../../domain/links';
 import type { MeasuredProject, XCounts } from '../../domain/metrics';
 import { repositoryOf } from '../../domain/project';
 import { useI18n } from '../../i18n';
 import { SaveButton } from '../SaveButton';
 import { Avatar } from '../ui/Avatar';
+import { Icon } from '../ui/icons';
+import { Period } from '../ui/Period';
 import { CommunityLinks } from './CommunityLinks';
 import { StarHistory } from './StarHistory';
 
@@ -38,8 +39,8 @@ export function ProjectDetails(props: ProjectDetailsProps) {
         </div>
         <span className="spacer" />
         <SaveButton project={project} />
-        <a className="secondary" href={githubUrl(project)} target="_blank" rel="noreferrer">
-          GitHub <ExternalLink />
+        <a className="button quiet" href={githubUrl(project)} target="_blank" rel="noreferrer">
+          GitHub <Icon name="external" />
         </a>
       </div>
       {project.description && <p dir="auto">{project.description}</p>}
@@ -60,13 +61,24 @@ export function ProjectDetails(props: ProjectDetailsProps) {
         </span>
       </div>
       <small>
-        {project.baseline && `${format.dateTime(project.baseline[0])} → `}
-        {format.dateTime(project.observedAt)}
+        {project.baseline ? (
+          <Period
+            from={format.dateTime(project.baseline[0])}
+            to={format.dateTime(project.observedAt)}
+          />
+        ) : (
+          format.dateTime(project.observedAt)
+        )}
       </small>
       {props.status && <small role="status">{props.status}</small>}
       {refresh && (
-        <button type="button" className="secondary" disabled={refresh.busy} onClick={refresh.run}>
-          <RefreshCw />
+        <button
+          type="button"
+          className="button quiet"
+          disabled={refresh.busy}
+          onClick={refresh.run}
+        >
+          <Icon name="refresh" />
           {refresh.busy ? m.details.checking : m.details.checkGitHub}
         </button>
       )}
@@ -76,7 +88,7 @@ export function ProjectDetails(props: ProjectDetailsProps) {
         {project.release && (
           <a className="textlink" href={releasesUrl(project)} target="_blank" rel="noreferrer">
             {m.details.latestRelease} · {project.release.tagName}
-            <ArrowUpRight />
+            <Icon name="external" />
           </a>
         )}
       </div>
@@ -86,12 +98,12 @@ export function ProjectDetails(props: ProjectDetailsProps) {
         onImportXCounts={props.onImportXCounts}
       />
       <div className="actions">
-        <button type="button" className="secondary" onClick={props.onCompare}>
-          <Scale />
+        <button type="button" className="button quiet" onClick={props.onCompare}>
+          <Icon name="compare" />
           {m.details.compare}
         </button>
-        <button type="button" className="primary" onClick={props.onShare}>
-          <Share2 />
+        <button type="button" className="button" onClick={props.onShare}>
+          <Icon name="share" />
           {m.details.share}
         </button>
       </div>

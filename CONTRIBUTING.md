@@ -47,7 +47,7 @@ ruff check collector x-client && ruff format --check collector x-client
 - One topic per pull request.
 - Explain why in the description. The diff already shows what.
 - Add or adjust a test for every change in behaviour.
-- New dependencies need a reason. The web app has one runtime dependency besides React, an icon set, and the collector has none.
+- New dependencies need a reason. The web app has no runtime dependency besides React, and the collector has none. Icons and fonts are part of the repository.
 
 ## What this project will not do
 

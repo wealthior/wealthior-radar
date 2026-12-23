@@ -15,7 +15,12 @@ export type SaveResult = 'saved' | 'session-only';
 /** A copy of the project whose history starts at its latest observation. */
 function startingNow(project: Project): Project {
   // Encoding keeps exactly the stored fields, whatever else the caller's object carries.
-  return { ...decodeProject(encodeProject(project)), history: [latestObservation(project)] };
+  const baseline = latestObservation(project);
+  return {
+    ...decodeProject(encodeProject(project)),
+    firstSeenAt: baseline[0],
+    history: [baseline],
+  };
 }
 
 function decodeAll(stored: unknown[]): Project[] {

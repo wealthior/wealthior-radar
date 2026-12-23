@@ -1,0 +1,51 @@
+/*
+ * One round thing on the page: the radar. Everything else is a calm rectangle.
+ * Surfaces are solid fields, never outlines. Colour means a topic, ember means
+ * a figure. Schibsted Grotesk carries all text; JetBrains Mono is kept for the
+ * numerals engraved on the dial and for code.
+ */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/SchibstedGrotesk-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --ground: #0a0b0d;
+  --surface: #14161b;
+  --surface-raised: #1c1f26;
+  --ink: #f3f2ee;
+  --text: #c9c8c3;
+  --subtle: #8f8e89;
+  --ember: #ff7a2f;
+  --accent: var(--ember);
+  --loss: #ff9d8e;
+
+  /* A control that acts is a light field with dark text. */
+  --action: var(--ink);
+  --action-hover: #fff;
+  --on-action: #0b0c0e;
+
+  /* The results table sits on its own surface. */
+  --sheet: var(--surface);
+  --sheet-tint: #191b21;
+  --sheet-deep: var(--surface-raised);
+
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --radius: 14px;
+  --radius-control: 10px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

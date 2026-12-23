@@ -27,7 +27,13 @@ Nothing is interpolated or extrapolated. A gap in the data stays a gap. A projec
 
 History is kept for **35 days**.
 
-`src/domain/metrics.ts`, `collector/radar/retention.py`
+### Views
+
+- **Hidden gems** lists projects with 20 to 999 stars and a gain in the chosen window, ranked by percentage.
+- **New** lists projects that entered the sample less than **72 hours** ago, ranked by the stars gained since their first observation. The feed records the arrival in `seen`, so the view does not depend on how much history is retained.
+- **Community** lists projects with a Hacker News story in the last seven days.
+
+`src/domain/metrics.ts`, `src/domain/ranking.ts`, `collector/radar/retention.py`
 
 ## The sample
 

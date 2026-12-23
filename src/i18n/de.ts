@@ -4,12 +4,13 @@ export const de: Messages = {
   nav: {
     discover: 'Entdecken',
     gems: 'Geheimtipps',
+    gemsShort: 'Tipps',
+    new: 'Neu',
     community: 'Community',
     watchlist: 'Merkliste',
     search: 'Suchen',
     searchProjects: 'Projekte suchen',
     switchLanguage: 'Switch to English',
-    switchTheme: 'Design wechseln',
   },
   views: {
     discover: {
@@ -21,6 +22,11 @@ export const de: Messages = {
       title: 'Geheimtipps',
       hint: 'Wachsende Projekte mit 20 bis 999 Stars, nach prozentualem Zuwachs.',
       leaders: 'Aufsteiger',
+    },
+    new: {
+      title: 'Neu im Radar',
+      hint: 'Projekte, die in den letzten 72 Stunden dazugekommen sind, nach Zuwachs seither.',
+      leaders: 'Schnellste Starts',
     },
     community: {
       title: 'Hacker News',
@@ -66,7 +72,6 @@ export const de: Messages = {
     connectX: 'X verbinden',
     xSignals: 'X-Signale',
     manageX: 'Verwalten',
-    exploreGitHub: 'GitHub-Suche',
     firstMeasurements: (date) =>
       `Erste Messungen vom ${date}. Weitere Zeitfenster erscheinen mit passenden Messpunkten.`,
   },
@@ -85,20 +90,43 @@ export const de: Messages = {
     browseAll: 'Alle Projekte ansehen',
   },
   radar: {
-    title: 'Signalradar',
-    howToRead: 'So liest du den Radar',
-    expand: 'Vergrössern',
-    collapse: 'Verkleinern',
-    chartLabel: 'Radar nach Thema und Kennzahl',
+    chartLabel: 'Die Rangliste als Radar nach Thema oder als Bergkette',
   },
-  leaders: {
-    compareTopTwo: 'Top 2 vergleichen',
-    viewDetails: 'Details ansehen',
+  scene: {
+    label: 'Ansicht',
+    radar: 'Radar',
+    peaks: 'Berg',
   },
-  insight: {
-    summary: (stars, forks, hours) =>
-      ` · ${stars} Stars netto und ${forks} Forks netto in ${hours} Stunden.`,
+  stage: {
+    topics: 'Themen',
+    readRadar: (metric) => `Weiter aussen: mehr ${metric}. Grösse: Stars total.`,
+    pickRadar: 'Punkt wählen für Details, Thema wählen zum Vergrössern.',
+    readPeaks: (metric) => `Jeder Gipfel ist ein Projekt. Höhe: ${metric}.`,
+    pickPeaks: 'Gipfel wählen für Details.',
+  },
+  inspector: {
+    open: 'Auf GitHub öffnen',
+    details: 'Details',
+    previous: 'Vorheriges Projekt',
+    next: 'Nächstes Projekt',
+    rank: (place, total) => `Rang ${place} von ${total}`,
+  },
+  lead: {
+    leads: 'führt mit',
+    unit: {
+      stars: (value) => (value === 1 ? 'Star' : 'Stars'),
+      starDelta: (value) => (Math.abs(value) === 1 ? 'Star' : 'Stars'),
+      growthPercent: () => 'Zuwachs',
+      hnPoints: (value) => `${value === 1 ? 'Punkt' : 'Punkten'} auf Hacker News`,
+      xPosts: (value) => `${value === 1 ? 'Post' : 'Posts'} auf X in sieben Tagen`,
+    },
+    period: {
+      day: 'in 24 Stunden',
+      days: (count) => `in ${count} Tagen`,
+      all: 'seit Messbeginn',
+    },
     share: 'Teilen',
+    windowLabel: 'Zeitraum',
   },
   table: {
     title: 'Ergebnisse',
@@ -220,7 +248,7 @@ export const de: Messages = {
     title: 'Quellen und Methode',
     radarTitle: 'So liest du den Radar',
     radarText:
-      'Jeder Punkt ist ein Projekt. Farbe und Sektor zeigen das Thema, die Grösse zeigt die Star-Zahl. Positive Werte liegen auf einer logarithmischen Skala weiter aussen. Null und negative Werte bleiben im inneren Ring. Die Tabelle zeigt die genauen Werte.',
+      'Jede Säule ist ein Projekt. Der Sektor zeigt das Thema, dickere Säulen haben mehr Stars. Je höher eine Säule, desto grösser der Wert. Positive Werte liegen zudem auf einer logarithmischen Skala weiter aussen, null und negative Werte bleiben im inneren Ring. Die Scheibe lässt sich drehen. Die Tabelle zeigt die genauen Werte.',
     changeTitle: 'Gemessene Veränderung',
     changeText:
       'Stars netto = letzter Stand minus früherer Stand. Wachstum ist diese Differenz geteilt durch den früheren Stand. Zeitfenster brauchen einen Messpunkt mit höchstens vier Stunden Abweichung. Seit Start beginnt beim ältesten verfügbaren Stand pro Projekt, bis zu 35 Tage zurück. Ohne Vergleichswert bleibt die Änderung offen.',
@@ -239,6 +267,7 @@ export const de: Messages = {
   },
   footer: {
     sources: 'Quellen und Datenschutz',
+    data: 'Offene Daten (JSON)',
   },
   boot: {
     loading: 'Wealthior Radar lädt…',
@@ -246,4 +275,6 @@ export const de: Messages = {
     reload: 'Neu laden',
   },
   close: 'Schliessen',
+  back: 'Zurück',
+  until: 'bis',
 };

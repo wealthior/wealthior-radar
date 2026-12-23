@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { MeasuredProject } from '../../domain/metrics';
 import type { Project } from '../../domain/project';
@@ -6,6 +5,8 @@ import { matchesQuery } from '../../domain/ranking';
 import { useI18n } from '../../i18n';
 import { SEARCH_TERM, searchRepositories } from '../../services/github';
 import { Avatar } from '../ui/Avatar';
+import { Icon } from '../ui/icons';
+import { StarCount } from '../ui/StarCount';
 
 const SUGGESTIONS = 6;
 
@@ -19,7 +20,7 @@ interface SearchProjectsProps {
 
 /** Filters the tracked projects locally, or sends the term to GitHub on request. */
 export function SearchProjects(props: SearchProjectsProps) {
-  const { m, format } = useI18n();
+  const { m } = useI18n();
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [problem, setProblem] = useState('');
@@ -50,8 +51,7 @@ export function SearchProjects(props: SearchProjectsProps) {
     <>
       <input
         className="field"
-        // biome-ignore lint/a11y/noAutofocus: the dialog exists to type a search
-        autoFocus
+        data-autofocus
         value={query}
         maxLength={70}
         aria-label={m.search.keyword}
@@ -66,14 +66,14 @@ export function SearchProjects(props: SearchProjectsProps) {
       <div className="actions">
         <button
           type="button"
-          className="primary"
+          className="button"
           disabled={matches.length === 0}
           onClick={() => props.onFilter(query)}
         >
           {m.search.filter} · {matches.length}
         </button>
-        <button type="button" className="secondary" disabled={searching} onClick={searchGitHub}>
-          <Search />
+        <button type="button" className="button quiet" disabled={searching} onClick={searchGitHub}>
+          <Icon name="search" />
           {searching ? m.search.searching : m.search.searchGitHub}
         </button>
       </div>
@@ -83,7 +83,9 @@ export function SearchProjects(props: SearchProjectsProps) {
           <button type="button" key={project.id} onClick={() => props.onSelect(project)}>
             <Avatar project={project} />
             <b>{project.name}</b>
-            <small>{format.number(project.stars)} ★</small>
+            <small>
+              <StarCount value={project.stars} />
+            </small>
           </button>
         ))}
       </div>
