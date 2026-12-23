@@ -70,9 +70,11 @@ export function Lead(props: LeadProps) {
         <>
           <h1>
             {repositoryOf(leader)} {m.lead.leads}{' '}
-            {/* As wide as the final figure, so the line does not reflow while it counts. */}
-            <em style={{ minWidth: `${formatValue(value).length}ch` }}>
-              <CountUp value={value} format={formatValue} />
+            {/* The final figure reserves the width, so the line does not reflow while it counts. */}
+            <em data-final={formatValue(value)}>
+              <span>
+                <CountUp value={value} format={formatValue} />
+              </span>
             </em>{' '}
             {m.lead.unit[metric](value)}
             {period && ` ${period}`}.

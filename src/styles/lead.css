@@ -45,10 +45,18 @@
   animation: rise 0.5s var(--ease) both;
 }
 .lead h1 em {
-  display: inline-block;
+  display: inline-grid;
   color: var(--accent);
   font: 500 0.96em var(--mono);
   white-space: nowrap;
+}
+.lead h1 em::before {
+  content: attr(data-final);
+  visibility: hidden;
+}
+.lead h1 em::before,
+.lead h1 em span {
+  grid-area: 1 / 1;
 }
 .lead > p:not(.kicker) {
   max-width: 44ch;

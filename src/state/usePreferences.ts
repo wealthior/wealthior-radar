@@ -12,7 +12,8 @@ export function initialLocale(): Locale {
 /** Language and theme, remembered on this device and reflected on <html>. */
 export function usePreferences() {
   const [locale, setLocale] = useState<Locale>(initialLocale);
-  const [theme, setTheme] = useState<Theme>(() => (readSetting('light', false) ? 'light' : 'dark'));
+  // Light is the default: the page should invite, not look like a control room.
+  const [theme, setTheme] = useState<Theme>(() => (readSetting('light', true) ? 'light' : 'dark'));
 
   useEffect(() => {
     document.documentElement.lang = locale;

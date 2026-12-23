@@ -15,12 +15,27 @@
   --ink: #fff;
   --subtle: #dfe4ff;
   --surface-raised: var(--ultramarine-deep);
+  /* The disc: dark in the dark theme, white in the light one. */
+  --disc: var(--night);
+  --disc-band: var(--stage);
+  --disc-dot: var(--periwinkle);
+  --disc-loss: var(--loss-on-dark);
+  --disc-text: var(--subtle-on-dark);
+  --disc-wedge: var(--ultramarine);
   animation: reveal 0.7s var(--ease) both;
 }
 @keyframes reveal {
   from {
     clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
   }
+}
+:root[data-theme="light"] .stage {
+  --disc: #fff;
+  --disc-band: var(--paper-tint);
+  --disc-dot: var(--ultramarine);
+  --disc-loss: var(--loss-on-paper);
+  --disc-text: var(--subtle-on-paper);
+  --disc-wedge: var(--periwinkle);
 }
 .stage.expanded {
   position: fixed;
@@ -78,23 +93,23 @@
 }
 .scopeDisc,
 .scopeBand.alternate {
-  fill: var(--night);
+  fill: var(--disc);
 }
 .scopeBand {
-  fill: var(--stage);
+  fill: var(--disc-band);
 }
 .scopeWedge {
-  fill: var(--ultramarine);
+  fill: var(--disc-wedge);
   opacity: 0.42;
   animation: fade 0.3s both;
 }
 .scopeScale {
   pointer-events: none;
-  fill: var(--subtle-on-dark);
+  fill: var(--disc-text);
   font: 500 12.5px var(--mono);
   /* A halo in the colour of the disc keeps the figures legible over dots. */
   paint-order: stroke;
-  stroke: var(--night);
+  stroke: var(--disc);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
@@ -161,33 +176,30 @@
   animation: appear 0.5s var(--ease) both;
 }
 .dotCore {
-  fill: var(--periwinkle);
+  fill: var(--disc-dot);
   transition: fill 0.15s;
 }
 .dot.loss .dotCore {
-  fill: var(--loss-on-dark);
+  fill: var(--disc-loss);
 }
 .dot:hover .dotCore {
-  fill: #fff;
+  fill: var(--ultramarine-bright);
 }
 .dotHalo {
   fill: none;
-  stroke: #fff;
+  stroke: var(--ultramarine-bright);
   stroke-width: 2;
   pointer-events: none;
 }
 /* A project with a name plate gets a marker instead of a dot. */
 .markRing {
-  fill: var(--paper);
-}
-.markCore {
   fill: var(--ultramarine);
 }
-.dot.lead .markRing {
-  fill: var(--ultramarine-bright);
-}
-.dot.lead .markCore {
+.markCore {
   fill: #fff;
+}
+.dot.lead .markRing {
+  fill: var(--night);
 }
 @keyframes appear {
   from {
