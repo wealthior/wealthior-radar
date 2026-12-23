@@ -2,17 +2,12 @@
 __pycache__/
 *.pyc
 .env*
-private/
 *.csv
-Radar-GitHub-*.json
-Wealthior-Radar.html
 node_modules/
 
 *.log
 *.pem
 *.key
-.wrangler/
 *.tsbuildinfo
 
-.openai/
 dist/

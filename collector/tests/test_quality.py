@@ -1,0 +1,41 @@
+import unittest
+
+from radar.quality import low_trust_signals
+
+from .factories import reading
+
+
+class LowTrustSignals(unittest.TestCase):
+    def test_an_ordinary_project_raises_no_objection(self):
+        self.assertEqual(low_trust_signals(reading(stars=800, forks=45)), [])
+
+    def test_a_small_project_without_forks_is_fine(self):
+        self.assertEqual(low_trust_signals(reading(stars=60, forks=0)), [])
+
+    def test_hundreds_of_stars_without_a_fork_are_flagged(self):
+        self.assertEqual(low_trust_signals(reading(stars=394, forks=0)), ["394 stars and no forks"])
+
+    def test_a_tiny_share_of_forks_is_flagged(self):
+        self.assertEqual(low_trust_signals(reading(stars=789, forks=1)), ["1 forks for 789 stars"])
+        self.assertEqual(low_trust_signals(reading(stars=789, forks=3)), [])
+
+    def test_topics_written_as_search_phrases_are_flagged(self):
+        stuffed = reading(
+            stars=50,
+            forks=4,
+            topics=(
+                "automation",
+                "install-acme-v5",
+                "acme-v6-windows-11",
+                "acme-v6-tutorial-for-beginners",
+            ),
+        )
+        self.assertEqual(low_trust_signals(stuffed), ["3 topics written as search phrases"])
+
+    def test_one_tutorial_topic_is_not_enough(self):
+        honest = reading(topics=("llm", "tutorial", "self-hosted"))
+        self.assertEqual(low_trust_signals(honest), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

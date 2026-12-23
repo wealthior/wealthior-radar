@@ -1,0 +1,128 @@
+import {
+  type HackerNewsStory,
+  isRepositoryName,
+  type Observation,
+  type Project,
+  type Release,
+} from './project';
+import { isTopicId } from './topics';
+
+/**
+ * The feed is a static JSON file. Its keys are short because every visitor
+ * downloads it; this module is the only place that knows them. Everything
+ * coming from the network or from browser storage passes through here and is
+ * rejected as a whole if it does not have the expected shape.
+ */
+
+export const FEED_VERSION = 3;
+const MAX_PROJECTS = 500;
+
+export interface Feed {
+  /** When the collector last read GitHub, in Unix seconds. */
+  observedAt: number;
+  /** When Hacker News was last read. Null if it never succeeded. */
+  storiesAt: number | null;
+  projects: Project[];
+}
+
+export class FeedError extends Error {
+  override name = 'FeedError';
+}
+
+type Json = Record<string, unknown>;
+
+const isRecord = (value: unknown): value is Json =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isCount = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && Number(value) >= 0;
+
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
+
+function decodeHistory(raw: unknown, name: string): Observation[] {
+  if (!Array.isArray(raw) || raw.length === 0) throw new FeedError(`${name} has no observations`);
+  let previous = -1;
+  return raw.map((point) => {
+    if (!Array.isArray(point) || point.length !== 3 || !point.every(isCount))
+      throw new FeedError(`${name} has a malformed observation`);
+    if (point[0] <= previous) throw new FeedError(`${name} has observations out of order`);
+    previous = point[0];
+    return [point[0], point[1], point[2]] as const;
+  });
+}
+
+function decodeStories(raw: unknown, name: string): HackerNewsStory[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw new FeedError(`${name} has malformed stories`);
+  return raw.map((story) => {
+    if (!isRecord(story) || typeof story.id !== 'string' || !/^\d+$/.test(story.id))
+      throw new FeedError(`${name} has a story without a numeric ID`);
+    return {
+      id: story.id,
+      points: isCount(story.points) ? story.points : 0,
+      comments: isCount(story.comments) ? story.comments : 0,
+      time: isCount(story.time) ? story.time : 0,
+    };
+  });
+}
+
+function decodeRelease(raw: unknown): Release | null {
+  if (!isRecord(raw) || typeof raw.tagName !== 'string') return null;
+  return { tagName: raw.tagName, publishedAt: text(raw.publishedAt) };
+}
+
+export function decodeProject(raw: unknown): Project {
+  if (!isRecord(raw) || !isRepositoryName(raw.name)) throw new FeedError('Project without a name');
+  if (!Number.isSafeInteger(raw.uid)) throw new FeedError(`${raw.name} has no numeric ID`);
+  return {
+    id: raw.uid as number,
+    name: raw.name,
+    topics: Array.isArray(raw.tags) ? raw.tags.filter(isTopicId) : [],
+    language: text(raw.language),
+    avatarId: isCount(raw.avatar) ? raw.avatar : 0,
+    createdOn: text(raw.created),
+    pushedOn: text(raw.pushed),
+    license: text(raw.license),
+    description: text(raw.description),
+    release: decodeRelease(raw.release),
+    history: decodeHistory(raw.history, raw.name),
+    stories: decodeStories(raw.hn, raw.name),
+  };
+}
+
+export function encodeProject(project: Project): Json {
+  return {
+    uid: project.id,
+    name: project.name,
+    tags: project.topics,
+    language: project.language,
+    avatar: project.avatarId,
+    created: project.createdOn,
+    pushed: project.pushedOn,
+    license: project.license,
+    description: project.description,
+    release: project.release,
+    history: project.history,
+    hn: project.stories,
+  };
+}
+
+export function decodeFeed(raw: unknown): Feed {
+  if (!isRecord(raw) || raw.version !== FEED_VERSION)
+    throw new FeedError('Unsupported feed version');
+  if (!isCount(raw.stamp)) throw new FeedError('Feed without a timestamp');
+  if (!Array.isArray(raw.rows) || raw.rows.length === 0 || raw.rows.length > MAX_PROJECTS)
+    throw new FeedError('Feed with an implausible number of projects');
+
+  const seen = new Set<number>();
+  const projects = raw.rows.map((row) => {
+    const project = decodeProject(row);
+    if (seen.has(project.id)) throw new FeedError(`${project.name} is listed twice`);
+    seen.add(project.id);
+    if (project.history[project.history.length - 1][0] !== raw.stamp)
+      throw new FeedError(`${project.name} was not part of the latest observation`);
+    return project;
+  });
+
+  return { observedAt: raw.stamp, storiesAt: isCount(raw.hnAt) ? raw.hnAt : null, projects };
+}
