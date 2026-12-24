@@ -39,7 +39,7 @@ class Discover(unittest.TestCase):
         transport = Recorder({"data": data})
         candidates = GitHub("token", transport).discover(date(2026, 12, 23))
 
-        self.assertEqual([(c.name, c.topic) for c in candidates], [("owner/name", "llm")])
+        self.assertEqual([(c.name, c.topic) for c in candidates], [("owner/name", "automation")])
         url, request = transport.calls[0]
         self.assertEqual(url, GRAPHQL_URL)
         self.assertEqual(request["headers"], {"Authorization": "Bearer token"})
@@ -47,7 +47,7 @@ class Discover(unittest.TestCase):
         self.assertEqual(len(variables), 12)
         self.assertEqual(
             variables["q0"],
-            "topic:ai-agents created:2026-11-08..2026-12-21 stars:25..900 "
+            "topic:cli created:2026-11-08..2026-12-21 stars:25..900 "
             "archived:false fork:false sort:stars-desc",
         )
         self.assertIn("created:2026-12-09..2026-12-21 stars:>=100", variables["q1"])

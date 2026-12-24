@@ -7,6 +7,7 @@ import { NOTHING } from '../i18n/format';
 import { SaveButton } from './SaveButton';
 import { Avatar } from './ui/Avatar';
 import { Icon, XLogo } from './ui/icons';
+import { pushedAgo, releaseAndLicense } from './upkeepText';
 
 export const PAGE_SIZE = 12;
 
@@ -21,6 +22,8 @@ interface ResultsTableProps {
   onCompare: (project: MeasuredProject) => void;
   onAddXCounts: (project: MeasuredProject) => void;
   onExport: () => void;
+  /** Present on the watchlist: the release feeds of the saved projects as a file. */
+  onExportReleases?: () => void;
   /** Opens the X counts: the view once counts were imported, the import before. */
   x: { imported: boolean; onOpen: () => void; onManage?: () => void };
   onOpenMethodology: () => void;
@@ -45,6 +48,7 @@ export function ResultsTable(props: ResultsTableProps) {
     ['starDelta', m.metrics.starDelta],
     ['growthPercent', m.metrics.growthPercent],
     ['forks', m.metrics.forks],
+    ['pushedOn', m.table.upkeep],
     ['hnPoints', m.metrics.hnPointsShort],
     ['xPosts', m.metrics.xPostsShort],
   ];
@@ -53,7 +57,9 @@ export function ResultsTable(props: ResultsTableProps) {
       ? 'secondary'
       : TERTIARY.includes(key)
         ? 'secondary tertiary'
-        : undefined;
+        : key === 'pushedOn'
+          ? 'secondary upkeep'
+          : undefined;
   const deltaClass = (delta: number | null) =>
     delta === null ? 'pending' : delta < 0 ? 'neg' : 'pos';
 
@@ -80,6 +86,12 @@ export function ResultsTable(props: ResultsTableProps) {
           <Icon name="download" />
           CSV
         </button>
+        {props.onExportReleases && (
+          <button type="button" className="button quiet" onClick={props.onExportReleases}>
+            <Icon name="feed" />
+            {m.table.releaseFeeds}
+          </button>
+        )}
       </div>
       <div className="sheetScroll">
         <table>
@@ -135,6 +147,10 @@ export function ResultsTable(props: ResultsTableProps) {
                 </td>
                 <td className="mono secondary">{format.percent(project.growthPercent)}</td>
                 <td className="mono secondary">{format.number(project.forks)}</td>
+                <td className="secondary upkeep">
+                  {pushedAgo(project, format)}
+                  <small>{releaseAndLicense(project)}</small>
+                </td>
                 <td className="mono secondary tertiary">
                   {project.stories.length ? format.number(project.hnPoints) : NOTHING}
                 </td>

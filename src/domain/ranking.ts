@@ -1,14 +1,16 @@
 import { DAY, type MeasuredProject } from './metrics';
 import type { TopicId } from './topics';
+import { isReadyToTry } from './upkeep';
 
 export type Metric = 'stars' | 'starDelta' | 'growthPercent' | 'hnPoints' | 'xPosts';
-export type SortKey = Metric | 'forks' | 'name';
+export type SortKey = Metric | 'forks' | 'name' | 'pushedOn';
 export const SORT_KEYS: readonly SortKey[] = [
   'name',
   'stars',
   'starDelta',
   'growthPercent',
   'forks',
+  'pushedOn',
   'hnPoints',
   'xPosts',
 ];
@@ -55,11 +57,14 @@ export interface Filters {
   topic: TopicId | '';
   language: string;
   query: string;
+  /** Only projects with a release, a recognised licence and a recent push. */
+  ready: boolean;
 }
 
 export function matchesFilters(project: MeasuredProject, filters: Filters): boolean {
   if (filters.topic && !project.topics.includes(filters.topic)) return false;
   if (filters.language && project.language !== filters.language) return false;
+  if (filters.ready && !isReadyToTry(project)) return false;
   return matchesQuery(project, filters.query);
 }
 

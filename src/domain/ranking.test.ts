@@ -66,13 +66,13 @@ describe('belongsToView', () => {
 });
 
 describe('matchesFilters', () => {
-  const item = measured({ topics: ['react'], language: 'Rust', description: 'Terminal UI kit' });
-  const none = { topic: '', language: '', query: '' } as const;
+  const item = measured({ topics: ['cli'], language: 'Rust', description: 'Terminal UI kit' });
+  const none = { topic: '', language: '', query: '', ready: false } as const;
 
   it('combines topic, language and text', () => {
     expect(matchesFilters(item, none)).toBe(true);
     expect(
-      matchesFilters(item, { ...none, topic: 'react', language: 'Rust', query: ' terminal ' }),
+      matchesFilters(item, { ...none, topic: 'cli', language: 'Rust', query: ' terminal ' }),
     ).toBe(true);
     expect(matchesFilters(item, { ...none, topic: 'llm' })).toBe(false);
     expect(matchesFilters(item, { ...none, language: 'Go' })).toBe(false);

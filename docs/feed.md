@@ -26,7 +26,7 @@ The keys are short because every visitor downloads the file.
       "nid": "R_kgDO…", // GitHub GraphQL node ID
       "uid": 987654321, // GitHub numeric repository ID, stable across renames
       "name": "owner/repository",
-      "tags": ["llm", "self-hosted"], // which of the six topics it was found under
+      "tags": ["self-hosted", "llm"], // the followed topics it carries, most specific first
       "seen": 1797700000, // when it entered the sample
       "language": "Rust", // primary language, may be empty
       "avatar": 4711, // numeric ID in the owner's avatar URL, 0 if unknown
@@ -45,11 +45,22 @@ The keys are short because every visitor downloads the file.
 }
 ```
 
+## Atom feeds
+
+| File                    | Entries                                                     |
+| ----------------------- | ----------------------------------------------------------- |
+| `feeds/weekly.xml`      | One about the last full week, from Monday                   |
+| `feeds/new.xml`         | One per project that entered the sample in the last 14 days |
+| `feeds/new-<topic>.xml` | The same for one topic, for example `feeds/new-llm.xml`     |
+
+They are written from `feed.json` when the site is built. Entry IDs are stable, so a reader shows each entry once.
+
 ## Guarantees
 
 - `rows` is sorted by `uid` and contains each repository once.
 - `history` is in strictly increasing time order, holds at most 35 days and is never empty. Its last entry has the time `stamp`.
 - All counters are non-negative integers. Times are Unix seconds in UTC.
+- Until version 4.1 of the project, `tags` held only the topics a repository was found under, and `react` was one of them.
 - `seen` and `retired` were added in version 4.0 of the project and may be missing in older commits on the `data` branch.
 
 A field may be added without changing `version`. Removing or redefining one increments it. The web app refuses versions it does not know.

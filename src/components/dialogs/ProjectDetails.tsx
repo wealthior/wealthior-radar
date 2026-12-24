@@ -1,6 +1,7 @@
-import { githubUrl, releasesUrl } from '../../domain/links';
+import { githubUrl, releaseFeedUrl, releasesUrl } from '../../domain/links';
 import type { MeasuredProject, XCounts } from '../../domain/metrics';
 import { repositoryOf } from '../../domain/project';
+import { recognisedLicense } from '../../domain/upkeep';
 import { useI18n } from '../../i18n';
 import { SaveButton } from '../SaveButton';
 import { Avatar } from '../ui/Avatar';
@@ -32,9 +33,7 @@ export function ProjectDetails(props: ProjectDetailsProps) {
         <div className="who">
           <strong>{repositoryOf(project)}</strong>
           <small>
-            {project.language}
-            {/* GitHub reports NOASSERTION when it cannot identify the licence. */}
-            {project.license && project.license !== 'NOASSERTION' && ` · ${project.license}`}
+            {[project.language, recognisedLicense(project)].filter(Boolean).join(' · ')}
           </small>
         </div>
         <span className="spacer" />
@@ -91,6 +90,10 @@ export function ProjectDetails(props: ProjectDetailsProps) {
             <Icon name="external" />
           </a>
         )}
+        <a className="textlink" href={releaseFeedUrl(project)} target="_blank" rel="noreferrer">
+          <Icon name="feed" size={16} />
+          {m.details.followReleases}
+        </a>
       </div>
       <CommunityLinks
         project={project}

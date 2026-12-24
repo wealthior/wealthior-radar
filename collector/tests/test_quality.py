@@ -36,6 +36,28 @@ class LowTrustSignals(unittest.TestCase):
         honest = reading(topics=("llm", "tutorial", "self-hosted"))
         self.assertEqual(low_trust_signals(honest), [])
 
+    def test_tools_for_mass_registration_and_fake_audiences_are_flagged(self):
+        for description in (
+            "Universal template for a 注册机",
+            "Bulk account creation for any site",
+            "Discord account generator",
+            "A follower bot that just works",
+        ):
+            with self.subTest(description):
+                (signal,) = low_trust_signals(reading(description=description))
+                self.assertIn("tool for abuse", signal)
+        self.assertEqual(len(low_trust_signals(reading(topics=("viewbot", "automation")))), 1)
+
+    def test_ordinary_uses_of_the_same_words_are_fine(self):
+        for description in (
+            "Dependency injection with auto-registration of services",
+            "Run several accounts at the same time, no registration",
+            "A chatbot that answers like a person",
+            "Generates bulk email templates in React",
+        ):
+            with self.subTest(description):
+                self.assertEqual(low_trust_signals(reading(description=description)), [])
+
 
 if __name__ == "__main__":
     unittest.main()

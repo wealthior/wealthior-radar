@@ -63,7 +63,10 @@ describe('URL fragment', () => {
   it.each([
     [
       'a filtered view',
-      { ...initialState(7, 'gems'), filters: { topic: 'llm', language: 'Rust', query: 'cli' } },
+      {
+        ...initialState(7, 'gems'),
+        filters: { topic: 'llm', language: 'Rust', query: 'cli', ready: true },
+      },
     ],
     ['a sorted table', { ...start, sort: { key: 'forks', ascending: true } }],
     ['an open project', { ...start, dialog: 'details', project: 'a/b' }],

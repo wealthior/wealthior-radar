@@ -71,6 +71,8 @@ Observations are committed to a `data` branch that contains only `feed.json`. Th
 
 The order matters: the feed is only recorded after the web app's tests have decoded it and the build has succeeded. A feed the app cannot read never becomes the starting point of the next run.
 
+The build also writes the Atom feeds from `feed.json`. Their addresses are absolute and follow from the name of the repository; set `RADAR_URL` for a domain of your own.
+
 `public/feed.json` in the repository is a sample. It lets the app run locally without credentials, and it is the starting point for a fresh installation before the `data` branch exists.
 
 ## The web app

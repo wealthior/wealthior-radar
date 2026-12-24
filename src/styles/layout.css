@@ -166,6 +166,83 @@ main {
   font-weight: 600;
   font-size: 15px;
 }
+.toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.toggle:hover {
+  background: var(--surface-raised);
+}
+.toggle[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+/* What changed since the last visit: one line that unfolds. */
+.visit {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.visit details {
+  flex: 1;
+  min-width: 0;
+}
+.visit summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  line-height: 1.35;
+  list-style: none;
+}
+.visit summary::-webkit-details-marker {
+  display: none;
+}
+.visit summary:hover {
+  background: var(--surface-raised);
+}
+.visit summary .icon {
+  transition: rotate 0.2s var(--ease);
+}
+.visit details[open] summary .icon {
+  rotate: 90deg;
+}
+.visitLists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 18px 28px;
+  padding: 14px 12px 12px;
+}
+.visitLists h3 {
+  margin: 0 8px 6px;
+}
+.visitLists .found button {
+  width: 100%;
+}
+.visitLists small {
+  overflow: hidden;
+  max-width: 45%;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 select option {
   background: var(--surface);
   color: var(--ink);
@@ -271,6 +348,13 @@ select option {
   color: var(--subtle);
   font-family: var(--sans);
 }
+.sheet td.upkeep small {
+  display: block;
+  overflow: hidden;
+  max-width: 170px;
+  margin-left: auto;
+  text-overflow: ellipsis;
+}
 .rowName {
   display: flex;
   gap: 12px;
@@ -338,9 +422,16 @@ select option {
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1240px) {
   /* The community columns give way first; the figures of the ranking stay. */
   .sheet .tertiary {
+    display: none;
+  }
+}
+
+/* Then the upkeep: the project itself still shows it. */
+@media (max-width: 1010px) {
+  .sheet .upkeep {
     display: none;
   }
 }
@@ -431,7 +522,7 @@ select option {
     width: 76px;
   }
   .sheet th:nth-child(3) {
-    width: 96px;
+    width: 104px;
   }
   .sheet td.mono {
     font-size: 14px;

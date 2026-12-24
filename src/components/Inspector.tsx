@@ -10,6 +10,7 @@ import { topicColor } from './radar/colors';
 import { SaveButton } from './SaveButton';
 import { Avatar } from './ui/Avatar';
 import { Icon } from './ui/icons';
+import { pushedAgo, releaseAndLicense } from './upkeepText';
 
 interface InspectorProps {
   project: MeasuredProject;
@@ -46,6 +47,11 @@ export function Inspector({ project, board, onStep, onOpenDetails }: InspectorPr
             </button>
           </h2>
           <small>{facts}</small>
+          <small>
+            {[`${m.inspector.pushed} ${pushedAgo(project, format)}`, releaseAndLicense(project)]
+              .filter(Boolean)
+              .join(' · ')}
+          </small>
         </div>
       </div>
       <p dir="auto">{project.description}</p>

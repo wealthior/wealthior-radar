@@ -2,10 +2,26 @@
 
 Notable changes to the site, the feed and the collector.
 
-## Unreleased
+## 4.2.0 · December 2026
+
+### Added
+
+- **Subscribe.** Atom feeds for the week on GitHub, for all new projects, and for new projects by topic. No account, no email address.
+- **Since your last visit.** One line at the top says what is new since you were last here and unfolds into new projects, the largest gains and releases on your watchlist. The time of the visit stays in the browser.
+- **Release feeds.** A link to a project's release feed on GitHub, and an OPML file with those of the whole watchlist.
+- Last push, release and licence in the table and in the inspector. The table can be sorted by last push.
+- **Ready to try**, a filter for projects with a release, a recognised licence and a push in the last 14 days.
+
+### Changed
+
+- **CLI replaces React** as a topic. The other five say what a project is for; React only said what it is built with. Projects from the React topic stay if they carry one of the six.
+- A project is listed under every topic it carries on GitHub, not only the one it was found under, and sits in the sector of the most specific one.
+- Saved projects follow the feed. Until now each one had to be checked by hand.
+- Tools that describe themselves as made for bulk account creation or fake audiences are kept out of the sample.
 
 ### Fixed
 
+- On a phone, the name in the project panel keeps a line of its own and the header of the change column is no longer cut off in German.
 - The help text still described the earlier radar with columns and a disc that could be turned. It now explains the dots.
 - The help text and the README called excluded stars evidently not organic. They now say what the rules can show: a pattern, not proof.
 - Labels are no longer capitalised in the middle of an English sentence.

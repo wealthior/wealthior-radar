@@ -6,6 +6,9 @@ export const githubUrl = (project: Named) => `https://github.com/${project.name}
 
 export const releasesUrl = (project: Named) => `${githubUrl(project)}/releases`;
 
+/** GitHub's own Atom feed of a repository's releases. */
+export const releaseFeedUrl = (project: Named) => `${releasesUrl(project)}.atom`;
+
 export const avatarUrl = (project: Pick<Project, 'avatarId'>) =>
   `https://avatars.githubusercontent.com/u/${project.avatarId}?s=96&v=4`;
 

@@ -11,7 +11,11 @@ from .http import Transport, request_json
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 
-TOPICS = ("ai-agents", "llm", "developer-tools", "react", "self-hosted", "automation")
+# What the sample follows, the most specific topic first. Most projects carry
+# several of them. The first one decides where a project sits on the radar, so
+# a terminal tool for agents shows up under "cli" and not only under
+# "ai-agents", which half of all young projects claim.
+TOPICS = ("cli", "automation", "self-hosted", "developer-tools", "llm", "ai-agents")
 
 # Two streams per topic. Both look at young repositories only, so that a
 # project can enter the sample before it shows up on trending pages.

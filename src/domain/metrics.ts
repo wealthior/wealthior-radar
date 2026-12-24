@@ -31,6 +31,19 @@ export interface MeasuredProject extends Project {
   xPosts: number | null;
 }
 
+/** The observation closest to a point in time, or null if none is within the tolerance. */
+export function observationNear(
+  history: readonly Observation[],
+  target: number,
+): Observation | null {
+  const distance = (point: Observation) => Math.abs(point[0] - target);
+  const closest = history.reduce<Observation | null>(
+    (best, point) => (best === null || distance(point) < distance(best) ? point : best),
+    null,
+  );
+  return closest && distance(closest) <= BASELINE_TOLERANCE ? closest : null;
+}
+
 /**
  * Pick the observation to compare the latest one against. A missing baseline
  * is reported as such. Nothing is interpolated or extrapolated.
@@ -42,12 +55,7 @@ export function findBaseline(
   if (history.length < 2) return null;
   const earlier = history.slice(0, -1);
   if (window === 'all') return earlier[0];
-  const target = history[history.length - 1][0] - window * DAY;
-  const distance = (point: Observation) => Math.abs(point[0] - target);
-  const closest = earlier.reduce((best, point) =>
-    distance(point) < distance(best) ? point : best,
-  );
-  return distance(closest) <= BASELINE_TOLERANCE ? closest : null;
+  return observationNear(earlier, history[history.length - 1][0] - window * DAY);
 }
 
 export function measure(
@@ -55,8 +63,16 @@ export function measure(
   window: TimeWindow,
   xCounts: XCounts = {},
 ): MeasuredProject {
+  return measureFrom(project, findBaseline(project.history, window), xCounts);
+}
+
+/** Measure a project against a given earlier observation of it. */
+export function measureFrom(
+  project: Project,
+  baseline: Observation | null,
+  xCounts: XCounts = {},
+): MeasuredProject {
   const [observedAt, stars, forks] = latestObservation(project);
-  const baseline = findBaseline(project.history, window);
   const starDelta = baseline ? stars - baseline[1] : null;
   const posts = xCounts[project.name]?.days;
   return {

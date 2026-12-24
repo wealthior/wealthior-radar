@@ -5,6 +5,7 @@ import { Methodology } from './components/dialogs/Methodology';
 import { ProjectDetails } from './components/dialogs/ProjectDetails';
 import { SearchProjects } from './components/dialogs/SearchProjects';
 import { ShareProject } from './components/dialogs/ShareProject';
+import { Subscribe } from './components/dialogs/Subscribe';
 import { EmptyState } from './components/EmptyState';
 import { FilterBar } from './components/FilterBar';
 import { Footer } from './components/Footer';
@@ -16,20 +17,24 @@ import { ResultsTable } from './components/ResultsTable';
 import { type Scene, Stage } from './components/radar/Stage';
 import { TopicFilter } from './components/radar/TopicFilter';
 import { type Saving, SavingContext } from './components/SaveButton';
+import { SinceLastVisit } from './components/SinceLastVisit';
 import { Icon } from './components/ui/icons';
 import { Modal } from './components/ui/Modal';
 import { toCsv } from './domain/csv';
 import type { Feed } from './domain/feed';
 import { findBaseline, HOUR, type MeasuredProject, type TimeWindow } from './domain/metrics';
+import { toOpml } from './domain/opml';
 import type { Project } from './domain/project';
 import { closestInStars, matchesFilters, type ViewId } from './domain/ranking';
 import { select } from './domain/selection';
 import { TOPICS, type TopicId } from './domain/topics';
+import { changesSince } from './domain/visit';
 import { importedWeek } from './domain/xCounts';
 import { I18nProvider, useI18n } from './i18n';
 import { download } from './services/download';
 import { readSetting, writeSetting } from './services/storage';
 import type { DialogId } from './state/radarState';
+import { useLastVisit } from './state/useLastVisit';
 import { usePreferences } from './state/usePreferences';
 import { useRadarState } from './state/useRadarState';
 import { useToast } from './state/useToast';
@@ -62,7 +67,8 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
   const defaultWindow: TimeWindow = isAvailable(1) ? 1 : 'all';
 
   const [state, dispatch] = useRadarState(defaultWindow);
-  const watchlist = useWatchlist();
+  const watchlist = useWatchlist(feed.projects);
+  const [lastVisit, dismissVisit] = useLastVisit(feed.observedAt);
   const [xCounts, setXCounts] = useXCounts();
   const toast = useToast();
   const [search, setSearch] = useState<{ term: string; projects: Project[] }>({
@@ -92,6 +98,11 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         sort,
       ),
     [feed, watchlist.projects, search.projects, xCounts, view, window, filters, sort],
+  );
+
+  const sinceVisit = useMemo(
+    () => lastVisit && changesSince(feed, watchlist.projects, lastVisit),
+    [feed, watchlist.projects, lastVisit],
   );
 
   const leader = board.projects[0];
@@ -140,7 +151,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     [dispatch],
   );
   const open = useCallback(
-    (next: DialogId, project?: MeasuredProject, compareWith?: MeasuredProject) => {
+    (next: DialogId, project?: Project, compareWith?: Project) => {
       dispatch({
         type: 'open',
         dialog: next,
@@ -256,8 +267,15 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     x: m.x.title,
     search: m.search.title,
     methodology: m.methodology.title,
+    subscribe: m.subscribe.title,
   };
   const openMethodology = () => open('methodology');
+  const openSubscribe = () => open('subscribe');
+  const exportReleases = () =>
+    download(
+      new Blob([toOpml(watchlist.projects)], { type: 'text/x-opml' }),
+      'Wealthior-Radar-Releases.opml',
+    );
   // Sharing and comparing are reached from a project and lead back to it.
   const backTarget: DialogId | undefined = !requested
     ? undefined
@@ -272,6 +290,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
       filters={filters}
       languages={languages}
       xWeek={view === 'x' ? importedWeek(xCounts) : undefined}
+      canFilterReady={view !== 'search'}
       onChange={(filter) => dispatch({ type: 'set-filter', filter })}
     />
   );
@@ -283,9 +302,18 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
         savedCount={watchlist.projects.length}
         onNavigate={navigate}
         onSearch={() => open('search')}
+        onSubscribe={openSubscribe}
         onToggleLocale={preferences.toggleLocale}
       />
       <main className="shell">
+        {lastVisit && sinceVisit && (
+          <SinceLastVisit
+            since={lastVisit}
+            changes={sinceVisit}
+            onOpen={(project) => open('details', project)}
+            onDismiss={dismissVisit}
+          />
+        )}
         {!leader || !picked ? (
           <>
             <Lead title={title} hint={m.views[view].hint} summary={summary} metric={board.metric} />
@@ -391,6 +419,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
                   'Wealthior-Radar.csv',
                 )
               }
+              onExportReleases={view === 'watchlist' ? exportReleases : undefined}
               x={{
                 imported: hasXCounts,
                 onOpen: () => (hasXCounts ? navigate('x') : open('x', leader)),
@@ -400,7 +429,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
             />
           </>
         )}
-        <Footer onOpenMethodology={openMethodology} />
+        <Footer onOpenMethodology={openMethodology} onSubscribe={openSubscribe} />
       </main>
 
       {dialog && (
@@ -422,6 +451,9 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
                 navigate('search');
               }}
             />
+          )}
+          {dialog === 'subscribe' && (
+            <Subscribe savedCount={watchlist.projects.length} onExport={exportReleases} />
           )}
           {dialog === 'methodology' && (
             <Methodology

@@ -9,7 +9,7 @@ export const TOPIC_COLOR: Record<TopicId, string> = {
   'ai-agents': '#55edba',
   llm: '#b69cff',
   'developer-tools': '#ffd166',
-  react: '#5aa9ff',
+  cli: '#5aa9ff',
   'self-hosted': '#ff8fa8',
   automation: '#cbe86b',
 };

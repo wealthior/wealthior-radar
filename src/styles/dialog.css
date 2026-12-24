@@ -226,6 +226,30 @@ dialog.palette {
   background: var(--accent);
 }
 
+/* Subscribe */
+.feedRows {
+  display: grid;
+  gap: 8px;
+}
+.feedRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 10px 10px 16px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+.feedRow > a {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.feedRow > a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Compare */
 .duo {
   display: grid;
@@ -393,6 +417,16 @@ dialog.palette {
 }
 
 @media (max-width: 760px) {
+  /* The name keeps a line of its own instead of breaking within a word. */
+  .profile {
+    flex-wrap: wrap;
+  }
+  .profile .who {
+    flex: 1 1 60%;
+  }
+  .profile .spacer {
+    display: none;
+  }
   dialog.panel {
     width: 100vw;
   }

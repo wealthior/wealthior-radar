@@ -12,6 +12,7 @@ export const en = {
     watchlist: 'Watchlist',
     search: 'Search',
     searchProjects: 'Search projects',
+    subscribe: 'Subscribe',
     switchLanguage: 'Auf Deutsch wechseln',
   },
   views: {
@@ -37,7 +38,7 @@ export const en = {
     },
     watchlist: {
       title: 'Your watchlist',
-      hint: 'Check GitHub for changes since you saved each project. Stored on this device.',
+      hint: 'Changes since you saved each project. Updated with every reading while a project is in the sample. Stored on this device.',
       leaders: 'Saved projects',
     },
     search: {
@@ -81,6 +82,9 @@ export const en = {
     allTopics: 'All topics',
     language: 'Language',
     allLanguages: 'All languages',
+    ready: 'Ready to try',
+    readyHint:
+      'Has a release, a licence GitHub recognises and a push in the last 14 days. Says nothing about quality.',
     clearQuery: (query: string) => `Remove the filter "${query}"`,
     xWeek: (start: string) => `${start} UTC + 7d`,
   },
@@ -90,6 +94,34 @@ export const en = {
     noMatchTitle: 'No matching projects',
     noMatchHint: 'Reset filters or search for a new topic.',
     browseAll: 'Browse all projects',
+  },
+  visit: {
+    since: (date: string) => `Since your last visit on ${date}:`,
+    releases: (count: number) =>
+      `${count} ${count === 1 ? 'release' : 'releases'} on your watchlist`,
+    arrivals: (count: number) => `${count} new ${count === 1 ? 'project' : 'projects'}`,
+    gained: (name: string, stars: string) => `${name} gained most with ${stars} stars`,
+    releasesTitle: 'Releases on your watchlist',
+    arrivalsTitle: 'New on the radar',
+    gainsTitle: 'Largest gains',
+    dismiss: 'Hide what changed',
+  },
+  subscribe: {
+    title: 'Subscribe',
+    intro:
+      'Follow the radar in your feed reader. No account and no email address. Copy a link and add it to your reader.',
+    weekly: 'The week on GitHub',
+    weeklyHint: 'Mondays: the ten largest gains and three small projects',
+    arrivals: 'All new projects',
+    arrivalsHint: 'Every project that enters the sample',
+    byTopic: 'New projects by topic',
+    releases: 'Releases of your saved projects',
+    releasesText:
+      'GitHub has a feed for the releases of every repository. This file adds those of your whole watchlist to your reader at once, through its OPML import.',
+    exportReleases: (count: number) =>
+      count === 0
+        ? 'Save a project first'
+        : `Export ${count} ${count === 1 ? 'feed' : 'feeds'} (OPML)`,
   },
   radar: {
     chartLabel: 'The ranking as a radar by topic, or as a mountain range',
@@ -109,6 +141,7 @@ export const en = {
   inspector: {
     open: 'Open on GitHub',
     details: 'Details',
+    pushed: 'Pushed',
     previous: 'Previous project',
     next: 'Next project',
     rank: (place: number, total: number) => `Rank ${place} of ${total}`,
@@ -135,6 +168,8 @@ export const en = {
     method: 'Method',
     repository: 'Repository',
     actions: 'Actions',
+    upkeep: 'Last push',
+    releaseFeeds: 'Release feeds',
     addXData: 'Add X data',
     compare: (name: string) => `Compare ${name}`,
     openOnGitHub: (name: string) => `Open ${name} on GitHub`,
@@ -157,6 +192,7 @@ export const en = {
     created: 'Created',
     lastPush: 'Last push',
     latestRelease: 'Latest release',
+    followReleases: 'Release feed',
     compare: 'Compare',
     share: 'Share',
   },
@@ -254,13 +290,13 @@ export const en = {
     comparable: (comparable: number, total: number) => `${comparable} / ${total} comparable`,
     sampleTitle: 'Sample and limitations',
     sampleText:
-      'The sample holds up to 240 public repositories from six topics. Young projects that already drew attention are added daily. When the sample is full, the projects with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are left out. That is a pattern, not proof that stars were bought. A sample can miss projects. Stars and forks do not establish real usage, security or quality. Descriptions are the authors’ claims.',
+      'The sample holds up to 240 public repositories from six topics. Young projects that already drew attention are added daily. When the sample is full, the projects with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are left out. That is a pattern, not proof that stars were bought. Tools that describe themselves as made for bulk account creation or fake audiences are left out too. A sample can miss projects. Stars and forks do not establish real usage, security or quality. Descriptions are the authors’ claims.',
     hackerNewsText:
       'Hacker News points come from direct GitHub links in up to 1,000 recent submissions over seven days via Algolia. A missing match does not rule out other discussions.',
     unavailable: 'Unavailable',
     privacyTitle: 'Your device, your keys',
     privacyText:
-      'No Radar login or analytics. Your watchlist and imported counts stay in this browser. Avatars load from GitHub. Manual searches and watchlist checks go directly to GitHub. X is optional. Its app-only token is entered locally, never in this site. Link counts exclude reposts.',
+      'No Radar login or analytics. Your watchlist, the time of your last visit and imported counts stay in this browser. Avatars load from GitHub. Manual searches and watchlist checks go directly to GitHub. X is optional. Its app-only token is entered locally, never in this site. Link counts exclude reposts.',
     fullMethod: 'Full methodology',
     xSource: 'X client source',
   },

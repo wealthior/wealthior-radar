@@ -35,6 +35,7 @@ class Report:
     added: list[str] = field(default_factory=list)
     excluded: dict[str, list[str]] = field(default_factory=dict)
     gone: list[str] = field(default_factory=list)
+    off_topic: list[str] = field(default_factory=list)
     retired: list[str] = field(default_factory=list)
     stories_refreshed: bool = True
 
@@ -51,6 +52,8 @@ class Report:
             lines.append(f"Excluded {name}: {'; '.join(signals)}")
         if self.gone:
             lines.append("No longer public, archived or now a fork: " + ", ".join(self.gone))
+        if self.off_topic:
+            lines.append("Carries none of the topics any more: " + ", ".join(self.off_topic))
         if self.retired:
             lines.append("Rotated out: " + ", ".join(self.retired))
         if not self.stories_refreshed:
@@ -96,9 +99,13 @@ def collect(feed: Feed, github: GitHub, stories: StorySource, now: int) -> tuple
         if signals:
             report.excluded[reading.name] = signals
             continue
+        followed = _followed_topics(project_topics, reading)
+        if not followed:
+            report.off_topic.append(reading.name)
+            continue
         if previous is None:
             report.added.append(reading.name)
-        projects.append(_observe(previous, reading, project_topics, now))
+        projects.append(_observe(previous, reading, followed, now))
 
     kept, rotated_out = retention.rotate(projects, now)
     for project in rotated_out:
@@ -125,13 +132,22 @@ def collect(feed: Feed, github: GitHub, stories: StorySource, now: int) -> tuple
     return next_feed, report
 
 
+def _followed_topics(found_under: list[str], reading: Reading) -> list[str]:
+    """The topics of the sample that a project belongs to, most specific first.
+
+    Those it was found under stay, even if the owner edits the topics later.
+    Topics that the sample no longer follows drop out here.
+    """
+    return [topic for topic in TOPICS if topic in found_under or topic in reading.topics]
+
+
 def _observe(previous: Project | None, reading: Reading, topics: list[str], now: int) -> Project:
     history = previous.history if previous else []
     return Project(
         node_id=reading.node_id,
         database_id=reading.database_id,
         name=reading.name,
-        topics=[topic for topic in TOPICS if topic in topics],
+        topics=topics,
         first_seen=previous.first_seen if previous else now,
         history=retention.record(history, now, reading.stars, reading.forks),
         language=reading.language,
