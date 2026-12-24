@@ -4,6 +4,11 @@
   "version": "4.2.0",
   "description": "Which GitHub projects are picking up stars? Measured growth, Hacker News links and optional X counts.",
   "license": "MIT",
+  "homepage": "https://wealthior.github.io/wealthior-radar/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wealthior/wealthior-radar.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

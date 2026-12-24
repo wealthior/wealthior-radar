@@ -20,4 +20,5 @@ They are kept simple on purpose: counts and patterns that anyone can verify on t
 - A real project can be excluded. It loses a place in a sample of 240, nothing else. If that happens often, the thresholds are in one file.
 - Purchased stars on a repository that also has genuine activity are not detected. The site says that stars are a signal of attention and not more.
 - Every exclusion is logged with its reason in the workflow run, so the effect of the rules can be reviewed.
+- A fourth rule followed in version 4.2, after a template for mass registration reached the top 15. It goes by the project's own words, because its numbers looked ordinary.
 - There is no manual blocklist. If one becomes necessary, it should be a file in the repository with a reason per entry.

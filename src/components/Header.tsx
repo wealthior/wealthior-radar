@@ -19,13 +19,13 @@ interface HeaderProps {
   onToggleLocale: () => void;
 }
 
+/** The search shortcut as the visitor's keyboard labels it. */
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
+
 /**
  * The header, and the same navigation as a tab bar at the bottom of small
  * screens, where the thumb is and five labels do not fit next to the logo.
  */
-/** The search shortcut as the visitor's keyboard labels it. */
-const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
-
 export function Header(props: HeaderProps) {
   const { m, locale } = useI18n();
   const labels: Partial<Record<ViewId, string>> = m.nav;
