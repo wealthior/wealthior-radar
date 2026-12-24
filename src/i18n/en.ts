@@ -1,3 +1,7 @@
+/** "Net stars" becomes "net stars" within a sentence, "HN points" stays. */
+const inSentence = (label: string) =>
+  label.replace(/^[A-Z](?=[a-z])/, (first) => first.toLowerCase());
+
 export const en = {
   nav: {
     discover: 'Discover',
@@ -97,9 +101,9 @@ export const en = {
   },
   stage: {
     topics: 'Topics',
-    readRadar: (metric: string) => `Further out: more ${metric}. Size: total stars.`,
+    readRadar: (metric: string) => `Further out: more ${inSentence(metric)}. Size: total stars.`,
     pickRadar: 'Pick a dot for details, a topic to zoom in.',
-    readPeaks: (metric: string) => `Every summit is a project. Height: ${metric}.`,
+    readPeaks: (metric: string) => `Every summit is a project. Height: ${inSentence(metric)}.`,
     pickPeaks: 'Pick a summit for details.',
   },
   inspector: {
@@ -250,7 +254,7 @@ export const en = {
     comparable: (comparable: number, total: number) => `${comparable} / ${total} comparable`,
     sampleTitle: 'Sample and limitations',
     sampleText:
-      'The sample holds up to 240 public repositories from six topics. Young projects that already drew attention are added daily. When the sample is full, the projects with the least growth over the last seven days make room. Repositories whose stars are evidently not organic are left out. A sample can miss projects. Stars and forks do not establish real usage, security or quality. Descriptions are the authors’ claims.',
+      'The sample holds up to 240 public repositories from six topics. Young projects that already drew attention are added daily. When the sample is full, the projects with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are left out. That is a pattern, not proof that stars were bought. A sample can miss projects. Stars and forks do not establish real usage, security or quality. Descriptions are the authors’ claims.',
     hackerNewsText:
       'Hacker News points come from direct GitHub links in up to 1,000 recent submissions over seven days via Algolia. A missing match does not rule out other discussions.',
     unavailable: 'Unavailable',

@@ -255,7 +255,7 @@ export const de: Messages = {
     comparable: (comparable, total) => `${comparable} / ${total} mit Vergleichswert`,
     sampleTitle: 'Auswahl und Grenzen',
     sampleText:
-      'Die Auswahl umfasst bis zu 240 öffentliche Projekte aus sechs Themen. Junge Projekte, die schon Aufmerksamkeit bekommen, kommen täglich dazu. Ist die Auswahl voll, machen die Projekte mit dem geringsten Zuwachs der letzten sieben Tage Platz. Projekte, deren Stars offensichtlich nicht organisch sind, bleiben draussen. Eine Auswahl kann Projekte übersehen. Stars und Forks belegen weder Nutzung noch Sicherheit oder Qualität. Beschreibungen stammen von den Autoren.',
+      'Die Auswahl umfasst bis zu 240 öffentliche Projekte aus sechs Themen. Junge Projekte, die schon Aufmerksamkeit bekommen, kommen täglich dazu. Ist die Auswahl voll, machen die Projekte mit dem geringsten Zuwachs der letzten sieben Tage Platz. Projekte, auf die eine von drei öffentlichen Regeln für auffällige Zahlen zutrifft, bleiben draussen. Das ist ein Muster, kein Beweis für gekaufte Stars. Eine Auswahl kann Projekte übersehen. Stars und Forks belegen weder Nutzung noch Sicherheit oder Qualität. Beschreibungen stammen von den Autoren.',
     hackerNewsText:
       'HN-Punkte stammen aus direkten GitHub-Links in bis zu 1’000 aktuellen Beiträgen aus sieben Tagen über Algolia. Weitere Diskussionen sind möglich.',
     unavailable: 'Nicht verfügbar',
