@@ -243,7 +243,7 @@ export const en = {
     title: 'Sources & methodology',
     radarTitle: 'How to read the radar',
     radarText:
-      'Each column is a repository. The sector indicates its topic, and thicker columns have more total stars. The taller a column, the larger its score. Positive scores also sit farther out, on a logarithmic scale; zero and negative scores stay in the inner ring. Drag the disc to turn it. The table shows exact values.',
+      'Each dot is a repository. The sector indicates its topic, and larger dots have more total stars. The farther out a dot sits, the larger its value, on a logarithmic scale; zero and negative values stay on the inner ring. The angle within a sector has no meaning. The table shows exact values.',
     changeTitle: 'Measured change',
     changeText:
       'Net stars = latest count minus an earlier count. Growth divides that difference by the earlier count. Time windows require an observation within four hours of the target. Since start begins at each project’s oldest retained reading, up to 35 days back. No baseline means pending, never zero.',

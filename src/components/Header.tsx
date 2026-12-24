@@ -58,7 +58,12 @@ export function Header(props: HeaderProps) {
           </button>
           <nav className="topNav">{links(false)}</nav>
           <div className="topTools">
-            <button type="button" className="searchButton" onClick={props.onSearch}>
+            <button
+              type="button"
+              className="searchButton"
+              aria-label={m.nav.searchProjects}
+              onClick={props.onSearch}
+            >
               <Icon name="search" />
               <span>{m.nav.searchProjects}</span>
               <kbd>{SHORTCUT}</kbd>

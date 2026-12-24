@@ -90,6 +90,7 @@ export function Lead(props: LeadProps) {
                 <button
                   type="button"
                   key={id}
+                  aria-label={m.scene[id]}
                   aria-pressed={scene.selected === id}
                   onClick={() => scene.onSelect(id)}
                 >

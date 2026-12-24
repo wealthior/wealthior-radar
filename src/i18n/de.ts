@@ -248,7 +248,7 @@ export const de: Messages = {
     title: 'Quellen und Methode',
     radarTitle: 'So liest du den Radar',
     radarText:
-      'Jede Säule ist ein Projekt. Der Sektor zeigt das Thema, dickere Säulen haben mehr Stars. Je höher eine Säule, desto grösser der Wert. Positive Werte liegen zudem auf einer logarithmischen Skala weiter aussen, null und negative Werte bleiben im inneren Ring. Die Scheibe lässt sich drehen. Die Tabelle zeigt die genauen Werte.',
+      'Jeder Punkt ist ein Projekt. Der Sektor zeigt das Thema, grössere Punkte haben mehr Stars insgesamt. Je weiter aussen ein Punkt liegt, desto grösser der Wert, auf einer logarithmischen Skala. Null und negative Werte bleiben auf dem inneren Ring. Der Winkel im Sektor hat keine Bedeutung. Die Tabelle zeigt die genauen Werte.',
     changeTitle: 'Gemessene Veränderung',
     changeText:
       'Stars netto = letzter Stand minus früherer Stand. Wachstum ist diese Differenz geteilt durch den früheren Stand. Zeitfenster brauchen einen Messpunkt mit höchstens vier Stunden Abweichung. Seit Start beginnt beim ältesten verfügbaren Stand pro Projekt, bis zu 35 Tage zurück. Ohne Vergleichswert bleibt die Änderung offen.',

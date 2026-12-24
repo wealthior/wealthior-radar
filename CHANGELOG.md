@@ -2,6 +2,13 @@
 
 Notable changes to the site, the feed and the collector.
 
+## Unreleased
+
+### Fixed
+
+- The help text still described the earlier radar with columns and a disc that could be turned. It now explains the dots.
+- On phones and tablets, the search button and the two view buttons have a name for screen readers.
+
 ## 4.1.0 · December 2026
 
 ### Added
