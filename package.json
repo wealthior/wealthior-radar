@@ -1,7 +1,7 @@
 {
   "name": "wealthior-radar",
   "private": true,
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "Which GitHub projects are picking up stars? Measured growth, Hacker News links and optional X counts.",
   "license": "MIT",
   "homepage": "https://wealthior.github.io/wealthior-radar/",
