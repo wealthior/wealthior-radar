@@ -67,7 +67,7 @@ describe('belongsToView', () => {
 
 describe('matchesFilters', () => {
   const item = measured({ topics: ['react'], language: 'Rust', description: 'Terminal UI kit' });
-  const none = { topic: '', language: '', query: '' } as const;
+  const none = { topic: '', language: '', query: '', ready: false } as const;
 
   it('combines topic, language and text', () => {
     expect(matchesFilters(item, none)).toBe(true);

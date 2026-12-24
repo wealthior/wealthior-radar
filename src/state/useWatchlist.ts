@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { decodeProject, encodeProject } from '../domain/feed';
 import { latestObservation, type Project } from '../domain/project';
+import { followFeed, withObservations } from '../domain/watchlist';
 import { fetchRepository } from '../services/github';
 import { readList, readSetting, writeList, writeSetting } from '../services/storage';
 
 const KEY = 'watch';
 const FALLBACK_KEY = 'list';
-
-/** The observation made when the project was saved is always kept, plus the most recent checks. */
-const MAX_CHECKS = 120;
 
 export type SaveResult = 'saved' | 'session-only';
 
@@ -36,24 +34,13 @@ function decodeAll(stored: unknown[]): Project[] {
 /**
  * Projects the visitor saved, each with the counters at the time of saving
  * as its baseline. Stored in IndexedDB, with localStorage as a fallback.
+ *
+ * Projects that are in the feed are brought up to date from it on load, and
+ * the result is stored, so nothing is lost if they leave the sample later.
  */
-export function useWatchlist() {
+export function useWatchlist(tracked: readonly Project[]) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    readList(KEY)
-      .catch(() => readSetting<unknown[]>(FALLBACK_KEY, []))
-      .then((stored) => {
-        if (!active) return;
-        setProjects(decodeAll(stored));
-        setReady(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const persist = useCallback(async (next: Project[]): Promise<SaveResult> => {
     setProjects(next);
@@ -65,6 +52,28 @@ export function useWatchlist() {
       return writeSetting(FALLBACK_KEY, encoded) ? 'saved' : 'session-only';
     }
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    readList(KEY)
+      .catch(() => readSetting<unknown[]>(FALLBACK_KEY, []))
+      .then((stored) => {
+        if (!active) return;
+        const saved = decodeAll(stored);
+        const current = saved.map((project) =>
+          followFeed(
+            project,
+            tracked.find((item) => item.id === project.id),
+          ),
+        );
+        if (current.some((project, index) => project !== saved[index])) void persist(current);
+        else setProjects(saved);
+        setReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [tracked, persist]);
 
   const isSaved = useCallback(
     (project: Pick<Project, 'id'>) => projects.some((saved) => saved.id === project.id),
@@ -98,8 +107,7 @@ export function useWatchlist() {
       const observation = latestObservation(current);
       if (observation[0] <= latestObservation(saved)[0])
         throw new Error('The clock went backwards');
-      const [baseline, ...checks] = saved.history;
-      const history = [baseline, ...checks.slice(-(MAX_CHECKS - 1)), observation];
+      const history = withObservations(saved, [observation]);
       await persist(
         projects.map((item) =>
           item.id === saved.id ? { ...item, pushedOn: current.pushedOn, history } : item,

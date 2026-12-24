@@ -17,7 +17,11 @@ Radar reads the public star and fork counters of a sample of young repositories 
 - See what entered the sample in the last 72 hours under **New**.
 - See which tracked projects were linked on Hacker News this week.
 - Compare two projects over the same period and export the result as an image for a post.
-- Save projects to a watchlist. It records the counters at that moment and shows the change whenever you check again.
+- Save projects to a watchlist. It records the counters at that moment and follows the project with every new reading.
+- Come back and see what changed since your last visit: new projects, the largest gains, and releases on your watchlist.
+- Subscribe in a feed reader: the week in one entry every Monday, or new projects, all or by topic. No email address needed.
+- Take the release feeds of your whole watchlist to your reader as one OPML file.
+- See last push, release and licence in the list, and filter for projects that are ready to try.
 - Search GitHub beyond the sample for young repositories on any topic.
 - Link to any view. The address bar always points to what is on screen.
 
@@ -41,7 +45,7 @@ The screenshots show the sample feed in this repository. Where an owner's avatar
 
 Net stars is the latest reading minus an earlier one, so unstars lower it. A time window only shows a value if there is a reading within four hours of its start. Otherwise the project is listed as pending rather than given a guessed number.
 
-The sample holds up to 240 repositories. Young projects that already drew attention are added daily; when the sample is full, those with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are excluded. That is a pattern, not proof that stars were bought.
+The sample holds up to 240 repositories. Young projects that already drew attention are added daily; when the sample is full, those with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are excluded. That is a pattern, not proof that stars were bought. Tools that describe themselves as made for bulk account creation or fake audiences are left out as well.
 
 Stars measure attention, not quality or adoption. The [methodology](docs/methodology.md) spells out every rule and what the numbers cannot tell you.
 
@@ -53,7 +57,7 @@ The feed behind the site is a single JSON file, updated every six hours and serv
 curl https://wealthior.github.io/wealthior-radar/feed.json
 ```
 
-Its format is documented in [docs/feed.md](docs/feed.md). The history of every observation is on the [`data` branch](https://github.com/wealthior/wealthior-radar/commits/data).
+The Atom feeds are under `feeds/`, for example [`feeds/weekly.xml`](https://wealthior.github.io/wealthior-radar/feeds/weekly.xml). The format of the JSON file is documented in [docs/feed.md](docs/feed.md). The history of every observation is on the [`data` branch](https://github.com/wealthior/wealthior-radar/commits/data).
 
 ## How it is built
 

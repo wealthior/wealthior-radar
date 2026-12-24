@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { decodeFeed } from './domain/feed';
+import { DAY } from './domain/metrics';
 import { feedJson, NOW, project } from './test/factories';
 
 const feed = decodeFeed(
@@ -169,6 +170,65 @@ describe('App', () => {
     render(<App feed={feed} />);
     await user.keyboard('{Control>}k{/Control}');
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Keyword' }));
+  });
+
+  it('greets a first visit without a comparison and a later one with what changed', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App feed={feed} />);
+    expect(screen.queryByText(/Since your last visit/)).toBeNull();
+    unmount();
+
+    const later = decodeFeed({
+      ...feedJson([
+        project({ id: 1, name: 'acme/rocket', stars: [1000, 1500, 1800] }),
+        project({ id: 9, name: 'fresh/face', stars: [70] }),
+      ]),
+    });
+    // The first visit saw the reading from a day before.
+    localStorage.setItem('wr3:visit', JSON.stringify({ seen: NOW - DAY, since: null }));
+    const second = render(<App feed={later} />);
+    const summary = () => screen.queryByText(/Since your last visit/)?.closest('summary');
+    expect(summary()?.textContent).toContain('1 new project · rocket gained most with +300 stars');
+    second.unmount();
+
+    // Reloading shows the same comparison again, until it is dismissed.
+    render(<App feed={later} />);
+    expect(summary()?.textContent).toContain('1 new project');
+    await user.click(screen.getByRole('button', { name: 'Hide what changed' }));
+    expect(summary()).toBeUndefined();
+  });
+
+  it('filters for projects that are ready to try', async () => {
+    const user = userEvent.setup();
+    const pushedOn = new Date(NOW * 1000).toISOString().slice(0, 10);
+    const release = { tagName: 'v3.1.0', publishedAt: '2027-01-10T00:00:00Z' };
+    const mixed = decodeFeed(
+      feedJson([
+        project({ id: 1, name: 'a/released', pushedOn, release }),
+        project({ id: 2, name: 'a/bare', pushedOn }),
+      ]),
+    );
+    render(<App feed={mixed} />);
+    const row = within(screen.getByRole('table')).getByRole('row', { name: /released/ });
+    expect(row.textContent).toContain('todayv3.1.0 · MIT');
+    await user.click(screen.getByRole('button', { name: 'Ready to try' }));
+    expect(leaders()).toEqual(['released']);
+    expect(location.hash).toBe('#ready=1');
+  });
+
+  it('offers the feeds with absolute addresses', async () => {
+    const user = userEvent.setup();
+    render(<App feed={feed} />);
+    await user.click(screen.getAllByRole('button', { name: 'Subscribe' })[0]);
+    const dialog = within(screen.getByRole('dialog', { name: 'Subscribe' }));
+    expect(dialog.getByRole('link', { name: /The week on GitHub/ })).toHaveProperty(
+      'href',
+      `${location.origin}/feeds/weekly.xml`,
+    );
+    expect(dialog.getByRole('button', { name: 'Save a project first' })).toHaveProperty(
+      'disabled',
+      true,
+    );
   });
 
   it('finds tracked projects from the search dialog', async () => {

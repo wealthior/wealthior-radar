@@ -10,6 +10,7 @@ export const de: Messages = {
     watchlist: 'Merkliste',
     search: 'Suchen',
     searchProjects: 'Projekte suchen',
+    subscribe: 'Abonnieren',
     switchLanguage: 'Switch to English',
   },
   views: {
@@ -35,7 +36,7 @@ export const de: Messages = {
     },
     watchlist: {
       title: 'Deine Merkliste',
-      hint: 'Veränderungen seit dem Speichern prüfen. Nur auf diesem Gerät gespeichert.',
+      hint: 'Veränderungen seit dem Speichern. Jede neue Messung zählt, solange ein Projekt in der Auswahl ist. Nur auf diesem Gerät gespeichert.',
       leaders: 'Gemerkt',
     },
     search: {
@@ -79,6 +80,9 @@ export const de: Messages = {
     allTopics: 'Alle Themen',
     language: 'Sprache',
     allLanguages: 'Alle Sprachen',
+    ready: 'Zum Ausprobieren',
+    readyHint:
+      'Mit Release, erkannter Lizenz und einem Push in den letzten 14 Tagen. Sagt nichts über die Qualität.',
     clearQuery: (query) => `Filter «${query}» entfernen`,
     xWeek: (start) => `${start} UTC + 7T`,
   },
@@ -88,6 +92,33 @@ export const de: Messages = {
     noMatchTitle: 'Keine passenden Projekte',
     noMatchHint: 'Setze die Filter zurück oder suche ein Thema.',
     browseAll: 'Alle Projekte ansehen',
+  },
+  visit: {
+    since: (date) => `Seit deinem letzten Besuch am ${date}:`,
+    releases: (count) => `${count} ${count === 1 ? 'Release' : 'Releases'} auf deiner Merkliste`,
+    arrivals: (count) => `${count} ${count === 1 ? 'neues Projekt' : 'neue Projekte'}`,
+    gained: (name, stars) => `${name} mit ${stars} Stars vorne`,
+    releasesTitle: 'Releases auf deiner Merkliste',
+    arrivalsTitle: 'Neu im Radar',
+    gainsTitle: 'Grösste Zuwächse',
+    dismiss: 'Änderungen ausblenden',
+  },
+  subscribe: {
+    title: 'Abonnieren',
+    intro:
+      'Folge dem Radar in deinem Feedreader. Ohne Konto, ohne Mailadresse. Link kopieren und im Reader hinzufügen. Die Feeds sind auf Englisch.',
+    weekly: 'Die Woche auf GitHub',
+    weeklyHint: 'Montags: die zehn grössten Zuwächse und drei kleine Projekte',
+    arrivals: 'Alle neuen Projekte',
+    arrivalsHint: 'Jedes Projekt, das neu in die Auswahl kommt',
+    byTopic: 'Neue Projekte nach Thema',
+    releases: 'Releases deiner gemerkten Projekte',
+    releasesText:
+      'GitHub hat für jedes Repository einen Feed mit den Releases. Mit dieser Datei holst du die Feeds deiner ganzen Merkliste auf einmal in deinen Reader, über dessen OPML-Import.',
+    exportReleases: (count) =>
+      count === 0
+        ? 'Zuerst ein Projekt merken'
+        : `${count} ${count === 1 ? 'Feed' : 'Feeds'} exportieren (OPML)`,
   },
   radar: {
     chartLabel: 'Die Rangliste als Radar nach Thema oder als Bergkette',
@@ -107,6 +138,7 @@ export const de: Messages = {
   inspector: {
     open: 'Auf GitHub öffnen',
     details: 'Details',
+    pushed: 'Letzter Push',
     previous: 'Vorheriges Projekt',
     next: 'Nächstes Projekt',
     rank: (place, total) => `Rang ${place} von ${total}`,
@@ -133,6 +165,8 @@ export const de: Messages = {
     method: 'Methode',
     repository: 'Projekt',
     actions: 'Aktionen',
+    upkeep: 'Letzter Push',
+    releaseFeeds: 'Release-Feeds',
     addXData: 'X-Daten hinzufügen',
     compare: (name) => `${name} vergleichen`,
     openOnGitHub: (name) => `${name} auf GitHub öffnen`,
@@ -155,6 +189,7 @@ export const de: Messages = {
     created: 'Erstellt',
     lastPush: 'Letzter Push',
     latestRelease: 'Letzte Version',
+    followReleases: 'Release-Feed',
     compare: 'Vergleichen',
     share: 'Teilen',
   },
@@ -255,13 +290,13 @@ export const de: Messages = {
     comparable: (comparable, total) => `${comparable} / ${total} mit Vergleichswert`,
     sampleTitle: 'Auswahl und Grenzen',
     sampleText:
-      'Die Auswahl umfasst bis zu 240 öffentliche Projekte aus sechs Themen. Junge Projekte, die schon Aufmerksamkeit bekommen, kommen täglich dazu. Ist die Auswahl voll, machen die Projekte mit dem geringsten Zuwachs der letzten sieben Tage Platz. Projekte, auf die eine von drei öffentlichen Regeln für auffällige Zahlen zutrifft, bleiben draussen. Das ist ein Muster, kein Beweis für gekaufte Stars. Eine Auswahl kann Projekte übersehen. Stars und Forks belegen weder Nutzung noch Sicherheit oder Qualität. Beschreibungen stammen von den Autoren.',
+      'Die Auswahl umfasst bis zu 240 öffentliche Projekte aus sechs Themen. Junge Projekte, die schon Aufmerksamkeit bekommen, kommen täglich dazu. Ist die Auswahl voll, machen die Projekte mit dem geringsten Zuwachs der letzten sieben Tage Platz. Projekte, auf die eine von drei öffentlichen Regeln für auffällige Zahlen zutrifft, bleiben draussen. Das ist ein Muster, kein Beweis für gekaufte Stars. Auch Werkzeuge, die sich selbst als Hilfe für Massenregistrierungen oder gefälschte Reichweite beschreiben, bleiben draussen. Eine Auswahl kann Projekte übersehen. Stars und Forks belegen weder Nutzung noch Sicherheit oder Qualität. Beschreibungen stammen von den Autoren.',
     hackerNewsText:
       'HN-Punkte stammen aus direkten GitHub-Links in bis zu 1’000 aktuellen Beiträgen aus sieben Tagen über Algolia. Weitere Diskussionen sind möglich.',
     unavailable: 'Nicht verfügbar',
     privacyTitle: 'Dein Gerät, deine Schlüssel',
     privacyText:
-      'Kein Radar-Login oder Tracking. Merkliste und importierte Zahlen bleiben in diesem Browser. Avatare kommen von GitHub. Suchanfragen und manuelle Abgleiche gehen direkt an GitHub. X ist optional. Das App-Token bleibt im lokalen Abruf. Die Linkzahlen schliessen Reposts aus.',
+      'Kein Radar-Login oder Tracking. Merkliste, Zeitpunkt deines letzten Besuchs und importierte Zahlen bleiben in diesem Browser. Avatare kommen von GitHub. Suchanfragen und manuelle Abgleiche gehen direkt an GitHub. X ist optional. Das App-Token bleibt im lokalen Abruf. Die Linkzahlen schliessen Reposts aus.',
     fullMethod: 'Ganze Methode',
     xSource: 'Code des X-Clients',
   },

@@ -15,6 +15,7 @@ interface HeaderProps {
   savedCount: number;
   onNavigate: (view: ViewId) => void;
   onSearch: () => void;
+  onSubscribe: () => void;
   onToggleLocale: () => void;
 }
 
@@ -67,6 +68,15 @@ export function Header(props: HeaderProps) {
               <Icon name="search" />
               <span>{m.nav.searchProjects}</span>
               <kbd>{SHORTCUT}</kbd>
+            </button>
+            <button
+              type="button"
+              className="iconButton"
+              aria-label={m.nav.subscribe}
+              title={m.nav.subscribe}
+              onClick={props.onSubscribe}
+            >
+              <Icon name="feed" />
             </button>
             <button
               type="button"

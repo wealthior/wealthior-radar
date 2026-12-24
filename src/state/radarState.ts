@@ -4,7 +4,14 @@ import { type Filters, SORT_KEYS, type SortKey, VIEW_METRIC, type ViewId } from 
 import { isTopicId } from '../domain/topics';
 
 export type DialogId =
-  'details' | 'compare' | 'share' | 'share-comparison' | 'x' | 'search' | 'methodology';
+  | 'details'
+  | 'compare'
+  | 'share'
+  | 'share-comparison'
+  | 'x'
+  | 'search'
+  | 'methodology'
+  | 'subscribe';
 
 export interface RadarState {
   view: ViewId;
@@ -30,7 +37,7 @@ export type RadarAction =
   | { type: 'close' }
   | { type: 'restore'; state: RadarState };
 
-const NO_FILTERS: Filters = { topic: '', language: '', query: '' };
+const NO_FILTERS: Filters = { topic: '', language: '', query: '', ready: false };
 
 export function initialState(window: TimeWindow, view: ViewId = 'discover'): RadarState {
   return {
@@ -93,6 +100,7 @@ export function toFragment(state: RadarState, defaultWindow: TimeWindow): string
   if (state.filters.topic) params.set('topic', state.filters.topic);
   if (state.filters.language) params.set('language', state.filters.language);
   if (state.filters.query) params.set('q', state.filters.query);
+  if (state.filters.ready) params.set('ready', '1');
   const usesWindow = state.view === 'discover' || state.view === 'gems';
   if (usesWindow && state.window !== defaultWindow) params.set('window', String(state.window));
   if (state.sort.key !== fallback.sort.key || state.sort.ascending)
@@ -132,6 +140,7 @@ export function fromFragment(fragment: string, defaultWindow: TimeWindow): Radar
       topic: isTopicId(topic) ? topic : '',
       language: (params.get('language') ?? '').slice(0, 40),
       query: (params.get('q') ?? '').slice(0, 70),
+      ready: params.get('ready') === '1',
     },
     window: window ?? defaultWindow,
     sort: sortKey ? { key: sortKey, ascending: !sort.startsWith('-') } : state.sort,

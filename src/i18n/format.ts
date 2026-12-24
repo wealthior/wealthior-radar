@@ -12,6 +12,8 @@ export interface Format {
   date(seconds: number): string;
   /** Date and time in UTC, for example "Dec 22 · 18:28 UTC". */
   dateTime(seconds: number): string;
+  /** "today", "yesterday", "3 days ago". */
+  daysAgo(days: number): string;
 }
 
 export const NOTHING = '·';
@@ -28,6 +30,7 @@ export function createFormat(locale: Locale): Format {
     signDisplay: 'exceptZero',
   });
   const day = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const relative = new Intl.RelativeTimeFormat(tag, { numeric: 'auto' });
   const date = (seconds: number) => day.format(seconds * 1000);
   return {
     number: (value) => plain.format(value),
@@ -37,5 +40,6 @@ export function createFormat(locale: Locale): Format {
     date,
     dateTime: (seconds) =>
       `${date(seconds)} · ${new Date(seconds * 1000).toISOString().slice(11, 16)} UTC`,
+    daysAgo: (days) => relative.format(-days, 'day'),
   };
 }

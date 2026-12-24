@@ -45,6 +45,16 @@ The keys are short because every visitor downloads the file.
 }
 ```
 
+## Atom feeds
+
+| File                    | Entries                                                     |
+| ----------------------- | ----------------------------------------------------------- |
+| `feeds/weekly.xml`      | One about the last full week, from Monday                   |
+| `feeds/new.xml`         | One per project that entered the sample in the last 14 days |
+| `feeds/new-<topic>.xml` | The same for one topic, for example `feeds/new-llm.xml`     |
+
+They are written from `feed.json` when the site is built. Entry IDs are stable, so a reader shows each entry once.
+
 ## Guarantees
 
 - `rows` is sorted by `uid` and contains each repository once.

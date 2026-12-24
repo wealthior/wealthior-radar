@@ -5,7 +5,12 @@ export const REPOSITORY_URL = 'https://github.com/wealthior/wealthior-radar';
 const LABS_URL = 'https://www.wealthiorlabs.ch';
 const FEED_URL = './feed.json';
 
-export function Footer({ onOpenMethodology }: { onOpenMethodology: () => void }) {
+interface FooterProps {
+  onOpenMethodology: () => void;
+  onSubscribe: () => void;
+}
+
+export function Footer({ onOpenMethodology, onSubscribe }: FooterProps) {
   const { m } = useI18n();
   return (
     <footer className="foot">
@@ -18,6 +23,9 @@ export function Footer({ onOpenMethodology }: { onOpenMethodology: () => void })
       <a href={FEED_URL} target="_blank" rel="noreferrer">
         {m.footer.data} <Icon name="external" size={16} />
       </a>
+      <button type="button" onClick={onSubscribe}>
+        {m.nav.subscribe}
+      </button>
       <button type="button" onClick={onOpenMethodology}>
         {m.footer.sources}
       </button>

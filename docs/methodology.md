@@ -33,7 +33,17 @@ History is kept for **35 days**.
 - **New** lists projects that entered the sample less than **72 hours** ago, ranked by the stars gained since their first observation. The feed records the arrival in `seen`, so the view does not depend on how much history is retained.
 - **Community** lists projects with a Hacker News story in the last seven days.
 
-`src/domain/metrics.ts`, `src/domain/ranking.ts`, `collector/radar/retention.py`
+### Last push, release and licence
+
+These come from GitHub with every reading. The age of the last push is counted in calendar days (UTC) up to the reading, not up to the moment you look.
+
+The filter **Ready to try** keeps projects that have a release, a licence GitHub can identify, and a push in the last **14 days**. It answers whether you could try something today. It does not say that a project is good, safe or maintained in the long run.
+
+### Since your last visit
+
+The browser remembers the time of the newest reading it has shown you. When a newer one is there, the page lists what happened in between: projects that entered the sample, the largest gains measured from the reading you saw, and releases of saved projects. A gain needs a reading within four hours of that time, as everywhere else. Nothing about your visits leaves the browser.
+
+`src/domain/metrics.ts`, `src/domain/ranking.ts`, `src/domain/upkeep.ts`, `src/domain/visit.ts`, `collector/radar/retention.py`
 
 ## The sample
 
@@ -64,13 +74,16 @@ A project that was rotated out is not picked up again by discovery. Repositories
 
 Stars can be bought. A ranking by star growth is only useful if the obvious cases stay out, so a repository is excluded when one of these holds:
 
-| Signal               | Rule                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| No forks             | 100 stars or more and not a single fork                                                                       |
-| Hardly any forks     | 300 stars or more and fewer than 3 forks per 1,000 stars                                                      |
-| Search-phrase topics | Three or more topics shaped like search queries, such as `install-…`, `…-windows-11`, `…-tutorial`, `…-crack` |
+| Signal               | Rule                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| No forks             | 100 stars or more and not a single fork                                                                                         |
+| Hardly any forks     | 300 stars or more and fewer than 3 forks per 1,000 stars                                                                        |
+| Search-phrase topics | Three or more topics shaped like search queries, such as `install-…`, `…-windows-11`, `…-tutorial`, `…-crack`                   |
+| Made for abuse       | The description or a topic names bulk account creation or fake audiences, such as `account generator`, `follower bot`, `注册机` |
 
-The rules come from repositories that had entered the sample in December 2026: pages named after commercial video software, created on the same day, with close to 400 stars each and not one fork.
+The first three rules come from repositories that had entered the sample in December 2026: pages named after commercial video software, created on the same day, with close to 400 stars each and not one fork.
+
+The fourth rule is about purpose, not about stars. It goes by the project's own words and only by phrases that hardly mean anything else.
 
 The rules are deliberately few, so that anyone can check why a repository is missing. They can exclude a legitimate project; that costs one entry in a sample. They also do not catch purchased stars on a repository that has real forks. Every exclusion is written to the log of the run with its reason.
 
@@ -88,11 +101,19 @@ Only direct links count. A story that links to a project's website, or a mention
 
 Radar itself has no data from X. Counts appear only if you import them with the [X client](../x-client/radar_x.py): posts that contain a link to the repository, without reposts, for the seven complete UTC days before the run. Mentions without a link are not counted. A project without imported counts shows nothing, which is different from zero.
 
+## Feeds
+
+`feeds/new.xml` and one feed per topic list the projects that entered the sample in the last 14 days, 50 at most, with the counters they had when they entered.
+
+`feeds/weekly.xml` has one entry about the last full week, Monday to Monday in UTC: the ten largest gains and up to three projects of 20 to 999 stars with the highest growth. All projects are measured between the same two readings, the ones closest to the two Mondays and at most a day away. The entry names both times, so a missed run is visible. A project without both readings is not ranked. The feed holds only the latest week, because projects that have left the sample since would be missing from a ranking of older ones.
+
+`src/domain/atom.ts`
+
 ## Watchlist and GitHub search
 
-Both happen in your browser and go directly to GitHub's public REST API.
+The search and manual checks happen in your browser and go directly to GitHub's public REST API.
 
-A saved project keeps the counters from the moment you saved it. _Check GitHub now_ reads the current counters and shows the difference. If the repository under that name is no longer the same one (a different ID), no comparison is made.
+A saved project keeps the counters from the moment you saved it. While it is in the sample, every new reading is added when you open the site. For the others, _Check GitHub now_ reads the current counters and shows the difference. If the repository under that name is no longer the same one (a different ID), no comparison is made.
 
 The search returns up to 50 public repositories created 3 to 90 days ago with at least 20 stars, ordered by stars. They have a single observation and therefore no change until you save them and check again.
 
