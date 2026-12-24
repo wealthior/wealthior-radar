@@ -10,6 +10,11 @@ Notable changes to the site, the feed and the collector.
 
 ### Fixed
 
+- The mountain view stays when the topic, the period, a filter or the size of the window changes. It used to flash back to the radar each time.
+- Saving a project or sorting the table no longer replays the change of view.
+- Names on the summits no longer cover each other or leave the stage, and are only shortened where there is no room.
+- With a topic chosen, all of its projects carry its colour.
+- The keyboard skips the cards of the radar while the mountains are shown.
 - When a topic has no projects, the list of topics is aligned again, and the page no longer scrolls sideways on a phone.
 
 ## 4.2.0 · December 2026

@@ -51,12 +51,16 @@ export interface Model {
   rings: number[];
   /** 0 shows the radar, 1 the mountain range. */
   mix: number;
+  /** How far the current range has risen, from 0 to 1. Below 1 it stands in front of the previous one. */
+  rise: number;
   /** 0 shows six sectors, 1 one topic fanned out over the whole dial. */
   focus: number;
   picked: number;
   hovered: number;
   terrain: Terrain | null;
   range: HTMLCanvasElement | null;
+  /** The range of the ranking before, until the new one has risen. */
+  previousRange: HTMLCanvasElement | null;
 }
 
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
@@ -344,11 +348,35 @@ export function paintRadar(g: CanvasRenderingContext2D, model: Model, time: numb
   g.globalAlpha = 1;
 }
 
+/**
+ * Replace the mountain range. A new ranking rises in front of the old one.
+ * The view stays what it is: only `mix` decides between radar and mountains.
+ */
+export function showRange(
+  model: Model,
+  next: { terrain: Terrain; range: HTMLCanvasElement },
+  rises: boolean,
+): void {
+  const inView = model.mix === 1 && model.range !== null;
+  model.previousRange = rises && inView ? model.range : null;
+  model.rise = rises && inView ? 0 : 1;
+  model.terrain = next.terrain;
+  model.range = next.range;
+}
+
+/** What a frame shows. Both views are painted only while one turns into the other. */
+export const visibleLayers = ({ mix }: Pick<Model, 'mix'>) => ({
+  radar: mix < 0.999,
+  range: mix > 0.001,
+  travel: mix > 0.001 && mix < 0.999,
+});
+
 export function paintRange(g: CanvasRenderingContext2D, model: Model, time: number) {
   const { terrain, range, width, height, wide } = model;
   if (!terrain || !range) return;
-  const raised = easeInOut(model.mix);
-  const opacity = clamp(model.mix * 1.6);
+  const visible = clamp(model.mix * 1.6);
+  const raised = easeInOut(model.mix) * (0.55 + 0.45 * easeOut(model.rise));
+  const opacity = visible * clamp(model.rise * 2.5);
   const top = height * (1 - raised);
   const lifted = (y: number) => height - (height - y) * raised;
   const peaks = terrain.summits.filter((summit) => summit.peak);
@@ -363,8 +391,14 @@ export function paintRange(g: CanvasRenderingContext2D, model: Model, time: numb
       leader.x,
       lifted(leader.y) + height * 0.16,
       height * (wide ? 0.8 : 0.72),
-      opacity * (0.5 + 0.04 * Math.sin(time * 0.45)),
+      visible * (0.5 + 0.04 * Math.sin(time * 0.45)),
     );
+  if (model.previousRange) {
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = visible * (1 - easeOut(model.rise));
+    g.drawImage(model.previousRange, 0, 0, width, height);
+    g.globalCompositeOperation = 'lighter';
+  }
   for (const peak of peaks)
     light(g, '#ff9a50', peak.x, lifted(peak.y) + 14, peak.spread * 2.1, opacity * 0.3);
   g.globalCompositeOperation = 'source-over';

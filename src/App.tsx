@@ -25,7 +25,7 @@ import type { Feed } from './domain/feed';
 import { findBaseline, HOUR, type MeasuredProject, type TimeWindow } from './domain/metrics';
 import { toOpml } from './domain/opml';
 import type { Project } from './domain/project';
-import { closestInStars, matchesFilters, type ViewId } from './domain/ranking';
+import { closestInStars, compareBy, matchesFilters, type ViewId } from './domain/ranking';
 import { select } from './domain/selection';
 import { TOPICS, type TopicId } from './domain/topics';
 import { changesSince } from './domain/visit';
@@ -42,6 +42,9 @@ import { useWatchlist } from './state/useWatchlist';
 import { useXCounts } from './state/useXCounts';
 
 type Preferences = ReturnType<typeof usePreferences>;
+
+/** Stands in for the watchlist where the view does not show it. */
+const NO_PROJECTS: Project[] = [];
 
 /** After this long without a new observation the label says "Snapshot" instead of "Updated". */
 const STALE_AFTER = 36 * HOUR;
@@ -88,16 +91,22 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
   const window = isAvailable(state.window) ? state.window : defaultWindow;
   const ranksByChange = view === 'discover' || view === 'gems';
 
-  const { tracked, known, inView, rows, board } = useMemo(
+  // Saving a project must not count as a new ranking, or the stage would play its change again.
+  const saved = view === 'watchlist' ? watchlist.projects : NO_PROJECTS;
+  const { tracked, known, inView, matching, board } = useMemo(
     () =>
       select(
-        { tracked: feed.projects, saved: watchlist.projects, found: search.projects, xCounts },
+        { tracked: feed.projects, saved, found: search.projects, xCounts },
         view,
         window,
         filters,
-        sort,
       ),
-    [feed, watchlist.projects, search.projects, xCounts, view, window, filters, sort],
+    [feed, saved, search.projects, xCounts, view, window, filters],
+  );
+  // Kept apart from the ranking, so sorting the table does not touch the stage.
+  const rows = useMemo(
+    () => [...matching].sort(compareBy(sort.key, sort.ascending)),
+    [matching, sort],
   );
 
   const sinceVisit = useMemo(

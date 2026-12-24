@@ -173,9 +173,12 @@
 .leaderCards {
   transition:
     opacity 0.5s,
-    transform 0.7s;
+    transform 0.7s,
+    visibility 0.5s;
 }
+/* Hidden, not only transparent, so the keyboard skips the cards too. */
 .showsPeaks .leaderCards {
+  visibility: hidden;
   opacity: 0;
   transform: translateY(10px);
 }
@@ -249,6 +252,9 @@
   text-align: center;
   white-space: nowrap;
   pointer-events: auto;
+  transition:
+    left 0.7s var(--ease),
+    top 0.7s var(--ease);
   animation: summit 0.8s calc(0.35s + var(--place) * 90ms) var(--ease) both;
 }
 @keyframes summit {
@@ -273,7 +279,7 @@
 }
 .summit strong {
   overflow: hidden;
-  max-width: 190px;
+  max-width: var(--widest);
   font-weight: 700;
   font-size: 20px;
   line-height: 1.1;
@@ -737,7 +743,6 @@
     display: none;
   }
   .summit strong {
-    max-width: 84px;
     font-size: 13.5px;
   }
   .summit b {

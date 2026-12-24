@@ -122,6 +122,8 @@ The ranking is shown on one canvas, either as a radar or as a mountain range. Na
 - `components/radar/geometry.ts` holds what is neither layout nor drawing: the points of the dial, the column of leader cards ordered so that no two lines cross, labels that make room for each other, and what lies under the pointer.
 - `components/radar/paint.ts` draws a frame from a model. `components/radar/Stage.tsx` owns that model, moves it towards the current layout a little each frame and renders the elements on top.
 
+A new ranking never changes the view: in the mountains, the new range rises in front of the old one.
+
 Dots keep their identity between layouts. When the topic, the period or the view changes, each dot travels to its new place instead of jumping, and when the view changes to the mountains the leaders travel to their summits.
 
 The dial is a field of fine points. The beam is one line that lights the points it passes; they cool down behind it, and a dot brightens as the beam crosses it. That is the whole effect: there is no glow, and nothing pulses.

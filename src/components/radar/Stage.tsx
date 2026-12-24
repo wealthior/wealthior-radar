@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n';
 import { formatMetric } from '../metricText';
 import { Avatar } from '../ui/Avatar';
 import { LOSS, TOPIC_COLOR, topicColor } from './colors';
-import { bearingOf, cardColumn, closest, dialPoints, liftLabels, POINT_SIZE } from './geometry';
+import { bearingOf, cardColumn, closest, dialPoints, POINT_SIZE, placeLabels } from './geometry';
 import { layoutDisc } from './layout';
 import {
   BADGE,
@@ -19,6 +19,8 @@ import {
   paintRange,
   paintTravel,
   SWEEP,
+  showRange,
+  visibleLayers,
 } from './paint';
 import { createTerrain, PEAKS, type Summit, type Terrain } from './terrain';
 
@@ -42,7 +44,39 @@ const LEADERS = 5;
 const CARD_HEIGHT = 58;
 const CARD_GAP = 12;
 const SCENE_CHANGE = 1150;
+const RANGE_RISE = 900;
+/** Up to this width the names on the summits are set smaller, as in the style sheet. */
+const COMPACT = 720;
+/** Sizes of the names on the summits in pixels, following `.summit` in the style sheet. */
+const SUMMIT_LABEL = {
+  full: {
+    stem: 34,
+    gap: 8,
+    leader: { font: 30, widest: 280, height: 70, icon: 44 },
+    peak: { font: 20, widest: 190, height: 50, icon: 34 },
+  },
+  compact: {
+    stem: 21,
+    gap: 5,
+    leader: { font: 21, widest: 140, height: 49, icon: 36 },
+    peak: { font: 13.5, widest: 84, height: 36, icon: 26 },
+  },
+} as const;
+/** Labels end a little above their summit and keep this distance from the sides. */
+const LABEL_OFFSET = 10;
+const EDGE = 34;
 const TICKS = { wide: [10, 16, 20, 27], narrow: [6, 11, 14, 19] } as const;
+
+let ruler: CanvasRenderingContext2D | null = null;
+
+/** Width of a name on a summit in pixels. */
+function nameWidth(name: string, font: number): number {
+  ruler ??= document.createElement('canvas').getContext('2d');
+  if (!ruler) return name.length * font * 0.56;
+  ruler.font = `700 ${font}px "Schibsted Grotesk", system-ui, sans-serif`;
+  // The style sheet sets the letters 2 % closer.
+  return ruler.measureText(name).width - 0.02 * font * name.length + 2;
+}
 
 const prefersStill = () =>
   typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,7 +113,7 @@ export function Stage(props: StageProps) {
   const radius = Math.max(
     40,
     wide
-      ? Math.min(196, height / 2 - 72)
+      ? Math.min(196, height / 2 - 80)
       : named
         ? Math.min(width * 0.34, height * 0.36, 190)
         : Math.min(width / 2 - 30, height * 0.43),
@@ -114,16 +148,20 @@ export function Stage(props: StageProps) {
     levels: new Uint8Array(0),
     rings: [],
     mix: scene === 'peaks' ? 1 : 0,
+    rise: 1,
     focus: 0,
     picked: picked.id,
     hovered: -1,
     terrain: null,
     range: null,
+    previousRange: null,
   });
   const motion = useRef({
     startedAt: 0,
     last: 0,
     change: null as { from: number; to: number; at: number } | null,
+    risesSince: 0,
+    ranking: null as Board | null,
     singleTopic: false,
     draw: () => {},
   });
@@ -219,7 +257,9 @@ export function Stage(props: StageProps) {
   useEffect(() => {
     if (scene !== 'peaks' || width === 0 || board.projects.length === 0) return;
     const state = model.current;
-    const next = createTerrain(board.projects, board.metric, width, height, wide);
+    const { stem, gap, leader } = SUMMIT_LABEL[width <= COMPACT ? 'compact' : 'full'];
+    const headroom = LABEL_OFFSET + stem + leader.height + gap + leader.icon + 4;
+    const next = createTerrain(board.projects, board.metric, width, height, wide, headroom);
     const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
     const range = document.createElement('canvas');
     range.width = Math.round(width * ratio);
@@ -229,13 +269,11 @@ export function Stage(props: StageProps) {
       context.scale(ratio, ratio);
       next.paint(context);
     }
-    // A new ranking rises again instead of swapping in place.
-    if (state.terrain && state.mix === 1 && !prefersStill()) {
-      state.mix = 0.3;
-      motion.current.change = { from: 0.3, to: 1, at: performance.now() };
-    }
-    state.terrain = next;
-    state.range = range;
+    // A new ranking rises. A new size only redraws the one on screen.
+    const isNewRanking = motion.current.ranking !== board;
+    motion.current.ranking = board;
+    motion.current.risesSince = performance.now();
+    showRange(state, { terrain: next, range }, isNewRanking && !prefersStill());
     setTerrain(next);
     motion.current.draw();
   }, [scene, board, width, height, wide]);
@@ -276,6 +314,10 @@ export function Stage(props: StageProps) {
         state.mix = run.change.from + (run.change.to - run.change.from) * progress;
         if (progress >= 1) run.change = null;
       }
+      if (state.rise < 1) {
+        state.rise = Math.min(1, (now - run.risesSince) / RANGE_RISE);
+        if (state.rise === 1) state.previousRange = null;
+      }
       const pull = still ? 1 : 1 - Math.exp(-elapsed * 5.5);
       state.focus += ((run.singleTopic ? 1 : 0) - state.focus) * pull;
       for (const [id, blip] of state.blips) {
@@ -289,9 +331,10 @@ export function Stage(props: StageProps) {
       }
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
       g.clearRect(0, 0, state.width, state.height);
-      if (state.mix < 0.999) paintRadar(g, state, time, now);
-      if (state.mix > 0.001) paintRange(g, state, time);
-      if (state.mix > 0.001 && state.mix < 0.999) paintTravel(g, state);
+      const layers = visibleLayers(state);
+      if (layers.radar) paintRadar(g, state, time, now);
+      if (layers.range) paintRange(g, state, time);
+      if (layers.travel) paintTravel(g, state);
 
       // The bezel answers the beam: a topic's arc is brightest while the beam is in its sector.
       const beam = beamAt(time);
@@ -352,20 +395,33 @@ export function Stage(props: StageProps) {
   }
 
   const peaks = scene === 'peaks' && terrain ? terrain.summits.filter((summit) => summit.peak) : [];
-  const margin = wide ? 60 : 44;
-  const lifts = liftLabels(
-    peaks.map((summit) => {
-      const project = board.projects.find((item) => item.id === summit.id);
-      const letters =
-        (project ? repositoryOf(project).length : 6) * (wide ? 11.5 : named ? 9 : 7.6);
-      return {
-        x: Math.min(width - margin, Math.max(margin, summit.x)),
-        y: summit.y - 10,
-        width: Math.min(wide ? 190 : 84, Math.max(46, letters * (summit.leader ? 1.5 : 1))) + 8,
-        height: (wide ? 104 : 84) * (summit.leader ? 1.3 : 1),
-      };
-    }),
-  );
+  const sizes = SUMMIT_LABEL[width <= COMPACT ? 'compact' : 'full'];
+  const labels = peaks.map((summit) => {
+    const project = board.projects.find((item) => item.id === summit.id);
+    const size = sizes[summit.leader ? 'leader' : 'peak'];
+    const x = Math.min(width - EDGE, Math.max(EDGE, summit.x));
+    // Near the edge a name gets as much room as there is on both sides of its stem.
+    const widest = Math.min(size.widest, 2 * Math.min(x, width - x) - 8);
+    return {
+      x,
+      y: summit.y - LABEL_OFFSET,
+      widest,
+      stem: sizes.stem,
+      text: {
+        width: Math.min(widest, project ? nameWidth(repositoryOf(project), size.font) : 0),
+        height: size.height,
+      },
+      icon: size.icon,
+      gap: sizes.gap,
+    };
+  });
+  // The leader chooses its place first.
+  const byPrecedence = peaks
+    .map((summit, index) => ({ index, leader: summit.leader }))
+    .sort((a, b) => Number(b.leader) - Number(a.leader));
+  const placements = placeLabels(byPrecedence.map(({ index }) => labels[index]));
+  const placementOf = (index: number) =>
+    placements[byPrecedence.findIndex((item) => item.index === index)];
   const foothill: Summit | undefined =
     scene === 'peaks' && terrain
       ? terrain.summits.find((summit) => !summit.peak && summit.id === picked.id)
@@ -542,10 +598,11 @@ export function Stage(props: StageProps) {
               className={`summit${summit.leader ? ' leader' : ''}${summit.id === picked.id ? ' chosen' : ''}`}
               style={
                 {
-                  '--lift': `${lifts[index]}px`,
+                  '--lift': `${placementOf(index).lift}px`,
                   '--place': Math.abs(index - (peaks.length - 1) / 2),
-                  left: Math.min(width - margin, Math.max(margin, summit.x)),
-                  top: summit.y - 10,
+                  '--widest': `${placementOf(index).width ?? labels[index].widest}px`,
+                  left: labels[index].x,
+                  top: labels[index].y,
                 } as CSSProperties
               }
               onClick={() => props.onPick(project)}

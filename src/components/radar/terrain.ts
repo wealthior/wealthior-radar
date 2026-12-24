@@ -95,6 +95,8 @@ export function createTerrain(
   width: number,
   height: number,
   wide: boolean,
+  /** Room the leader's label needs above its summit, in pixels. */
+  headroom: number,
 ): Terrain {
   const value = (project: MeasuredProject) => Math.max(0, project[metric] ?? 0);
   const largest = Math.max(1, ...projects.map(value));
@@ -154,11 +156,7 @@ export function createTerrain(
   const closeness = (depth: number) => (near(depth) - near(1)) / (1 - near(1));
   const horizon = height * 0.6;
   const floor = (depth: number) => horizon + (height - horizon) * closeness(depth);
-  // The leader's summit leaves room above it for its label.
-  const rise = Math.min(
-    height * (wide ? 0.64 : 0.56),
-    (floor(RIDGE) - (wide ? 156 : 120)) / near(RIDGE),
-  );
+  const rise = Math.min(height * (wide ? 0.64 : 0.56), (floor(RIDGE) - headroom) / near(RIDGE));
   const acrossAt = (x: number, depth: number) =>
     width / 2 + ((x - width / 2) * near(depth)) / near(RIDGE);
   const downAt = (depth: number, ground: number) => floor(depth) - ground * rise * near(depth);

@@ -3,11 +3,9 @@ import type { Project } from './project';
 import {
   type Board,
   belongsToView,
-  compareBy,
   type Filters,
   matchesFilters,
   rank,
-  type SortKey,
   VIEW_METRIC,
   type ViewId,
 } from './ranking';
@@ -22,6 +20,15 @@ export interface Sources {
   xCounts: XCounts;
 }
 
+/**
+ * The first topic of a project gives it its colour and its label. With one
+ * topic chosen, that is the topic for all of them.
+ */
+function underTopic(project: MeasuredProject, topic: Filters['topic']): MeasuredProject {
+  if (!topic || project.topics[0] === topic) return project;
+  return { ...project, topics: [topic, ...project.topics.filter((other) => other !== topic)] };
+}
+
 export interface Selection {
   /** Every tracked project, measured over the selected window. */
   tracked: MeasuredProject[];
@@ -29,8 +36,8 @@ export interface Selection {
   known: MeasuredProject[];
   /** The projects of the view before filters. */
   inView: MeasuredProject[];
-  /** After filters, in table order. */
-  rows: MeasuredProject[];
+  /** After filters, in no particular order. */
+  matching: MeasuredProject[];
   /** After filters, ranked by the metric of the view. */
   board: Board;
 }
@@ -46,7 +53,6 @@ export function select(
   view: ViewId,
   window: TimeWindow,
   filters: Filters,
-  sort: { key: SortKey; ascending: boolean },
 ): Selection {
   const tracked = sources.tracked.map((project) => measure(project, window, sources.xCounts));
   const sinceFirst = (project: Project) => measure(project, 'all', sources.xCounts);
@@ -62,13 +68,15 @@ export function select(
   const ids = new Set(base.map((project) => project.id));
   const known = base === tracked ? tracked : [...base, ...tracked.filter((p) => !ids.has(p.id))];
   const inView = base.filter((project) => belongsToView(project, view));
-  const filtered = inView.filter((project) => matchesFilters(project, filters));
+  const matching = inView
+    .filter((project) => matchesFilters(project, filters))
+    .map((project) => underTopic(project, filters.topic));
 
   return {
     tracked,
     known,
     inView,
-    rows: [...filtered].sort(compareBy(sort.key, sort.ascending)),
-    board: rank(filtered, VIEW_METRIC[view]),
+    matching,
+    board: rank(matching, VIEW_METRIC[view]),
   };
 }
