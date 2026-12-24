@@ -47,7 +47,7 @@ The browser remembers the time of the newest reading it has shown you. When a ne
 
 ## The sample
 
-Radar does not track all of GitHub. It tracks up to **240** repositories in six topics: `ai-agents`, `llm`, `developer-tools`, `react`, `self-hosted` and `automation`.
+Radar does not track all of GitHub. It tracks up to **240** repositories in six topics: `ai-agents`, `llm`, `developer-tools`, `cli`, `self-hosted` and `automation`.
 
 ### How projects get in
 
@@ -57,6 +57,8 @@ Once a day, for each topic, the collector asks GitHub's search for the four repo
 - created 2 to 14 days ago, with at least 100 stars
 
 Forks and archived repositories are excluded. A project has to carry one of the topics to be found.
+
+It is then listed under every one of the six topics it carries on GitHub, not only the one it was found under. On the radar it sits in the sector of the most specific one, in this order: `cli`, `automation`, `self-hosted`, `developer-tools`, `llm`, `ai-agents`. If a topic is dropped from the six, its projects stay as long as they carry another one.
 
 This favours projects that already attracted attention. A project that grows without one of these topics, or more slowly than the top four of its group, is not in the sample. Its absence says nothing about it.
 

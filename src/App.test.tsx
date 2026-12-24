@@ -11,7 +11,7 @@ import { feedJson, NOW, project } from './test/factories';
 const feed = decodeFeed(
   feedJson([
     project({ id: 1, name: 'acme/rocket', stars: [1000, 1500], topics: ['llm'], language: 'Rust' }),
-    project({ id: 2, name: 'acme/snail', stars: [40000, 40010], topics: ['react'] }),
+    project({ id: 2, name: 'acme/snail', stars: [40000, 40010], topics: ['cli'] }),
     project({ id: 3, name: 'tiny/gem', stars: [50, 100], topics: ['llm'] }),
     project({
       id: 4,
@@ -54,9 +54,9 @@ describe('App', () => {
   it('filters by topic and reflects it in the address', async () => {
     const user = userEvent.setup();
     render(<App feed={feed} />);
-    await user.click(screen.getByRole('button', { name: 'React' }));
+    await user.click(screen.getByRole('button', { name: 'CLI' }));
     expect(leaders()).toEqual(['snail']);
-    expect(location.hash).toBe('#topic=react');
+    expect(location.hash).toBe('#topic=cli');
   });
 
   it('opens the view a link points to', () => {
@@ -95,7 +95,7 @@ describe('App', () => {
   it('returns to all topics from the topic filter', async () => {
     const user = userEvent.setup();
     render(<App feed={feed} />);
-    await user.click(screen.getByRole('button', { name: 'React' }));
+    await user.click(screen.getByRole('button', { name: 'CLI' }));
     expect(leaders()).toEqual(['snail']);
     await user.click(screen.getByRole('button', { name: 'All topics' }));
     expect(leaders()).toEqual(['rocket', 'gem', 'snail']);

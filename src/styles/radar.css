@@ -352,7 +352,7 @@
 /* Inspector: a field in the colour of the project's topic */
 .inspector {
   display: grid;
-  grid-template-columns: minmax(210px, 290px) minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(210px, 350px) minmax(0, 1fr) auto auto auto;
   gap: 8px 30px;
   align-items: center;
   padding: 14px;

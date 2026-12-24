@@ -2,7 +2,7 @@
 
 Notable changes to the site, the feed and the collector.
 
-## Unreleased
+## 4.2.0 · December 2026
 
 ### Added
 
@@ -14,6 +14,8 @@ Notable changes to the site, the feed and the collector.
 
 ### Changed
 
+- **CLI replaces React** as a topic. The other five say what a project is for; React only said what it is built with. Projects from the React topic stay if they carry one of the six.
+- A project is listed under every topic it carries on GitHub, not only the one it was found under, and sits in the sector of the most specific one.
 - Saved projects follow the feed. Until now each one had to be checked by hand.
 - Tools that describe themselves as made for bulk account creation or fake audiences are kept out of the sample.
 

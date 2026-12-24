@@ -138,7 +138,7 @@ export const de: Messages = {
   inspector: {
     open: 'Auf GitHub öffnen',
     details: 'Details',
-    pushed: 'Letzter Push',
+    pushed: 'Push',
     previous: 'Vorheriges Projekt',
     next: 'Nächstes Projekt',
     rank: (place, total) => `Rang ${place} von ${total}`,

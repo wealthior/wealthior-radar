@@ -12,9 +12,9 @@ describe('decodeFeed', () => {
 
   it('maps the short keys of the file to the domain model', () => {
     const story = { id: '42', points: 7, comments: 2, time: NOW };
-    const feed = decodeFeed(feedJson([project({ id: 9, stories: [story], topics: ['react'] })]));
+    const feed = decodeFeed(feedJson([project({ id: 9, stories: [story], topics: ['cli'] })]));
     expect(feed).toMatchObject({ observedAt: NOW, storiesAt: NOW });
-    expect(feed.projects[0]).toMatchObject({ id: 9, topics: ['react'], stories: [story] });
+    expect(feed.projects[0]).toMatchObject({ id: 9, topics: ['cli'], stories: [story] });
   });
 
   it('reads when a project entered the sample, and assumes the first observation otherwise', () => {

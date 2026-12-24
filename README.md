@@ -10,7 +10,7 @@ Radar reads the public star and fork counters of a sample of young repositories 
 
 ## What you can do with it
 
-- See what moved in the last 24 hours, 7 days or 30 days, across six topics: AI agents, LLMs, developer tools, React, self-hosted and automation.
+- See what moved in the last 24 hours, 7 days or 30 days, across six topics: AI agents, LLMs, developer tools, CLI, self-hosted and automation.
 - Read the ranking as a radar, or switch to a mountain range where every summit is a project and its height the gain.
 - Pick any project to see what it is, open it on GitHub, and step through the ranking from there.
 - Find small projects with high relative growth under **Hidden gems**.

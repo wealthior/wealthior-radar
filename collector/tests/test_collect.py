@@ -34,7 +34,7 @@ class Collect(unittest.TestCase):
 
     def test_discovery_adds_candidates_once_a_day(self):
         candidates = [
-            Candidate("R_2", 2, "new/arrival", "react"),
+            Candidate("R_2", 2, "new/arrival", "cli"),
             Candidate("R_2", 2, "new/arrival", "llm"),
         ]
         github = FakeGitHub([reading(1), reading(2, "new/arrival")], candidates)
@@ -43,7 +43,7 @@ class Collect(unittest.TestCase):
 
         self.assertEqual(github.discovered_on, date(2027, 1, 15))
         arrival = next(p for p in next_feed.projects if p.database_id == 2)
-        self.assertEqual(arrival.topics, ["llm", "react"])
+        self.assertEqual(arrival.topics, ["cli", "llm"])
         self.assertEqual((arrival.first_seen, len(arrival.history)), (NOW, 1))
         self.assertEqual(report.added, ["new/arrival"])
 
@@ -52,6 +52,24 @@ class Collect(unittest.TestCase):
         github = FakeGitHub([reading(1)], candidates)
         collect(recent, github, no_stories, NOW)
         self.assertIsNone(github.discovered_on)
+
+    def test_a_project_is_listed_under_every_followed_topic_it_carries(self):
+        github = FakeGitHub([reading(1, topics=("rust", "ai-agents", "cli"))])
+        next_feed, _ = collect(feed_with(project(1)), github, no_stories, NOW)
+        self.assertEqual(next_feed.projects[0].topics, ["cli", "llm", "ai-agents"])
+
+    def test_projects_of_a_topic_that_is_no_longer_followed(self):
+        moved, orphan = project(1), project(2)
+        moved.topics = orphan.topics = ["react"]
+        github = FakeGitHub(
+            [reading(1, topics=("react", "self-hosted")), reading(2, topics=("react",))]
+        )
+        next_feed, report = collect(feed_with(moved, orphan), github, no_stories, NOW)
+
+        self.assertEqual([p.topics for p in next_feed.projects], [["self-hosted"]])
+        self.assertEqual(len(next_feed.projects[0].history), 3, "the history is kept")
+        self.assertEqual(report.off_topic, ["owner/project-2"])
+        self.assertEqual(next_feed.retired, {}, "it may come back under another topic")
 
     def test_repositories_with_low_trust_signals_stay_out(self):
         github = FakeGitHub(

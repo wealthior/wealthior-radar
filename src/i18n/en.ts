@@ -141,7 +141,7 @@ export const en = {
   inspector: {
     open: 'Open on GitHub',
     details: 'Details',
-    pushed: 'Last push',
+    pushed: 'Pushed',
     previous: 'Previous project',
     next: 'Next project',
     rank: (place: number, total: number) => `Rank ${place} of ${total}`,

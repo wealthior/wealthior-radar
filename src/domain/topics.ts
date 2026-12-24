@@ -1,9 +1,9 @@
-/** The topics the collector searches. The order is the order of the radar sectors. */
+/** The topics the collector follows. The order is the order of the radar sectors. */
 export const TOPICS = [
   { id: 'ai-agents', label: 'AI Agents' },
   { id: 'llm', label: 'LLMs' },
   { id: 'developer-tools', label: 'Dev Tools' },
-  { id: 'react', label: 'React' },
+  { id: 'cli', label: 'CLI' },
   { id: 'self-hosted', label: 'Self-hosted' },
   { id: 'automation', label: 'Automation' },
 ] as const;

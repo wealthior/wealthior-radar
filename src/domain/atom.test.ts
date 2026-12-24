@@ -114,7 +114,7 @@ describe('arrivalsFeed', () => {
         id: 2,
         name: 'a/newer',
         stars: [1200, 1300],
-        topics: ['react'],
+        topics: ['cli'],
         description: '<img src=x onerror=alert(1)> & "more" \u0001',
       }),
       project({ id: 3, name: 'a/veteran', firstSeenAt: NOW - 20 * DAY }),
@@ -139,7 +139,7 @@ describe('arrivalsFeed', () => {
   });
 
   it('can be limited to a topic', () => {
-    expect(texts(parse(arrivalsFeed(feed, SITE, 'react')), 'entry > id')).toEqual([
+    expect(texts(parse(arrivalsFeed(feed, SITE, 'cli')), 'entry > id')).toEqual([
       'tag:example.github.io,2026-12:/radar/repository/2',
     ]);
   });

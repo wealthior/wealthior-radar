@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { measured } from '../../test/factories';
 import { layoutDisc } from './layout';
 
-const TOPICS = [
-  'ai-agents',
-  'llm',
-  'developer-tools',
-  'react',
-  'self-hosted',
-  'automation',
-] as const;
+const TOPICS = ['ai-agents', 'llm', 'developer-tools', 'cli', 'self-hosted', 'automation'] as const;
 
 const sample = Array.from({ length: 60 }, (_, index) =>
   measured({
