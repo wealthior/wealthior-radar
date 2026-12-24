@@ -57,39 +57,89 @@ export function cardColumn(
   }));
 }
 
-export interface LabelBox {
-  /** Centre of the label and the point it stands on. */
+export interface Label {
+  /** The point the label stands on. */
   x: number;
   y: number;
-  width: number;
-  height: number;
+  /** Length of the stem between the point and the text. */
+  stem: number;
+  text: { width: number; height: number };
+  /** Side of the picture above the text, and the space between the two. */
+  icon: number;
+  gap: number;
 }
 
+export interface Placement {
+  /** How far the label is raised above its usual place. */
+  lift: number;
+  /** Set where the text has to be shortened: the width it may take. */
+  width?: number;
+}
+
+const LIFT_STEP = 6;
+/** Room between two labels, and the least a shortened text keeps on each side of its stem. */
+const LABEL_SPACE = 2;
+const SHORTEST_HALF = 22;
+
+/** Vertical extent of the text and the picture of a label. */
+function extent({ y, stem, text, icon, gap }: Label, lift: number) {
+  const bottom = y - stem - lift;
+  const top = bottom - text.height;
+  return { text: { top, bottom }, icon: { top: top - gap - icon, bottom: top - gap } };
+}
+type Extent = ReturnType<typeof extent>;
+const overlaps = (a: Extent['text'], b: Extent['text']) => a.top < b.bottom && b.top < a.bottom;
+
 /**
- * Labels stand above their point. One that would cover an earlier label is
- * lifted until it is free, so every name stays readable. Returns the lift of
- * each label in the order given.
+ * Labels stand above their point on a stem. One that would cover another is
+ * lifted until it is free, but never beyond the upper edge of the stage. Text
+ * and picture count separately: a neighbour may stand beside a bare stem.
+ * Where the stage has no free place above, the names are shortened instead.
+ * Earlier labels take precedence over later ones.
  */
-export function liftLabels(labels: readonly LabelBox[], step = 8, limit = 120): number[] {
-  const placed: { x: number; width: number; top: number; bottom: number }[] = [];
-  return labels.map((label) => {
+export function placeLabels(labels: readonly Label[]): Placement[] {
+  const placed: { x: number; half: number; icon: number; at: Extent; result: Placement }[] = [];
+  for (const label of labels) {
+    const icon = label.icon / 2;
+    let half = label.text.width / 2;
+    const isFree = (at: Extent) =>
+      placed.every((other) => {
+        const distance = Math.abs(other.x - label.x) - LABEL_SPACE;
+        return !(
+          (overlaps(at.text, other.at.text) && half + other.half > distance) ||
+          (overlaps(at.text, other.at.icon) && half + other.icon > distance) ||
+          (overlaps(at.icon, other.at.text) && icon + other.half > distance) ||
+          (overlaps(at.icon, other.at.icon) && icon + other.icon > distance)
+        );
+      });
+
+    const room = extent(label, 0).icon.top;
     let lift = 0;
-    const covers = () =>
-      placed.some(
-        (other) =>
-          Math.abs(other.x - label.x) < (other.width + label.width) / 2 &&
-          label.y - lift - label.height < other.bottom &&
-          label.y - lift > other.top,
-      );
-    while (covers() && lift < limit) lift += step;
-    placed.push({
-      x: label.x,
-      width: label.width,
-      top: label.y - lift - label.height,
-      bottom: label.y - lift,
-    });
-    return lift;
-  });
+    while (lift <= room && !isFree(extent(label, lift))) lift += LIFT_STEP;
+    if (lift > room) lift = 0;
+    const at = extent(label, lift);
+    const result: Placement = { lift };
+
+    if (!isFree(at)) {
+      for (const other of placed) {
+        const distance = Math.abs(other.x - label.x) - LABEL_SPACE;
+        let otherHalf = other.half;
+        if (overlaps(at.text, other.at.icon)) half = Math.min(half, distance - other.icon);
+        if (overlaps(at.icon, other.at.text)) otherHalf = Math.min(otherHalf, distance - icon);
+        if (overlaps(at.text, other.at.text) && half + otherHalf > distance) {
+          half = Math.min(half, Math.max(SHORTEST_HALF, distance - otherHalf));
+          otherHalf = Math.min(otherHalf, distance - half);
+        }
+        if (otherHalf < other.half) {
+          other.half = otherHalf;
+          other.result.width = 2 * otherHalf;
+        }
+      }
+      if (half < label.text.width / 2) result.width = 2 * half;
+    }
+    placed.push({ x: label.x, half, icon, at, result });
+  }
+  return placed.map(({ result }) => result);
 }
 
 /**

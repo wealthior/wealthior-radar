@@ -10,7 +10,7 @@ const projects = gains.map((gain, index) =>
 );
 
 describe('createTerrain', () => {
-  const terrain = createTerrain(projects, 'starDelta', WIDTH, HEIGHT, true);
+  const terrain = createTerrain(projects, 'starDelta', WIDTH, HEIGHT, true, 156);
   const peaks = terrain.summits.filter((summit) => summit.peak);
   const peakOf = (id: number) => peaks.find((summit) => summit.id === id);
 
@@ -47,12 +47,12 @@ describe('createTerrain', () => {
   });
 
   it('is the same on every visit', () => {
-    const again = createTerrain(projects, 'starDelta', WIDTH, HEIGHT, true);
+    const again = createTerrain(projects, 'starDelta', WIDTH, HEIGHT, true, 156);
     expect(again.summits).toEqual(terrain.summits);
   });
 
   it('spreads fewer than five projects evenly along the ridge', () => {
-    const few = createTerrain(projects.slice(0, 2), 'starDelta', WIDTH, HEIGHT, true);
+    const few = createTerrain(projects.slice(0, 2), 'starDelta', WIDTH, HEIGHT, true, 156);
     expect(
       few.summits.filter((summit) => summit.peak).map((summit) => Math.round(summit.x)),
     ).toEqual([400, 800]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bearingOf, cardColumn, closest, dialPoints, liftLabels, POINT_SIZE } from './geometry';
+import { bearingOf, cardColumn, closest, dialPoints, POINT_SIZE, placeLabels } from './geometry';
 
 describe('bearingOf', () => {
   it("counts degrees clockwise from twelve o'clock", () => {
@@ -70,23 +70,50 @@ describe('cardColumn', () => {
   });
 });
 
-describe('liftLabels', () => {
+describe('placeLabels', () => {
+  const label = (x: number, y: number, width = 80) => ({
+    x,
+    y,
+    stem: 20,
+    text: { width, height: 30 },
+    icon: 26,
+    gap: 4,
+  });
+  const lifts = (labels: Parameters<typeof placeLabels>[0]) =>
+    placeLabels(labels).map(({ lift }) => lift);
+
   it('leaves labels alone that have room', () => {
-    expect(
-      liftLabels([
-        { x: 100, y: 200, width: 80, height: 60 },
-        { x: 300, y: 200, width: 80, height: 60 },
-      ]),
-    ).toEqual([0, 0]);
+    expect(lifts([label(100, 200), label(300, 200)])).toEqual([0, 0]);
   });
 
   it('lifts a label clear of the one it would cover', () => {
-    const [first, second] = liftLabels([
-      { x: 100, y: 200, width: 80, height: 60 },
-      { x: 150, y: 210, width: 80, height: 60 },
-    ]);
+    const [first, second] = lifts([label(100, 200), label(150, 210)]);
     expect(first).toBe(0);
-    expect(210 - second).toBeLessThanOrEqual(200 - 60);
+    // The lower edge of its text ends above the text of the first.
+    expect(210 - 20 - second).toBeLessThanOrEqual(200 - 20 - 30);
+  });
+
+  it('lets a label stand beside the stem of a higher one', () => {
+    expect(lifts([label(100, 120), label(150, 200)])).toEqual([0, 0]);
+  });
+
+  it('never lifts a label out of the stage', () => {
+    const [, second] = lifts([label(100, 90), label(130, 95)]);
+    expect(95 - 20 - 30 - 4 - 26 - second).toBeGreaterThanOrEqual(0);
+  });
+
+  it('shortens the later text where there is no free place above', () => {
+    const [first, second] = placeLabels([label(100, 90), label(170, 90)]);
+    expect(first).toEqual({ lift: 0 });
+    expect(second.lift).toBe(0);
+    // Both halves together fit between the two summits.
+    expect(80 / 2 + (second.width ?? 80) / 2).toBeLessThanOrEqual(70);
+  });
+
+  it('shortens both where one alone would vanish', () => {
+    const [first, second] = placeLabels([label(100, 90, 130), label(170, 90)]);
+    expect(second.width).toBeGreaterThanOrEqual(40);
+    expect((first.width ?? 130) / 2 + (second.width ?? 80) / 2).toBeLessThanOrEqual(70);
   });
 });
 
