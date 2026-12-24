@@ -2,7 +2,7 @@
 
 Notable changes to the site, the feed and the collector.
 
-## Unreleased
+## 4.2.1 · December 2026
 
 ### Added
 
