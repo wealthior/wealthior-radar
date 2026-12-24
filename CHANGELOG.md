@@ -2,6 +2,15 @@
 
 Notable changes to the site, the feed and the collector.
 
+## Unreleased
+
+### Fixed
+
+- The help text still described the earlier radar with columns and a disc that could be turned. It now explains the dots.
+- The help text and the README called excluded stars evidently not organic. They now say what the rules can show: a pattern, not proof.
+- Labels are no longer capitalised in the middle of an English sentence.
+- On phones and tablets, the search button and the two view buttons have a name for screen readers.
+
 ## 4.1.0 · December 2026
 
 ### Added

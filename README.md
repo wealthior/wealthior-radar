@@ -41,7 +41,7 @@ The screenshots show the sample feed in this repository. Where an owner's avatar
 
 Net stars is the latest reading minus an earlier one, so unstars lower it. A time window only shows a value if there is a reading within four hours of its start. Otherwise the project is listed as pending rather than given a guessed number.
 
-The sample holds up to 240 repositories. Young projects that already drew attention are added daily; when the sample is full, those with the least growth over the last seven days make room. Repositories whose stars are evidently not organic are excluded, and the rules for that are few and public.
+The sample holds up to 240 repositories. Young projects that already drew attention are added daily; when the sample is full, those with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are excluded. That is a pattern, not proof that stars were bought.
 
 Stars measure attention, not quality or adoption. The [methodology](docs/methodology.md) spells out every rule and what the numbers cannot tell you.
 
