@@ -44,6 +44,7 @@
 .stage.empty {
   height: auto;
   margin: 20px 0 0;
+  text-align: left;
 }
 .stage.empty::before,
 .stage.empty::after {
@@ -624,7 +625,11 @@
     margin-top: 62px;
   }
   .stage.empty {
+    display: block;
+    justify-items: stretch;
     margin-top: 16px;
+    padding: 0;
+    background: none;
   }
   .topicFilter {
     top: -54px;

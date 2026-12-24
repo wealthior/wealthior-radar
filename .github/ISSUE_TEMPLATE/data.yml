@@ -1,0 +1,28 @@
+name: A project or a number looks wrong
+description: A repository that should not be listed, one that is wrongly left out, or a figure that does not add up.
+labels: [data]
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      placeholder: owner/repository
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - It should not be in the sample
+        - It is missing although it fits the methodology
+        - A number looks wrong
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What do you see, and what did you expect?
+      description: For a number, include the time window and the "Updated" time shown on the site.
+    validations:
+      required: true

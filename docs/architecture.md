@@ -47,7 +47,7 @@ Three things follow from this shape:
 | `http.py`       | One JSON-over-HTTPS function. Refuses redirects and oversized responses. |
 | `github.py`     | Discovery searches and counter readings through GraphQL.                 |
 | `hackernews.py` | Stories that link to a repository.                                       |
-| `quality.py`    | Signals that a star count is not organic.                                |
+| `quality.py`    | Rules for what stays out: unusual star counts and tools for abuse.       |
 | `retention.py`  | How long observations and projects stay.                                 |
 | `model.py`      | The feed as dataclasses, and its JSON form.                              |
 | `collect.py`    | One run, composed from the above. No I/O of its own.                     |
@@ -111,7 +111,7 @@ flowchart LR
 - **Everything from outside is decoded once.** `domain/feed.ts` turns untyped JSON into `Project` values or throws. The feed, the watchlist in storage and GitHub's REST responses all pass through it. Past that point the code works with typed values and does not re-check them.
 - **Derived data is not stored.** `domain/selection.ts` computes what a view shows from the projects and the screen state on each change. With a few hundred projects that is cheap, and there is no second copy of the data that could go stale.
 - **The screen state is one reducer.** `state/radarState.ts` holds the view, filters, time window, sort order, page and open dialog. `toFragment` and `fromFragment` map it to the URL fragment and back, so every view can be linked to. Unknown or hostile fragment values fall back to defaults.
-- **Persistence is isolated.** The watchlist lives in IndexedDB, with localStorage as a fallback, behind `useWatchlist`. If neither works, the app keeps the list for the session and says so.
+- **Persistence is isolated.** The watchlist lives in IndexedDB, with localStorage as a fallback, behind `useWatchlist`. If neither works, the app keeps the list for the session and says so. The language, the chosen view and the time of the last visit are settings in localStorage.
 
 ### The stage
 
@@ -138,11 +138,12 @@ One thing on the page is round: the radar. Everything else is a calm rectangle. 
 
 ### Accessibility
 
-The results table is the accessible form of the data: every project is a row with a real button, and sortable headers announce their direction. On the radar, the flagged leaders and the topic names are buttons and work with the keyboard; the remaining columns are pointer targets only. Dialogs use the native `<dialog>` element, which brings the focus trap and Escape handling. Under `prefers-reduced-motion` the radar stands still: no sweep, no sway, no rise, and figures do not count up.
+The results table is the accessible form of the data: every project is a row with a real button, and sortable headers announce their direction. On the stage, the cards of the leaders and the topic names are buttons and work with the keyboard; the other dots are pointer targets only. The arrow keys step through the ranking. Dialogs use the native `<dialog>` element, which brings the focus trap and Escape handling. Under `prefers-reduced-motion` the stage stands still and figures do not count up.
 
 ## Security and privacy
 
 - A content security policy in the built page allows scripts and styles from the site itself only, images from the site and GitHub's avatar host, and requests to the site and `api.github.com`.
+- Atom entries carry other people's descriptions. They are escaped as HTML and again as XML, and a test makes sure that no description becomes markup.
 - The site sets no cookies and loads no third-party scripts. Avatars are images from `avatars.githubusercontent.com`, requested without a referrer.
 - Browser requests to GitHub are sent without credentials and refuse redirects.
 - Repository names from any source must match a strict pattern before they are used in a URL. Descriptions are rendered as text.
@@ -156,7 +157,7 @@ The results table is the accessible form of the data: every project is a row wit
 
 | Layer     | Tool                    | What is covered                                                                                                                                          |
 | --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain    | Vitest                  | Baselines and tolerances, ranking, feed validation, CSV escaping, X import                                                                               |
+| Domain    | Vitest                  | Baselines and tolerances, ranking, feed validation, Atom feeds, CSV escaping, X import                                                                   |
 | State     | Vitest                  | Reducer transitions, URL round trip, hostile fragments                                                                                                   |
 | Stage     | Vitest                  | Dots inside the ring and in the right sector, stable positions, summit heights in proportion, cards whose lines do not cross, labels that do not overlap |
 | App       | Vitest, Testing Library | Main flows through the rendered app: ranking, views, filters, links, language, search                                                                    |

@@ -2,6 +2,16 @@
 
 Notable changes to the site, the feed and the collector.
 
+## Unreleased
+
+### Added
+
+- Forms for reporting wrong data and bugs.
+
+### Fixed
+
+- When a topic has no projects, the list of topics is aligned again, and the page no longer scrolls sideways on a phone.
+
 ## 4.2.0 · December 2026
 
 ### Added
