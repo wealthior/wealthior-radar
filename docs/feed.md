@@ -34,7 +34,7 @@ The keys are short because every visitor downloads the file.
       "pushed": "2026-12-22", // last push, may be empty
       "license": "MIT", // SPDX ID, "NOASSERTION" or empty
       "release": { "tagName": "v1.2.0", "publishedAt": "2026-12-20T09:00:00Z" }, // or null
-      "description": "…", // the author's text, cut at 260 characters
+      "description": "…", // the author's text as one plain line, cut at 260 characters
       "history": [
         [1797700000, 1200, 85], // [Unix seconds, stars, forks], oldest first
         [1797721600, 1260, 88]
