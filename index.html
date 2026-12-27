@@ -26,7 +26,10 @@
     <link rel="preload" href="./fonts/SchibstedGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Wealthior Radar · GitHub projects picking up stars</title>
     <style>
-      /* Shown until the app has loaded the feed. */
+      /* Shown until the app has loaded the feed. The colours are those of the page. */
+      html {
+        background: #0a0b0d;
+      }
       .boot {
         position: fixed;
         inset: 0;
@@ -34,8 +37,8 @@
         place-content: center;
         justify-items: center;
         gap: 22px;
-        background: #2340e8;
-        color: #f4f6fa;
+        background: #0a0b0d;
+        color: #8f8e89;
         font: 500 15px system-ui, sans-serif;
       }
       .boot svg {
@@ -62,22 +65,31 @@
     <div id="app">
       <div class="boot" role="status">
         <svg viewBox="0 0 132 132" aria-hidden="true">
-          <defs>
-            <linearGradient id="bootBeam" x1="0%" y1="0%" x2="100%" y2="55%">
-              <stop stop-color="#2340e8" stop-opacity="0" />
-              <stop offset="100%" stop-color="#2340e8" stop-opacity=".55" />
-            </linearGradient>
-          </defs>
-          <circle cx="66" cy="66" r="62" fill="#fff" />
-          <circle cx="66" cy="66" r="42" fill="#e3e8f2" />
-          <circle cx="66" cy="66" r="20" fill="#fff" />
-          <g><path d="M66 66V4a62 62 0 0 1 53.7 31Z" fill="url(#bootBeam)" /></g>
-          <circle cx="66" cy="66" r="4" fill="#2340e8" />
+          <circle cx="66" cy="66" r="62" fill="#14161b" />
+          <circle cx="66" cy="66" r="42" fill="none" stroke="#2b2f38" stroke-dasharray="1.5 5" />
+          <circle cx="66" cy="66" r="21" fill="none" stroke="#2b2f38" stroke-dasharray="1.5 5" />
+          <g>
+            <path d="M66 66V4a62 62 0 0 1 31 8.3Z" fill="#1c1f26" />
+            <path d="M66 66V4" stroke="#ff7a2f" stroke-width="1.5" />
+          </g>
+          <path d="M60 66h12M66 60v12" stroke="#ff7a2f" stroke-width="1.5" />
         </svg>
         Loading Wealthior Radar…
       </div>
     </div>
-    <noscript>JavaScript is required to explore the data.</noscript>
+    <noscript>
+      <!-- Without scripts the loading screen would stay for ever and hide this note. -->
+      <style>
+        .boot {
+          display: none;
+        }
+      </style>
+      <p style="max-width: 34em; margin: 18vh auto; padding: 0 24px; color: #c9c8c3; font: 17px/1.5 system-ui, sans-serif">
+        Wealthior Radar draws its charts with JavaScript, which is switched off in this browser. The numbers
+        behind them are in <a href="./feed.json" style="color: #ff7a2f">feed.json</a>, and the code is on
+        <a href="https://github.com/wealthior/wealthior-radar" style="color: #ff7a2f">GitHub</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

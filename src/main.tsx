@@ -7,9 +7,14 @@ import { initialLocale } from './state/usePreferences';
 import './styles/index.css';
 
 const FEED_URL = './feed.json';
+/** A connection that hangs ends in the message with the reload button, not in an endless wait. */
+const FEED_TIMEOUT_MS = 20_000;
 
 async function loadFeed() {
-  const response = await fetch(FEED_URL, { cache: 'no-cache' });
+  const response = await fetch(FEED_URL, {
+    cache: 'no-cache',
+    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+  });
   if (!response.ok) throw new Error(`The feed answered with HTTP ${response.status}`);
   return decodeFeed(await response.json());
 }
