@@ -773,3 +773,17 @@
     font-size: 20px;
   }
 }
+
+/* See the note on tap areas in layout.css. */
+@media (pointer: coarse) {
+  .stageFoot button,
+  .inspectorWho h2 button {
+    margin-block: -10px;
+    padding-block: 10px;
+  }
+}
+@media (pointer: coarse) and (max-width: 720px) {
+  .stageFoot button {
+    margin-top: -4px;
+  }
+}

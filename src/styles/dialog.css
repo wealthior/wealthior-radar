@@ -437,3 +437,14 @@ dialog.palette {
     padding-inline: 16px;
   }
 }
+
+/* See the note on tap areas in layout.css. */
+@media (pointer: coarse) {
+  dialog .textlink {
+    margin-block: -9px;
+    padding-block: 9px;
+  }
+  dialog select {
+    min-height: 40px;
+  }
+}

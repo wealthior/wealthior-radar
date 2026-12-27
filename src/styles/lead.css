@@ -19,7 +19,8 @@
   color: var(--subtle);
   font-size: 15.5px;
 }
-.kicker span + span::before {
+/* The dot belongs to the part before it, so a second line never starts with one. */
+.kicker span:not(:last-child)::after {
   content: "·";
   margin-inline: 0.45em;
 }
@@ -102,5 +103,15 @@
   .leadControls .segment button {
     padding-inline: 9px;
     font-size: 14.5px;
+  }
+}
+@media (max-width: 350px) {
+  .leadControls .segment button {
+    padding-inline: 6px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .leadControls .segment.scene button {
+    padding-inline: 8px;
   }
 }
