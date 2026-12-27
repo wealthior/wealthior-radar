@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseXCounts, XCountsError } from './xCounts';
+import { parseXCounts, storedXCounts, XCountsError } from './xCounts';
 
 const NAME = 'owner/project';
 const AFTER_THE_WEEK = Date.parse('2026-01-08');
@@ -42,5 +42,31 @@ describe('parseXCounts', () => {
     expect(() =>
       parseXCounts(csv([...rows, ...later]), [NAME, 'owner/other'], Date.parse('2026-01-10')),
     ).toThrow(/same week/);
+  });
+});
+
+describe('storedXCounts', () => {
+  it('returns what parseXCounts wrote', () => {
+    const counts = parseXCounts(csv(rows), [NAME], AFTER_THE_WEEK);
+    expect(storedXCounts(JSON.parse(JSON.stringify(counts)))).toEqual(counts);
+  });
+
+  it('leaves out entries that do not have the stored shape', () => {
+    const good = { start: '2026-01-01', days: [0, 1, 2, 3, 4, 5, 6] };
+    expect(
+      storedXCounts({
+        'a/good': good,
+        'a/short': { start: '2026-01-01', days: [1] },
+        'a/text': { start: '2026-01-01', days: ['1', 1, 1, 1, 1, 1, 1] },
+        'a/negative': { start: '2026-01-01', days: [-1, 1, 1, 1, 1, 1, 1] },
+        'a/date': { start: 'yesterday', days: good.days },
+        'a/number': 5,
+        'a/null': null,
+      }),
+    ).toEqual({ 'a/good': good });
+  });
+
+  it.each([['text'], [7], [null], [[1, 2]]])('answers %j with no counts', (stored) => {
+    expect(storedXCounts(stored)).toEqual({});
   });
 });

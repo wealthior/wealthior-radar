@@ -12,7 +12,7 @@ const utc = (seconds: number) => new Date(seconds * 1000).toISOString();
  */
 export function quoteCell(value: unknown): string {
   const raw = String(value ?? '');
-  const safe = /^[@=+\-\t\r]/.test(raw) && !/^[+-]\d/.test(raw) ? `'${raw}` : raw;
+  const safe = /^[@=+\-\t\r]/.test(raw) && !/^[+-]\d+(\.\d+)?$/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 

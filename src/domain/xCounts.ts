@@ -63,6 +63,26 @@ export function parseXCounts(
   return counts;
 }
 
+const isDayCount = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
+
+/**
+ * Counts as they come back from browser storage. Storage is shared by every
+ * page of the same origin and can be edited by hand, so entries that do not
+ * have the shape `parseXCounts` writes are left out.
+ */
+export function storedXCounts(stored: unknown): XCounts {
+  if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return {};
+  const counts: XCounts = {};
+  for (const [name, entry] of Object.entries(stored).slice(0, MAX_REPOSITORIES)) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const { start, days } = entry as { start?: unknown; days?: unknown };
+    if (typeof start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(start)) continue;
+    if (!Array.isArray(days) || days.length !== X_DAYS || !days.every(isDayCount)) continue;
+    counts[name] = { start, days: [...days] };
+  }
+  return counts;
+}
+
 /** The first day of the imported week, or undefined when nothing is imported. */
 export function importedWeek(counts: XCounts): string | undefined {
   return Object.values(counts)[0]?.start;
