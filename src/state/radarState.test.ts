@@ -60,6 +60,15 @@ describe('URL fragment', () => {
     expect(toFragment(start, 1)).toBe('');
   });
 
+  it('writes a project the way people write it, and still reads the escaped form', () => {
+    const comparing = { ...start, dialog: 'compare', project: 'a/b', compareWith: 'c/d' } as const;
+    expect(toFragment(comparing, 1)).toBe('project=a/b&compare=c/d');
+    expect(fromFragment('#project=a%2Fb&compare=c%2Fd', 1)).toEqual(comparing);
+    // A slash typed into the search box is part of the term, not of the address.
+    const searching = { ...start, filters: { ...start.filters, query: 'a/b c&d' } };
+    expect(fromFragment(toFragment(searching, 1), 1)).toEqual(searching);
+  });
+
   it.each([
     [
       'a filtered view',

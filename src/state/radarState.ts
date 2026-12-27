@@ -109,8 +109,12 @@ export function toFragment(state: RadarState, defaultWindow: TimeWindow): string
     params.set('project', state.project);
     if (state.dialog === 'compare' && state.compareWith) params.set('compare', state.compareWith);
   }
-  return params.toString();
+  return readableFragment(params);
 }
+
+/** A slash needs no escaping in a fragment, and `owner/name` reads better in a shared link. */
+export const readableFragment = (params: URLSearchParams) =>
+  params.toString().replaceAll('%2F', '/');
 
 const LINKABLE_VIEWS: readonly ViewId[] = [
   'discover',

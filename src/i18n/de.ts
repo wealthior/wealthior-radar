@@ -67,7 +67,7 @@ export const de: Messages = {
     updated: 'Aktualisiert',
     snapshot: 'Datenstand',
     measured: (measured, pending) => `${measured} gemessen · ${pending} offen`,
-    projects: (count) => `${count} Projekte`,
+    projects: (count) => `${count} ${count === 1 ? 'Projekt' : 'Projekte'}`,
     window: { day: '24h', days: (count) => `${count}T`, all: 'Seit Start' },
     windowUnavailable: 'Passende Messung fehlt noch',
     connectX: 'X verbinden',
@@ -205,7 +205,7 @@ export const de: Messages = {
     postsLinking: 'Posts mit Projektlink',
     searchX: 'X öffnen',
     points: (points) => `Hacker News · ${points} Pkt.`,
-    comments: (count) => `${count} Kommentare`,
+    comments: (count) => `${count} ${count === 1 ? 'Kommentar' : 'Kommentare'}`,
     search: 'Suchen',
   },
   compare: {

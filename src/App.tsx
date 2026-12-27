@@ -33,7 +33,7 @@ import { importedWeek } from './domain/xCounts';
 import { I18nProvider, useI18n } from './i18n';
 import { download } from './services/download';
 import { readSetting, writeSetting } from './services/storage';
-import type { DialogId } from './state/radarState';
+import { type DialogId, readableFragment } from './state/radarState';
 import { useLastVisit } from './state/useLastVisit';
 import { usePreferences } from './state/usePreferences';
 import { useRadarState } from './state/useRadarState';
@@ -242,7 +242,7 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     if (!isTracked(project) || (compareWith && !isTracked(compareWith))) return undefined;
     const params = new URLSearchParams({ project: project.name });
     if (compareWith) params.set('compare', compareWith.name);
-    return `${location.origin}${location.pathname}#${params}`;
+    return `${location.origin}${location.pathname}#${readableFragment(params)}`;
   }
 
   const title = view === 'search' && search.term ? search.term : m.views[view].title;

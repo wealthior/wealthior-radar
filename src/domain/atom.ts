@@ -105,7 +105,8 @@ function arrivalEntry(project: Project, site: URL): Entry {
     recognisedLicense(project),
     ...project.topics.map(topicLabel),
   ].filter(Boolean);
-  const onRadar = new URL(`#${new URLSearchParams({ project: project.name })}`, site).href;
+  // The name is validated, so it can stand in the fragment as it is.
+  const onRadar = new URL(`#project=${project.name}`, site).href;
   return {
     key: `repository/${project.id}`,
     title: shorten([project.name, project.description].filter(Boolean).join(': '), TITLE_LENGTH),
