@@ -302,9 +302,14 @@ export function Stage(props: StageProps) {
       const state = model.current;
       if (state.width === 0) return;
       const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
-      if (element.width !== Math.round(state.width * ratio)) {
-        element.width = Math.round(state.width * ratio);
-        element.height = Math.round(state.height * ratio);
+      const pixels = {
+        width: Math.round(state.width * ratio),
+        height: Math.round(state.height * ratio),
+      };
+      // Either side can change alone: a phone that hides its address bar only gets taller.
+      if (element.width !== pixels.width || element.height !== pixels.height) {
+        element.width = pixels.width;
+        element.height = pixels.height;
       }
       const time = still ? SWEEP + 1 : Math.max(0, (now - run.startedAt) / 1000);
       const elapsed = Math.min(0.05, Math.max(0, (now - run.last) / 1000));
@@ -345,14 +350,24 @@ export function Stage(props: StageProps) {
         arc.style.opacity = String(inside ? 1 : 0.55 + 0.45 * Math.exp(-since / 1.2));
       });
     };
+    // Scrolled out of sight, the stage stops painting. The beam would only cost battery.
+    let inSight = true;
+    const sight =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(([entry]) => {
+            inSight = entry.isIntersecting;
+          })
+        : null;
+    sight?.observe(element);
     const loop = (now: number) => {
-      paint(now);
+      if (inSight) paint(now);
       request = requestAnimationFrame(loop);
     };
     if (still) run.draw = () => requestAnimationFrame(paint);
     else request = requestAnimationFrame(loop);
     run.draw();
     return () => {
+      sight?.disconnect();
       cancelAnimationFrame(request);
       run.draw = () => {};
     };
