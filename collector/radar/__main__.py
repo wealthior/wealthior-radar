@@ -28,7 +28,8 @@ def main(arguments: list[str] | None = None) -> int:
     try:
         feed = load_feed(options.feed)
         next_feed, report = collect(feed, GitHub(token), recent_stories, int(time.time()))
-    except (GitHubError, HttpError, IncompleteRun, FeedError) as error:
+    except (GitHubError, HttpError, IncompleteRun, FeedError, ValueError) as error:
+        # ValueError covers a feed file that is not JSON and a clock behind the last reading.
         # The previous feed stays in place. A later run picks up from there.
         print(f"No new feed: {error}", file=sys.stderr)
         return 1

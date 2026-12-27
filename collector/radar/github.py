@@ -30,6 +30,15 @@ NODES_PER_REQUEST = 60
 
 _AVATAR_ID = re.compile(r"/u/(\d+)")
 
+# Characters that cannot be seen but change how a line reads: control
+# characters, and the marks that reorder text from right to left. A description
+# is someone else's text and is shown next to figures people rely on.
+_UNSEEN = re.compile(
+    "[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]"
+)
+DESCRIPTION_LENGTH = 260
+TAG_LENGTH = 80
+
 _REPOSITORY_FIELDS = """
   id databaseId nameWithOwner description createdAt pushedAt isFork isArchived
   stargazerCount forkCount
@@ -122,7 +131,12 @@ class GitHub:
             )
             for node in data["nodes"]:
                 if node and node.get("id"):
-                    readings[node["id"]] = _reading(node)
+                    try:
+                        readings[node["id"]] = _reading(node)
+                    except (KeyError, TypeError, ValueError, AttributeError) as error:
+                        raise GitHubError(
+                            f"GitHub returned a repository in an unexpected shape: {error!r}"[:200]
+                        ) from error
         return readings
 
     def _query(
@@ -153,6 +167,23 @@ def _search_query(topic: str, today: date, max_age_days: int, stars: str) -> str
     )
 
 
+def plain_text(value: object, length: int) -> str:
+    """One line of plain text, cut to a number of characters."""
+    if not isinstance(value, str):
+        return ""
+    return " ".join(_UNSEEN.sub(" ", value).split())[:length].rstrip()
+
+
+def _release(node: object) -> dict[str, str] | None:
+    if not isinstance(node, dict):
+        return None
+    tag = plain_text(node.get("tagName"), TAG_LENGTH)
+    published = node.get("publishedAt")
+    if not tag:
+        return None
+    return {"tagName": tag, "publishedAt": published if isinstance(published, str) else ""}
+
+
 def _reading(node: dict[str, Any]) -> Reading:
     avatar = _AVATAR_ID.search(node["owner"]["avatarUrl"])
     topics = (node.get("repositoryTopics") or {}).get("nodes") or []
@@ -164,12 +195,12 @@ def _reading(node: dict[str, Any]) -> Reading:
         forks=node["forkCount"],
         is_fork=node["isFork"],
         is_archived=node["isArchived"],
-        description=(node["description"] or "")[:260],
+        description=plain_text(node["description"], DESCRIPTION_LENGTH),
         language=(node["primaryLanguage"] or {}).get("name", ""),
         avatar_id=int(avatar.group(1)) if avatar else 0,
         created=node["createdAt"][:10],
         pushed=(node["pushedAt"] or "")[:10],
         license=(node["licenseInfo"] or {}).get("spdxId") or "",
-        release=node["latestRelease"],
+        release=_release(node["latestRelease"]),
         topics=tuple(item["topic"]["name"] for item in topics if item),
     )

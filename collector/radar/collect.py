@@ -116,7 +116,7 @@ def collect(feed: Feed, github: GitHub, stories: StorySource, now: int) -> tuple
     try:
         by_repository = stories(now)
         stories_at = now
-    except (HttpError, KeyError, TypeError):
+    except (HttpError, KeyError, TypeError, AttributeError):
         by_repository = {project.name.lower(): project.stories for project in feed.projects}
         report.stories_refreshed = False
     for project in kept:
