@@ -72,7 +72,7 @@ describe('App', () => {
     await user.click(within(screen.getByRole('table')).getByRole('button', { name: /^rocket/ }));
     const dialog = screen.getByRole('dialog', { name: 'acme/rocket' });
     expect(within(dialog).getByText('+500')).toBeTruthy();
-    expect(location.hash).toBe('#project=acme%2Frocket');
+    expect(location.hash).toBe('#project=acme/rocket');
   });
 
   it('ignores a link to a project that is no longer tracked', () => {

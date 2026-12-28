@@ -5,6 +5,7 @@ import {
   type Project,
   type Release,
 } from './project';
+import { plainText } from './text';
 import { isTopicId } from './topics';
 
 /**
@@ -16,6 +17,9 @@ import { isTopicId } from './topics';
 
 export const FEED_VERSION = 3;
 const MAX_PROJECTS = 500;
+/** Longest texts the app shows. The collector cuts earlier; a search result is cut here. */
+const MAX_DESCRIPTION = 300;
+const MAX_LABEL = 80;
 
 export interface Feed {
   /** When the collector last read GitHub, in Unix seconds. */
@@ -67,8 +71,9 @@ function decodeStories(raw: unknown, name: string): HackerNewsStory[] {
 }
 
 function decodeRelease(raw: unknown): Release | null {
-  if (!isRecord(raw) || typeof raw.tagName !== 'string') return null;
-  return { tagName: raw.tagName, publishedAt: text(raw.publishedAt) };
+  if (!isRecord(raw)) return null;
+  const tagName = plainText(raw.tagName, MAX_LABEL);
+  return tagName ? { tagName, publishedAt: text(raw.publishedAt) } : null;
 }
 
 export function decodeProject(raw: unknown): Project {
@@ -79,12 +84,12 @@ export function decodeProject(raw: unknown): Project {
     id: raw.uid as number,
     name: raw.name,
     topics: Array.isArray(raw.tags) ? raw.tags.filter(isTopicId) : [],
-    language: text(raw.language),
+    language: plainText(raw.language, MAX_LABEL),
     avatarId: isCount(raw.avatar) ? raw.avatar : 0,
     createdOn: text(raw.created),
     pushedOn: text(raw.pushed),
-    license: text(raw.license),
-    description: text(raw.description),
+    license: plainText(raw.license, MAX_LABEL),
+    description: plainText(raw.description, MAX_DESCRIPTION),
     release: decodeRelease(raw.release),
     // Feeds written before the field existed start counting at the first observation.
     firstSeenAt: isCount(raw.seen) && raw.seen > 0 ? raw.seen : history[0][0],

@@ -25,7 +25,7 @@ export function FilterBar({ filters, languages, xWeek, canFilterReady, onChange 
             aria-label={m.filters.clearQuery(filters.query)}
             onClick={() => onChange({ query: '' })}
           >
-            “{filters.query}”
+            <span>“{filters.query}”</span>
             <Icon name="close" size={16} />
           </button>
         )}

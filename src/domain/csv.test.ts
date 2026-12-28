@@ -28,6 +28,9 @@ describe('quoteCell', () => {
     expect(quoteCell('=1+1')).toBe(`"'=1+1"`);
     expect(quoteCell('@SUM(A1)')).toBe(`"'@SUM(A1)"`);
     expect(quoteCell('-cmd')).toBe(`"'-cmd"`);
+    // Starts like a number, but is a formula.
+    expect(quoteCell('-1+SUM(A1)')).toBe(`"'-1+SUM(A1)"`);
+    expect(quoteCell('+1/x')).toBe(`"'+1/x"`);
   });
 
   it('leaves signed numbers and ordinary text alone', () => {

@@ -124,7 +124,7 @@ describe('arrivalsFeed', () => {
   it('lists recent arrivals, newest first, with the counters at entry', () => {
     const document = parse(arrivalsFeed(feed, SITE));
     expect(texts(document, 'entry > title')).toEqual([
-      'a/newer: <img src=x onerror=alert(1)> & "more" ',
+      'a/newer: <img src=x onerror=alert(1)> & "more"',
       'a/older',
     ]);
     const [entry] = document.querySelectorAll('entry');

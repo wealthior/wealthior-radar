@@ -2,6 +2,28 @@
 
 Notable changes to the site, the feed and the collector.
 
+## 4.2.2 · December 2026
+
+### Fixed
+
+- The radar is no longer stretched when only the height of the stage changes, for example when a phone hides its address bar.
+- A long search term without spaces no longer widens the page on a phone. It is cut short in its tag.
+- On touch screens every control takes a tap on at least 40 px: the time of the reading, the column heads, the links in the foot and in the side panel.
+- The loading screen has the colours of the page. It used to flash blue before the dark page appeared.
+- Without JavaScript the page says so and links to the data. The loading screen used to cover that note for ever.
+- A feed that does not arrive within 20 seconds ends in the message with the reload button.
+- “1 project” and “1 comment” instead of “1 projects” and “1 comments”.
+- At 320 px the periods stay on one line.
+
+### Changed
+
+- Descriptions and release names are shown as one plain line. Control characters and the marks that reorder text from right to left are removed, in the collector and again in the app, and a release name is cut at 80 characters.
+- Links to a project read `#project=owner/name`. The escaped form still opens.
+- The stage stops painting while it is scrolled out of sight.
+- The CSV export also neutralises cells that start like a number but are a formula.
+- Imported X counts are checked again when they are read back from browser storage.
+- The collector leaves out Hacker News entries it cannot place instead of dropping all of them, and stops with one line instead of a traceback when GitHub answers in an unexpected shape.
+
 ## 4.2.1 · December 2026
 
 ### Added

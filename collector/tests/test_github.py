@@ -69,6 +69,34 @@ class Read(unittest.TestCase):
         self.assertEqual(len(reading.description), 260)
         self.assertEqual(reading.topics, ("llm",))
 
+    def test_other_peoples_text_becomes_one_plain_line(self):
+        node = {
+            **NODE,
+            # A mark that makes "exe.txt" read as "txt.exe", a line break and a NUL.
+            "description": "Safe\u202e tool\n\x00for you",
+            "latestRelease": {
+                "tagName": "v1\u2066" + "x" * 200,
+                "publishedAt": "2026-12-01T00:00:00Z",
+            },
+        }
+        reading = GitHub("token", Recorder({"data": {"nodes": [node]}})).read(["R_1"])["R_1"]
+
+        self.assertEqual(reading.description, "Safe tool for you")
+        self.assertEqual(len(reading.release["tagName"]), 80)
+        self.assertTrue(reading.release["tagName"].startswith("v1 x"))
+        self.assertEqual(reading.release["publishedAt"], "2026-12-01T00:00:00Z")
+
+    def test_a_release_without_a_usable_name_is_no_release(self):
+        for release in ({"tagName": "\u200e"}, {"tagName": None}, "v1", {}):
+            node = {**NODE, "latestRelease": release}
+            reading = GitHub("token", Recorder({"data": {"nodes": [node]}})).read(["R_1"])["R_1"]
+            self.assertIsNone(reading.release, release)
+
+    def test_a_repository_in_an_unexpected_shape_stops_the_run(self):
+        for broken in ({**NODE, "owner": None}, {**NODE, "createdAt": None}, {"id": "R_1"}):
+            with self.assertRaisesRegex(GitHubError, "unexpected shape"):
+                GitHub("token", Recorder({"data": {"nodes": [broken]}})).read(["R_1"])
+
     def test_splits_large_requests(self):
         transport = Recorder({"data": {"nodes": []}}, {"data": {"nodes": []}})
         GitHub("token", transport).read([f"R_{i}" for i in range(61)])

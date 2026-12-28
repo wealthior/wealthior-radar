@@ -44,16 +44,31 @@ def recent_stories(now: int, transport: Transport = request_json) -> dict[str, l
     response = transport(f"{SEARCH_URL}?{query}", timeout=25)
     stories: dict[str, list[Story]] = {}
     for hit in response["hits"]:
-        repository = repository_from_url(hit.get("url") or "")
+        if not isinstance(hit, dict):
+            continue
+        url = hit.get("url")
+        repository = repository_from_url(url) if isinstance(url, str) else ""
         story_id = str(hit.get("objectID", ""))
-        if not repository or not story_id.isdigit():
+        time = hit.get("created_at_i")
+        # A story without a time cannot be placed, so it is left out like one without a link.
+        numbered = story_id.isascii() and story_id.isdigit()
+        if not repository or not numbered or not _is_count(time):
             continue
         stories.setdefault(repository, []).append(
             Story(
                 id=story_id,
-                points=hit.get("points") or 0,
-                comments=hit.get("num_comments") or 0,
-                time=hit["created_at_i"],
+                points=_count(hit.get("points")),
+                comments=_count(hit.get("num_comments")),
+                time=time,
             )
         )
     return stories
+
+
+def _is_count(value: object) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _count(value: object) -> int:
+    """A counter as the feed wants it. Anything that is not a whole number counts as zero."""
+    return value if _is_count(value) else 0  # type: ignore[return-value]

@@ -148,7 +148,7 @@ The results table is the accessible form of the data: every project is a row wit
 - Atom entries carry other people's descriptions. They are escaped as HTML and again as XML, and a test makes sure that no description becomes markup.
 - The site sets no cookies and loads no third-party scripts. Avatars are images from `avatars.githubusercontent.com`, requested without a referrer.
 - Browser requests to GitHub are sent without credentials and refuse redirects.
-- Repository names from any source must match a strict pattern before they are used in a URL. Descriptions are rendered as text.
+- Repository names from any source must match a strict pattern before they are used in a URL. Descriptions and release names are rendered as text, after control characters and the marks that reorder a line from right to left have been removed, so a description cannot read as something it is not.
 - The CSV export quotes every cell and neutralises cells that a spreadsheet would run as a formula.
 - The X client is the only code that touches a secret. It runs on the visitor's machine, reads the token from a hidden prompt, sends it to one fixed host, refuses redirects and never writes it to disk. A test fails if the web app's source ever references the X API.
 - Workflows pin actions to commit hashes, start with no permissions and grant each job only what it needs.

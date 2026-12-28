@@ -60,6 +60,26 @@ describe('decodeFeed', () => {
   });
 });
 
+describe('decodeProject', () => {
+  it('shows other people’s text as one plain line', () => {
+    const raw = feedJson([project({ release: { tagName: 'v1', publishedAt: '' } })]).rows[0];
+    const decoded = decodeProject({
+      ...raw,
+      description: 'Safe\u202E tool\n\u0000for you',
+      release: { tagName: `v1\u202E${'x'.repeat(200)}`, publishedAt: '2026-12-01T00:00:00Z' },
+    });
+    expect(decoded.description).toBe('Safe tool for you');
+    expect(decoded.release?.tagName).toHaveLength(80);
+    expect(decoded.release?.tagName.startsWith('v1 x')).toBe(true);
+  });
+
+  it('treats a release without a usable name as no release', () => {
+    const raw = feedJson().rows[0];
+    expect(decodeProject({ ...raw, release: { tagName: '\u200E' } }).release).toBeNull();
+    expect(decodeProject({ ...raw, release: { tagName: 7 } }).release).toBeNull();
+  });
+});
+
 describe('encodeProject', () => {
   it('round-trips a project through storage', () => {
     const original = project({ release: { tagName: 'v1', publishedAt: '2026-12-01T00:00:00Z' } });

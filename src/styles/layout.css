@@ -132,6 +132,7 @@ main {
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+  min-width: 0;
   color: var(--subtle);
   font-size: 14px;
 }
@@ -139,6 +140,9 @@ main {
   display: flex;
   gap: 6px;
   align-items: center;
+  /* A long term without spaces is cut short instead of widening the page. */
+  min-width: 0;
+  max-width: 100%;
   min-height: 38px;
   padding: 0 10px 0 14px;
   border-radius: var(--radius-control);
@@ -146,6 +150,14 @@ main {
   color: var(--on-action);
   font-weight: 600;
   font-size: 15px;
+}
+.queryTag span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.queryTag .icon {
+  flex: none;
 }
 .select {
   display: flex;
@@ -502,6 +514,10 @@ select option {
   .refine .select {
     flex: 1;
   }
+  /* Beside a search term the list of languages moves to the next line instead of collapsing. */
+  .refine .select {
+    min-width: 150px;
+  }
   .refine select {
     width: 100%;
   }
@@ -553,6 +569,25 @@ select option {
   }
   .sheetFoot {
     padding-inline: 16px;
+  }
+}
+
+/*
+ * A finger needs more room than a pointer. Where a control is only as tall as
+ * its text, the area that takes the tap grows to 40 px. Nothing moves: the
+ * padding is taken back by the margin.
+ */
+@media (pointer: coarse) {
+  .sheet th button {
+    margin-block: -10px;
+    padding-block: 10px;
+  }
+  .foot {
+    row-gap: 0;
+  }
+  .foot a,
+  .foot button {
+    min-height: 40px;
   }
 }
 
