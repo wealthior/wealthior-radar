@@ -250,6 +250,26 @@ dialog.palette {
   text-underline-offset: 3px;
 }
 
+/* Left out */
+.leftOut {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.leftOut li {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  overflow-wrap: anywhere;
+}
+.leftOut span {
+  font-size: 15px;
+}
+
 /* Compare */
 .duo {
   display: grid;

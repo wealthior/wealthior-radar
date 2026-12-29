@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CompareProjects } from './components/dialogs/CompareProjects';
 import { ConnectX } from './components/dialogs/ConnectX';
+import { LeftOut } from './components/dialogs/LeftOut';
 import { Methodology } from './components/dialogs/Methodology';
 import { ProjectDetails } from './components/dialogs/ProjectDetails';
 import { SearchProjects } from './components/dialogs/SearchProjects';
@@ -277,9 +278,11 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
     search: m.search.title,
     methodology: m.methodology.title,
     subscribe: m.subscribe.title,
+    'left-out': m.leftOut.title,
   };
   const openMethodology = () => open('methodology');
   const openSubscribe = () => open('subscribe');
+  const openLeftOut = () => open('left-out');
   const exportReleases = () =>
     download(
       new Blob([toOpml(watchlist.projects)], { type: 'text/x-opml' }),
@@ -438,7 +441,11 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
             />
           </>
         )}
-        <Footer onOpenMethodology={openMethodology} onSubscribe={openSubscribe} />
+        <Footer
+          onOpenMethodology={openMethodology}
+          onSubscribe={openSubscribe}
+          onOpenLeftOut={openLeftOut}
+        />
       </main>
 
       {dialog && (
@@ -468,8 +475,10 @@ function Radar({ feed, preferences }: { feed: Feed; preferences: Preferences }) 
             <Methodology
               feed={feed}
               comparable={tracked.filter((project) => project.baseline).length}
+              onOpenLeftOut={openLeftOut}
             />
           )}
+          {dialog === 'left-out' && <LeftOut excluded={feed.excluded} />}
           {selected && dialog === 'details' && (
             <ProjectDetails
               project={selected}

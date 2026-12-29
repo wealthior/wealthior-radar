@@ -11,7 +11,8 @@ export type DialogId =
   | 'x'
   | 'search'
   | 'methodology'
-  | 'subscribe';
+  | 'subscribe'
+  | 'left-out';
 
 export interface RadarState {
   view: ViewId;
@@ -109,6 +110,7 @@ export function toFragment(state: RadarState, defaultWindow: TimeWindow): string
     params.set('project', state.project);
     if (state.dialog === 'compare' && state.compareWith) params.set('compare', state.compareWith);
   }
+  if (state.dialog === 'left-out') params.set('show', 'left-out');
   return readableFragment(params);
 }
 
@@ -154,6 +156,8 @@ export function fromFragment(fragment: string, defaultWindow: TimeWindow): Radar
           compareWith: isRepositoryName(compareWith) ? compareWith : '',
           dialog: isRepositoryName(compareWith) && compareWith !== project ? 'compare' : 'details',
         }
-      : {}),
+      : params.get('show') === 'left-out'
+        ? { dialog: 'left-out' }
+        : {}),
   };
 }

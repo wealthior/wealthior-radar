@@ -1,3 +1,5 @@
+import type { ExclusionRule } from '../domain/exclusions';
+
 /** "Net stars" becomes "net stars" within a sentence, "HN points" stays. */
 const inSentence = (label: string) =>
   label.replace(/^[A-Z](?=[a-z])/, (first) => first.toLowerCase());
@@ -279,6 +281,25 @@ export const en = {
     updated: 'Local counts updated',
     sessionOnly: 'Session only',
   },
+  leftOut: {
+    title: 'Left out',
+    intro:
+      'The daily search found these repositories, and a rule kept them out of the ranking. That is a pattern, not proof of anything. A rule can also hit an honest project.',
+    noLinks:
+      'The names are not links on purpose. Some pages like these exist only to lead visitors to a download somewhere else.',
+    empty: 'Nothing to show yet. The list fills with the next daily search.',
+    rules: {
+      'no-forks': 'At least 100 stars and not a single fork',
+      'few-forks': 'At least 300 stars and fewer than 3 forks per 1,000 stars',
+      'search-topics': 'At least three topics worded like search queries',
+      abuse: 'The description or a topic names bulk accounts or fake audiences',
+    } satisfies Record<ExclusionRule, string>,
+    counters: (stars: number, forks: number, number: (value: number) => string) =>
+      `${number(stars)} stars, ${number(forks)} ${forks === 1 ? 'fork' : 'forks'}`,
+    checked: (date: string) => `checked ${date}`,
+    allRules: 'All rules',
+    report: 'Report a wrong entry',
+  },
   methodology: {
     title: 'Sources & methodology',
     radarTitle: 'How to read the radar',
@@ -291,6 +312,8 @@ export const en = {
     sampleTitle: 'Sample and limitations',
     sampleText:
       'The sample holds up to 240 public repositories from six topics. Young projects that already drew attention are added daily. When the sample is full, the projects with the least growth over the last seven days make room. Repositories that match one of three public rules for unusual figures are left out. That is a pattern, not proof that stars were bought. Tools that describe themselves as made for bulk account creation or fake audiences are left out too. A sample can miss projects. Stars and forks do not establish real usage, security or quality. Descriptions are the authors’ claims.',
+    showLeftOut: (count: number) =>
+      count > 0 ? `See what was left out (${count})` : 'See what was left out',
     hackerNewsText:
       'Hacker News points come from direct GitHub links in up to 1,000 recent submissions over seven days via Algolia. A missing match does not rule out other discussions.',
     unavailable: 'Unavailable',
@@ -301,6 +324,7 @@ export const en = {
     xSource: 'X client source',
   },
   footer: {
+    leftOut: 'Left out',
     sources: 'Sources & privacy',
     data: 'Open data (JSON)',
   },

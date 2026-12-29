@@ -1,3 +1,4 @@
+import { type Exclusion, isExclusionRule } from './exclusions';
 import {
   type HackerNewsStory,
   isRepositoryName,
@@ -27,6 +28,8 @@ export interface Feed {
   /** When Hacker News was last read. Null if it never succeeded. */
   storiesAt: number | null;
   projects: Project[];
+  /** Left out by a rule, the latest check first. Empty in feeds from before version 4.3. */
+  excluded: Exclusion[];
 }
 
 export class FeedError extends Error {
@@ -116,6 +119,27 @@ export function encodeProject(project: Project): Json {
   };
 }
 
+function decodeExclusions(raw: unknown): Exclusion[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw new FeedError('Malformed list of excluded repositories');
+  return raw.flatMap((entry) => {
+    if (!isRecord(entry) || !isRepositoryName(entry.name))
+      throw new FeedError('Excluded repository without a name');
+    const { uid, at, stars, forks, why } = entry;
+    if (!isCount(uid) || !isCount(at) || !isCount(stars) || !isCount(forks) || !Array.isArray(why))
+      throw new FeedError(`${entry.name} has a malformed exclusion`);
+    // A rule this version does not know has no explanation to show.
+    const reasons = why.flatMap((reason) =>
+      Array.isArray(reason) && isExclusionRule(reason[0])
+        ? [{ rule: reason[0], found: plainText(reason[1], MAX_DESCRIPTION) }]
+        : [],
+    );
+    return reasons.length > 0
+      ? [{ id: uid, name: entry.name, checkedAt: at, stars, forks, reasons }]
+      : [];
+  });
+}
+
 export function decodeFeed(raw: unknown): Feed {
   if (!isRecord(raw) || raw.version !== FEED_VERSION)
     throw new FeedError('Unsupported feed version');
@@ -133,5 +157,10 @@ export function decodeFeed(raw: unknown): Feed {
     return project;
   });
 
-  return { observedAt: raw.stamp, storiesAt: isCount(raw.hnAt) ? raw.hnAt : null, projects };
+  return {
+    observedAt: raw.stamp,
+    storiesAt: isCount(raw.hnAt) ? raw.hnAt : null,
+    projects,
+    excluded: decodeExclusions(raw.excluded),
+  };
 }

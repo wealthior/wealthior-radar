@@ -38,11 +38,12 @@ export function measured(
 }
 
 /** The JSON of a feed as the collector writes it. */
-export function feedJson(projects: Project[] = [project()]) {
+export function feedJson(projects: Project[] = [project()], excluded: unknown[] = []) {
   return {
     version: 3,
     stamp: NOW,
     hnAt: NOW,
+    excluded,
     rows: projects.map((item) => ({
       uid: item.id,
       name: item.name,
