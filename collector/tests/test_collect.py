@@ -4,7 +4,7 @@ from datetime import date
 from radar.collect import IncompleteRun, collect
 from radar.github import Candidate
 from radar.http import HttpError
-from radar.model import Feed, Story
+from radar.model import Exclusion, Feed, Signal, Story
 from radar.retention import DAY
 
 from .factories import NOW, FakeGitHub, project, reading
@@ -79,7 +79,30 @@ class Collect(unittest.TestCase):
         next_feed, report = collect(feed_with(project(1)), github, no_stories, NOW)
 
         self.assertEqual([p.database_id for p in next_feed.projects], [1])
-        self.assertEqual(report.excluded, {"paid/stars": ["394 stars and no forks"]})
+        expected = [Exclusion(2, "paid/stars", NOW, 394, 0, [Signal("no-forks")])]
+        self.assertEqual(report.excluded, expected)
+        self.assertEqual(next_feed.excluded, expected)
+        self.assertIn("Excluded paid/stars: no-forks (394 stars, 0 forks)", report.lines(next_feed))
+
+    def test_an_exclusion_stays_listed_between_two_searches(self):
+        earlier = Exclusion(2, "paid/stars", NOW - DAY, 394, 0, [Signal("no-forks")])
+        feed = feed_with(project(1), excluded=[earlier])
+        next_feed, report = collect(feed, FakeGitHub([reading(1)]), no_stories, NOW)
+
+        self.assertEqual(report.excluded, [])
+        self.assertEqual(next_feed.excluded, [earlier])
+
+    def test_an_exclusion_ends_when_the_rules_no_longer_apply(self):
+        earlier = Exclusion(2, "small/tool", NOW - DAY, 120, 0, [Signal("no-forks")])
+        github = FakeGitHub(
+            [reading(1), reading(2, "small/tool", stars=130, forks=4)],
+            [Candidate("R_2", 2, "small/tool", "cli")],
+        )
+        feed = feed_with(project(1), excluded=[earlier])
+        next_feed, _ = collect(feed, github, no_stories, NOW)
+
+        self.assertEqual([p.database_id for p in next_feed.projects], [1, 2])
+        self.assertEqual(next_feed.excluded, [])
 
     def test_archived_forked_and_deleted_projects_are_dropped(self):
         feed = feed_with(

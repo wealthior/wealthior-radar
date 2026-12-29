@@ -1,6 +1,7 @@
 import unittest
 
 from radar import retention
+from radar.model import Exclusion, Signal
 from radar.retention import DAY
 
 from .factories import NOW, project
@@ -50,6 +51,22 @@ class Rotate(unittest.TestCase):
     def test_retirements_are_forgotten_once_discovery_cannot_return_them(self):
         retired = {1: NOW - 50 * DAY, 2: NOW - 3 * DAY}
         self.assertEqual(retention.forget_old_retirements(retired, NOW), {2: NOW - 3 * DAY})
+
+
+class RememberExclusions(unittest.TestCase):
+    @staticmethod
+    def entry(uid: int, days_ago: int = 0, stars: int = 400) -> Exclusion:
+        return Exclusion(uid, f"a/{uid}", NOW - days_ago * DAY, stars, 0, [Signal("no-forks")])
+
+    def test_old_entries_expire_and_the_latest_check_comes_first(self):
+        earlier = [self.entry(1, 14), self.entry(2, 13), self.entry(3, 1)]
+        current = [self.entry(3, stars=300), self.entry(4, stars=900)]
+        merged = retention.remember_exclusions(earlier, current, {3, 4}, NOW)
+        self.assertEqual([entry.database_id for entry in merged], [4, 3, 2])
+
+    def test_the_list_is_capped(self):
+        many = [self.entry(uid) for uid in range(150)]
+        self.assertEqual(len(retention.remember_exclusions([], many, set(), NOW)), 100)
 
 
 if __name__ == "__main__":

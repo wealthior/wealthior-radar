@@ -21,4 +21,5 @@ They are kept simple on purpose: counts and patterns that anyone can verify on t
 - Purchased stars on a repository that also has genuine activity are not detected. The site says that stars are a signal of attention and not more.
 - Every exclusion is logged with its reason in the workflow run, so the effect of the rules can be reviewed.
 - A fourth rule followed in version 4.2, after a template for mass registration reached the top 15. It goes by the project's own words, because its numbers looked ordinary.
+- Since version 4.3 the site shows the exclusions with their reasons, after a reader asked for them. They are shown without links, and as a pattern rather than a verdict.
 - There is no manual blocklist. If one becomes necessary, it should be a file in the repository with a reason per entry.

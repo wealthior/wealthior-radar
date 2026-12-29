@@ -87,9 +87,11 @@ The first three rules come from repositories that had entered the sample in Dece
 
 The fourth rule is about purpose, not about stars. It goes by the project's own words and only by phrases that hardly mean anything else.
 
-The rules are deliberately few, so that anyone can check why a repository is missing. They can exclude a legitimate project; that costs one entry in a sample. They also do not catch purchased stars on a repository that has real forks. Every exclusion is written to the log of the run with its reason.
+The rules are deliberately few, so that anyone can check why a repository is missing. They can exclude a legitimate project; that costs one entry in a sample. They also do not catch purchased stars on a repository that has real forks.
 
-`collector/radar/quality.py`
+The site lists what was left out under **Left out**, with the rule, the counters and the day of the check. The daily search is the only place where such a repository is checked again. An entry disappears when the rules no longer apply to it, or 14 days after it was last found. The names are not links, because some of these pages exist to lead visitors to a download somewhere else.
+
+`collector/radar/quality.py`, `collector/radar/retention.py`
 
 ## Hacker News
 

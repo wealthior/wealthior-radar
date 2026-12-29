@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 
 from .github import Reading
+from .model import Signal
 
 # People who star a project they use also fork it now and then. Hundreds of
 # stars without a single fork do not happen organically.
@@ -42,20 +43,20 @@ _ABUSE_PURPOSE = re.compile(
 )
 
 
-def low_trust_signals(reading: Reading) -> list[str]:
+def low_trust_signals(reading: Reading) -> list[Signal]:
     """Return the reasons to exclude a repository. Empty means no objection."""
     signals = []
     if reading.stars >= NO_FORKS_FROM_STARS and reading.forks == 0:
-        signals.append(f"{reading.stars} stars and no forks")
+        signals.append(Signal("no-forks"))
     elif (
         reading.stars >= LOW_FORK_RATIO_FROM_STARS
         and reading.forks < reading.stars * LOW_FORK_RATIO
     ):
-        signals.append(f"{reading.forks} forks for {reading.stars} stars")
+        signals.append(Signal("few-forks"))
     phrases = [topic for topic in reading.topics if _SEARCH_PHRASE_TOPIC.search(topic)]
     if len(phrases) >= SEARCH_PHRASE_TOPICS:
-        signals.append(f"{len(phrases)} topics written as search phrases")
+        signals.append(Signal("search-topics", ", ".join(phrases[:SEARCH_PHRASE_TOPICS])))
     purpose = _ABUSE_PURPOSE.search(" ".join((reading.description, *reading.topics)))
     if purpose:
-        signals.append(f'describes itself as a tool for abuse: "{purpose.group()}"')
+        signals.append(Signal("abuse", purpose.group()))
     return signals

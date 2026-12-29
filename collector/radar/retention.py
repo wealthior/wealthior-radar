@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .model import Observation, Project
+from .model import Exclusion, Observation, Project
 
 DAY = 86_400
 
@@ -16,6 +16,11 @@ MOMENTUM_DAYS = 7
 # Discovery only returns repositories younger than 45 days, so a retired
 # project cannot come back after that and its entry can be forgotten.
 RETIRED_MEMORY_DAYS = 46
+
+# A repository that was left out is only checked again when discovery finds it.
+# After this long without a check, its entry says too little about today.
+EXCLUDED_MEMORY_DAYS = 14
+EXCLUDED_CAPACITY = 100
 
 
 def record(history: list[Observation], now: int, stars: int, forks: int) -> list[Observation]:
@@ -56,3 +61,20 @@ def rotate(
 
 def forget_old_retirements(retired: dict[int, int], now: int) -> dict[int, int]:
     return {uid: at for uid, at in retired.items() if now - at < RETIRED_MEMORY_DAYS * DAY}
+
+
+def remember_exclusions(
+    earlier: list[Exclusion], current: list[Exclusion], checked: set[int], now: int
+) -> list[Exclusion]:
+    """Merge the exclusions of this run into the earlier ones, the latest check first.
+
+    ``checked`` holds the IDs of all repositories that were read in this run. An
+    earlier entry among them is either in ``current`` again or no longer applies.
+    """
+    kept = [
+        entry
+        for entry in earlier
+        if entry.database_id not in checked and now - entry.checked_at < EXCLUDED_MEMORY_DAYS * DAY
+    ]
+    merged = sorted([*current, *kept], key=lambda e: (-e.checked_at, -e.stars, e.database_id))
+    return merged[:EXCLUDED_CAPACITY]
