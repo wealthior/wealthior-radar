@@ -105,6 +105,50 @@ class Project:
         )
 
 
+@dataclass(frozen=True)
+class Signal:
+    """One rule that kept a repository out, with the words that triggered it, if any."""
+
+    rule: str
+    found: str = ""
+
+    def __str__(self) -> str:
+        return f"{self.rule} ({self.found})" if self.found else self.rule
+
+
+@dataclass
+class Exclusion:
+    """A repository that was found but left out, as it looked the last time it was checked."""
+
+    database_id: int
+    name: str
+    checked_at: int
+    stars: int
+    forks: int
+    signals: list[Signal]
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "uid": self.database_id,
+            "name": self.name,
+            "at": self.checked_at,
+            "stars": self.stars,
+            "forks": self.forks,
+            "why": [[signal.rule, signal.found] for signal in self.signals],
+        }
+
+    @classmethod
+    def from_json(cls, raw: dict[str, Any]) -> Exclusion:
+        return cls(
+            database_id=int(raw["uid"]),
+            name=str(raw["name"]),
+            checked_at=int(raw["at"]),
+            stars=int(raw["stars"]),
+            forks=int(raw["forks"]),
+            signals=[Signal(str(rule), str(found)) for rule, found in raw["why"]],
+        )
+
+
 @dataclass
 class Feed:
     """Everything the web app needs, as written to ``feed.json``."""
@@ -115,6 +159,8 @@ class Feed:
     projects: list[Project] = field(default_factory=list)
     # Database IDs of projects that were rotated out, with the time it happened.
     retired: dict[int, int] = field(default_factory=dict)
+    # Repositories left out by a rule in the last days, the latest check first.
+    excluded: list[Exclusion] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -123,6 +169,7 @@ class Feed:
             "discovery": self.discovered_at,
             "hnAt": self.stories_at,
             "retired": [[uid, at] for uid, at in sorted(self.retired.items())],
+            "excluded": [exclusion.to_json() for exclusion in self.excluded],
             "rows": [p.to_json() for p in sorted(self.projects, key=lambda p: p.database_id)],
         }
 
@@ -137,6 +184,7 @@ class Feed:
                 stories_at=raw.get("hnAt"),
                 projects=[Project.from_json(row) for row in raw["rows"]],
                 retired={int(uid): int(at) for uid, at in raw.get("retired", [])},
+                excluded=[Exclusion.from_json(entry) for entry in raw.get("excluded", [])],
             )
         except (KeyError, TypeError) as error:
             raise FeedError(f"Malformed feed: {error}") from error

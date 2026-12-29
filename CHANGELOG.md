@@ -2,6 +2,13 @@
 
 Notable changes to the site, the feed and the collector.
 
+## 4.3.0 · December 2026
+
+### Added
+
+- **Left out.** A list of the repositories the rules kept out of the ranking, each with the reason, its stars and forks, and the day it was checked. It opens from the foot of the page and from the methodology, and has its own address: `#show=left-out`. The names are deliberately not links. Until now the reasons were only in the log of the workflow run.
+- `excluded` in the feed, with the same entries for people who use the data.
+
 ## 4.2.2 · December 2026
 
 ### Fixed

@@ -8,9 +8,10 @@ const FEED_URL = './feed.json';
 interface FooterProps {
   onOpenMethodology: () => void;
   onSubscribe: () => void;
+  onOpenLeftOut: () => void;
 }
 
-export function Footer({ onOpenMethodology, onSubscribe }: FooterProps) {
+export function Footer({ onOpenMethodology, onSubscribe, onOpenLeftOut }: FooterProps) {
   const { m } = useI18n();
   return (
     <footer className="foot">
@@ -25,6 +26,9 @@ export function Footer({ onOpenMethodology, onSubscribe }: FooterProps) {
       </a>
       <button type="button" onClick={onSubscribe}>
         {m.nav.subscribe}
+      </button>
+      <button type="button" onClick={onOpenLeftOut}>
+        {m.footer.leftOut}
       </button>
       <button type="button" onClick={onOpenMethodology}>
         {m.footer.sources}

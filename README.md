@@ -22,6 +22,7 @@ Radar reads the public star and fork counters of a sample of young repositories 
 - Subscribe in a feed reader: the week in one entry every Monday, or new projects, all or by topic. No email address needed.
 - Take the release feeds of your whole watchlist to your reader as one OPML file.
 - See last push, release and licence in the list, and filter for projects that are ready to try.
+- See which repositories were left out of the ranking, and by which rule.
 - Search GitHub beyond the sample for young repositories on any topic.
 - Link to any view. The address bar always points to what is on screen.
 

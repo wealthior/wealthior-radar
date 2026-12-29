@@ -231,6 +231,31 @@ describe('App', () => {
     );
   });
 
+  it('names what was left out, with the reason and without a link to it', async () => {
+    const user = userEvent.setup();
+    const entry = { uid: 7, name: 'paid/stars', at: NOW, stars: 394, forks: 0 };
+    const why = [['search-topics', 'install-acme-v5']];
+    render(<App feed={decodeFeed(feedJson(undefined, [{ ...entry, why }]))} />);
+    await user.click(screen.getByRole('button', { name: 'Left out' }));
+
+    const dialog = within(screen.getByRole('dialog', { name: 'Left out' }));
+    const item = dialog.getByRole('listitem');
+    expect(item.textContent).toContain('paid/stars');
+    expect(item.textContent).toContain('search queries: install-acme-v5');
+    expect(item.textContent).toContain('394 stars, 0 forks');
+    expect(within(item).queryByRole('link')).toBeNull();
+    for (const link of dialog.getAllByRole('link'))
+      expect(link.getAttribute('href')).not.toContain('paid/stars');
+    expect(location.hash).toBe('#show=left-out');
+  });
+
+  it('says so when nothing was left out yet', () => {
+    location.hash = '#show=left-out';
+    render(<App feed={feed} />);
+    const dialog = within(screen.getByRole('dialog', { name: 'Left out' }));
+    expect(dialog.getByText(/next daily search/)).toBeTruthy();
+  });
+
   it('finds tracked projects from the search dialog', async () => {
     const user = userEvent.setup();
     render(<App feed={feed} />);

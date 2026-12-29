@@ -279,6 +279,25 @@ export const de: Messages = {
     updated: 'Lokale Zahlen aktualisiert',
     sessionOnly: 'Nur in dieser Sitzung',
   },
+  leftOut: {
+    title: 'Aussortiert',
+    intro:
+      'Diese Projekte hat die tägliche Suche gefunden, und eine Regel hat sie aus der Rangliste gehalten. Das ist ein Muster, kein Beweis. Eine Regel kann auch ein ehrliches Projekt treffen.',
+    noLinks:
+      'Die Namen sind absichtlich keine Links. Manche solcher Seiten sind nur dazu da, Besucher zu einem fremden Download zu führen.',
+    empty: 'Noch keine Einträge. Die Liste füllt sich mit der nächsten täglichen Suche.',
+    rules: {
+      'no-forks': 'Mindestens 100 Stars und kein einziger Fork',
+      'few-forks': 'Mindestens 300 Stars und weniger als 3 Forks pro 1’000 Stars',
+      'search-topics': 'Mindestens drei Themen, die wie Suchanfragen klingen',
+      abuse: 'Beschreibung oder Thema nennt Massenkonten oder gefälschte Reichweite',
+    },
+    counters: (stars, forks, number) =>
+      `${number(stars)} Stars, ${number(forks)} ${forks === 1 ? 'Fork' : 'Forks'}`,
+    checked: (date) => `geprüft am ${date}`,
+    allRules: 'Alle Regeln',
+    report: 'Falschen Eintrag melden',
+  },
   methodology: {
     title: 'Quellen und Methode',
     radarTitle: 'So liest du den Radar',
@@ -291,6 +310,8 @@ export const de: Messages = {
     sampleTitle: 'Auswahl und Grenzen',
     sampleText:
       'Die Auswahl umfasst bis zu 240 öffentliche Projekte aus sechs Themen. Junge Projekte, die schon Aufmerksamkeit bekommen, kommen täglich dazu. Ist die Auswahl voll, machen die Projekte mit dem geringsten Zuwachs der letzten sieben Tage Platz. Projekte, auf die eine von drei öffentlichen Regeln für auffällige Zahlen zutrifft, bleiben draussen. Das ist ein Muster, kein Beweis für gekaufte Stars. Auch Werkzeuge, die sich selbst als Hilfe für Massenregistrierungen oder gefälschte Reichweite beschreiben, bleiben draussen. Eine Auswahl kann Projekte übersehen. Stars und Forks belegen weder Nutzung noch Sicherheit oder Qualität. Beschreibungen stammen von den Autoren.',
+    showLeftOut: (count) =>
+      count > 0 ? `Aussortierte ansehen (${count})` : 'Aussortierte ansehen',
     hackerNewsText:
       'HN-Punkte stammen aus direkten GitHub-Links in bis zu 1’000 aktuellen Beiträgen aus sieben Tagen über Algolia. Weitere Diskussionen sind möglich.',
     unavailable: 'Nicht verfügbar',
@@ -301,6 +322,7 @@ export const de: Messages = {
     xSource: 'Code des X-Clients',
   },
   footer: {
+    leftOut: 'Aussortiert',
     sources: 'Quellen und Datenschutz',
     data: 'Offene Daten (JSON)',
   },

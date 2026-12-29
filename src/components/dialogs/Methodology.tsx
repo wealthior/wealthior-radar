@@ -7,10 +7,11 @@ interface MethodologyProps {
   feed: Feed;
   /** How many projects currently have a baseline for the selected window. */
   comparable: number;
+  onOpenLeftOut: () => void;
 }
 
 /** The short version of docs/methodology.md, where people look at the numbers. */
-export function Methodology({ feed, comparable }: MethodologyProps) {
+export function Methodology({ feed, comparable, onOpenLeftOut }: MethodologyProps) {
   const { m, format } = useI18n();
   return (
     <>
@@ -24,6 +25,11 @@ export function Methodology({ feed, comparable }: MethodologyProps) {
       </small>
       <h3>{m.methodology.sampleTitle}</h3>
       <p>{m.methodology.sampleText}</p>
+      <div className="actions">
+        <button type="button" className="textlink" onClick={onOpenLeftOut}>
+          {m.methodology.showLeftOut(feed.excluded.length)}
+        </button>
+      </div>
       <p>{m.methodology.hackerNewsText}</p>
       <small>
         Hacker News · {feed.storiesAt ? format.dateTime(feed.storiesAt) : m.methodology.unavailable}

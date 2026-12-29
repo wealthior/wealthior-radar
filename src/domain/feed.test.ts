@@ -53,6 +53,59 @@ describe('decodeFeed', () => {
     expect(() => decodeFeed(corrupt(feedJson()))).toThrow(FeedError);
   });
 
+  describe('with repositories that were left out', () => {
+    const entry = {
+      uid: 7,
+      name: 'paid/stars',
+      at: NOW,
+      stars: 394,
+      forks: 0,
+      why: [
+        ['no-forks', ''],
+        ['search-topics', 'install-acme-v5'],
+      ],
+    };
+
+    it('reads them with their reasons', () => {
+      expect(decodeFeed(feedJson(undefined, [entry])).excluded).toEqual([
+        {
+          id: 7,
+          name: 'paid/stars',
+          checkedAt: NOW,
+          stars: 394,
+          forks: 0,
+          reasons: [
+            { rule: 'no-forks', found: '' },
+            { rule: 'search-topics', found: 'install-acme-v5' },
+          ],
+        },
+      ]);
+    });
+
+    it('accepts feeds from before the list existed', () => {
+      const { excluded: _, ...older } = feedJson();
+      expect(decodeFeed(older).excluded).toEqual([]);
+    });
+
+    it('skips rules it does not know, and entries that have no other', () => {
+      const later = ['a-later-rule', ''];
+      const raw = feedJson(undefined, [
+        { ...entry, why: [later, ['no-forks', '']] },
+        { ...entry, uid: 8, why: [later] },
+      ]);
+      const { excluded } = decodeFeed(raw);
+      expect(excluded.map(({ id, reasons }) => [id, reasons.length])).toEqual([[7, 1]]);
+    });
+
+    it.each([
+      ['markup in a name', { ...entry, name: 'a/<script>' }],
+      ['a negative count', { ...entry, stars: -1 }],
+      ['no reasons', { ...entry, why: undefined }],
+    ])('rejects %s', (_, broken) => {
+      expect(() => decodeFeed(feedJson(undefined, [broken]))).toThrow(FeedError);
+    });
+  });
+
   it('rejects observations that are out of order', () => {
     const raw = feedJson([project({ stars: [1, 2] })]);
     raw.rows[0].history.reverse();

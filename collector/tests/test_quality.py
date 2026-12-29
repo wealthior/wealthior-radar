@@ -1,5 +1,6 @@
 import unittest
 
+from radar.model import Signal
 from radar.quality import low_trust_signals
 
 from .factories import reading
@@ -13,10 +14,10 @@ class LowTrustSignals(unittest.TestCase):
         self.assertEqual(low_trust_signals(reading(stars=60, forks=0)), [])
 
     def test_hundreds_of_stars_without_a_fork_are_flagged(self):
-        self.assertEqual(low_trust_signals(reading(stars=394, forks=0)), ["394 stars and no forks"])
+        self.assertEqual(low_trust_signals(reading(stars=394, forks=0)), [Signal("no-forks")])
 
     def test_a_tiny_share_of_forks_is_flagged(self):
-        self.assertEqual(low_trust_signals(reading(stars=789, forks=1)), ["1 forks for 789 stars"])
+        self.assertEqual(low_trust_signals(reading(stars=789, forks=1)), [Signal("few-forks")])
         self.assertEqual(low_trust_signals(reading(stars=789, forks=3)), [])
 
     def test_topics_written_as_search_phrases_are_flagged(self):
@@ -30,7 +31,8 @@ class LowTrustSignals(unittest.TestCase):
                 "acme-v6-tutorial-for-beginners",
             ),
         )
-        self.assertEqual(low_trust_signals(stuffed), ["3 topics written as search phrases"])
+        found = "install-acme-v5, acme-v6-windows-11, acme-v6-tutorial-for-beginners"
+        self.assertEqual(low_trust_signals(stuffed), [Signal("search-topics", found)])
 
     def test_one_tutorial_topic_is_not_enough(self):
         honest = reading(topics=("llm", "tutorial", "self-hosted"))
@@ -45,7 +47,8 @@ class LowTrustSignals(unittest.TestCase):
         ):
             with self.subTest(description):
                 (signal,) = low_trust_signals(reading(description=description))
-                self.assertIn("tool for abuse", signal)
+                self.assertEqual(signal.rule, "abuse")
+                self.assertIn(signal.found, description)
         self.assertEqual(len(low_trust_signals(reading(topics=("viewbot", "automation")))), 1)
 
     def test_ordinary_uses_of_the_same_words_are_fine(self):

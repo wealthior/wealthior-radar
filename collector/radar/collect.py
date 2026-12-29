@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from . import retention
 from .github import TOPICS, GitHub, Reading
 from .http import HttpError
-from .model import Feed, Project, Story
+from .model import Exclusion, Feed, Project, Story
 from .quality import low_trust_signals
 
 DISCOVERY_INTERVAL = 23 * 3600
@@ -33,7 +33,7 @@ class Report:
     """What a run changed, for the log."""
 
     added: list[str] = field(default_factory=list)
-    excluded: dict[str, list[str]] = field(default_factory=dict)
+    excluded: list[Exclusion] = field(default_factory=list)
     gone: list[str] = field(default_factory=list)
     off_topic: list[str] = field(default_factory=list)
     retired: list[str] = field(default_factory=list)
@@ -48,8 +48,11 @@ class Report:
         ]
         if self.added:
             lines.append("New: " + ", ".join(self.added))
-        for name, signals in self.excluded.items():
-            lines.append(f"Excluded {name}: {'; '.join(signals)}")
+        for entry in self.excluded:
+            reasons = "; ".join(str(signal) for signal in entry.signals)
+            lines.append(
+                f"Excluded {entry.name}: {reasons} ({entry.stars} stars, {entry.forks} forks)"
+            )
         if self.gone:
             lines.append("No longer public, archived or now a fork: " + ", ".join(self.gone))
         if self.off_topic:
@@ -97,7 +100,16 @@ def collect(feed: Feed, github: GitHub, stories: StorySource, now: int) -> tuple
             continue
         signals = low_trust_signals(reading)
         if signals:
-            report.excluded[reading.name] = signals
+            report.excluded.append(
+                Exclusion(
+                    database_id=reading.database_id,
+                    name=reading.name,
+                    checked_at=now,
+                    stars=reading.stars,
+                    forks=reading.forks,
+                    signals=signals,
+                )
+            )
             continue
         followed = _followed_topics(project_topics, reading)
         if not followed:
@@ -128,6 +140,12 @@ def collect(feed: Feed, github: GitHub, stories: StorySource, now: int) -> tuple
         stories_at=stories_at,
         projects=kept,
         retired=retired,
+        excluded=retention.remember_exclusions(
+            feed.excluded,
+            report.excluded,
+            {reading.database_id for reading in readings.values()},
+            now,
+        ),
     )
     return next_feed, report
 
